@@ -1359,15 +1359,16 @@ def define_aggregate_power_expressions(m):
     def region_initial_scheduled_load(m, r):
         """Total initial scheduled load in a given region"""
 
-        # NOTE: BDOF is deliberately absent. For some reason bidirectional-unit load
-        # is not included in initial scheduled load, so only LDOF and DROF count.
-        # (This used to admit BDOF into the outer test and then silently drop it,
-        # which read as an oversight rather than as the deliberate exclusion it is.)
+        # NOTE: BIDIRECTIONAL is deliberately absent -- BDU initial MW is not
+        # subtracted from InitialDemand when computing FixedDemand. We iterate
+        # over S_TRADERS by trader type rather than S_TRADER_TOTAL_OFFERS because
+        # a scheduled load (e.g. KEPBL1) can have non-zero InitialMW in an interval
+        # where it only submitted FCAS bids and no LDOF energy bid.
 
         total = 0
-        for i, j in m.S_TRADER_TOTAL_OFFERS:
+        for i in m.S_TRADERS:
             if (
-                j in ["LDOF", "DROF"]
+                m.P_TRADER_TYPE[i] in ["LOAD", "NORMALLY_ON_LOAD", "WDR"]
                 and (r == m.P_TRADER_REGION[i])
                 and (m.P_TRADER_SEMI_DISPATCH_STATUS[i] == "0")
             ):
