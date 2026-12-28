@@ -28,7 +28,7 @@ class SolveOptions:
     pin_fcas_targets: bool = False
 
     # Names of constraint blocks to deactivate after construction, e.g.
-    # ("C_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_GEN",). A name that matches no
+    # ("C_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL",). A name that matches no
     # block on the model raises, rather than silently disabling nothing.
     disable_constraints: tuple[str, ...] = field(default_factory=tuple)
 

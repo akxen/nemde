@@ -506,12 +506,14 @@ def get_objective_breakdown(m) -> list[dict]:
         },
         {
             "name": "E_CV_TRADER_FCAS_JOINT_RAMPING_UP",
-            "value": sum(m.E_CV_TRADER_FCAS_JOINT_RAMPING_UP[i].expr() for i in m.S_TRADER_OFFERS),
+            "value": sum(
+                m.E_CV_TRADER_FCAS_JOINT_RAMPING_UP[i].expr() for i in m.S_TRADER_TOTAL_OFFERS
+            ),
         },
         {
             "name": "E_CV_TRADER_FCAS_JOINT_RAMPING_DOWN",
             "value": sum(
-                m.E_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i].expr() for i in m.S_TRADER_OFFERS
+                m.E_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i].expr() for i in m.S_TRADER_TOTAL_OFFERS
             ),
         },
         {

@@ -72,7 +72,7 @@ from nemde.solution_report import (
     multiple=True,
     metavar="NAME",
     help="Deactivate a constraint block by name, e.g. C_FCAS_JOINT_RAMPING_RAISE_"
-    "BIDIRECTIONAL_GEN. Repeatable. Unknown names are an error, not a no-op.",
+    "BIDIRECTIONAL. Repeatable. Unknown names are an error, not a no-op.",
 )
 @click.option(
     "--no-tie-breaking", is_flag=True, help="Drop the price-tied energy tie-breaking constraints."

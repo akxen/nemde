@@ -98,12 +98,8 @@ def define_sets(m, data):
         initialize=data["S_TRADER_FCAS_JOINT_RAMPING_RAISE_LOAD_INDEX"]
     )
 
-    m.S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_GEN_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_GEN_INDEX"]
-    )
-
-    m.S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_LOAD_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_LOAD_INDEX"]
+    m.S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_INDEX = pyo.Set(
+        initialize=data["S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_INDEX"]
     )
 
     # FCAS joint ramping (lower)
@@ -115,12 +111,8 @@ def define_sets(m, data):
         initialize=data["S_TRADER_FCAS_JOINT_RAMPING_LOWER_LOAD_INDEX"]
     )
 
-    m.S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_GEN_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_GEN_INDEX"]
-    )
-
-    m.S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_LOAD_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_LOAD_INDEX"]
+    m.S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_INDEX = pyo.Set(
+        initialize=data["S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_INDEX"]
     )
 
     # FCAS joint capacity constraints (upper slope)
@@ -790,8 +782,12 @@ def define_variables(m):
     m.V_CV_TRADER_FCAS_AS_PROFILE_3 = pyo.Var(m.S_TRADER_OFFERS, within=pyo.NonNegativeReals)
 
     # FCAS constraint violation
-    m.V_CV_TRADER_FCAS_JOINT_RAMPING_UP = pyo.Var(m.S_TRADER_OFFERS, within=pyo.NonNegativeReals)
-    m.V_CV_TRADER_FCAS_JOINT_RAMPING_DOWN = pyo.Var(m.S_TRADER_OFFERS, within=pyo.NonNegativeReals)
+    m.V_CV_TRADER_FCAS_JOINT_RAMPING_UP = pyo.Var(
+        m.S_TRADER_TOTAL_OFFERS, within=pyo.NonNegativeReals
+    )
+    m.V_CV_TRADER_FCAS_JOINT_RAMPING_DOWN = pyo.Var(
+        m.S_TRADER_TOTAL_OFFERS, within=pyo.NonNegativeReals
+    )
     m.V_CV_TRADER_FCAS_JOINT_CAPACITY_RHS = pyo.Var(m.S_TRADER_OFFERS, within=pyo.NonNegativeReals)
     m.V_CV_TRADER_FCAS_JOINT_CAPACITY_LHS = pyo.Var(m.S_TRADER_OFFERS, within=pyo.NonNegativeReals)
     m.V_CV_TRADER_FCAS_ENERGY_REGULATING_RHS = pyo.Var(
@@ -1025,24 +1021,24 @@ def define_constraint_violation_penalty_expressions(m):
     # price NEMDE actually applies to which violation is an open question for the
     # ongoing objective-gap investigation.
 
-    def trader_fcas_joint_ramping_up_rule(m, i, j, k):
-        """Penalty for violating FCAS constraint - generator joint ramping up"""
+    def trader_fcas_joint_ramping_up_rule(m, i, j):
+        """Penalty for violating FCAS constraint - joint ramping up"""
 
-        return m.P_CVF_AS_MAX_AVAIL_PRICE * m.V_CV_TRADER_FCAS_JOINT_RAMPING_UP[i, j, k]
+        return m.P_CVF_AS_MAX_AVAIL_PRICE * m.V_CV_TRADER_FCAS_JOINT_RAMPING_UP[i, j]
 
-    # Penalty factor for generator FCAS joint ramping up constraint
+    # Penalty factor for FCAS joint ramping up constraint
     m.E_CV_TRADER_FCAS_JOINT_RAMPING_UP = pyo.Expression(
-        m.S_TRADER_OFFERS, rule=trader_fcas_joint_ramping_up_rule
+        m.S_TRADER_TOTAL_OFFERS, rule=trader_fcas_joint_ramping_up_rule
     )
 
-    def trader_fcas_joint_ramping_down_rule(m, i, j, k):
-        """Penalty for violating FCAS constraint - generator joint ramping down"""
+    def trader_fcas_joint_ramping_down_rule(m, i, j):
+        """Penalty for violating FCAS constraint - joint ramping down"""
 
-        return m.P_CVF_AS_MAX_AVAIL_PRICE * m.V_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i, j, k]
+        return m.P_CVF_AS_MAX_AVAIL_PRICE * m.V_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i, j]
 
-    # Penalty factor for generator FCAS joint ramping up constraint
+    # Penalty factor for FCAS joint ramping down constraint
     m.E_CV_TRADER_FCAS_JOINT_RAMPING_DOWN = pyo.Expression(
-        m.S_TRADER_OFFERS, rule=trader_fcas_joint_ramping_down_rule
+        m.S_TRADER_TOTAL_OFFERS, rule=trader_fcas_joint_ramping_down_rule
     )
 
     def trader_fcas_joint_capacity_rhs_rule(m, i, j, k):
@@ -1247,8 +1243,8 @@ def define_constraint_violation_penalty_expressions(m):
         + sum(m.E_CV_TRADER_RAMP_DOWN_PENALTY[i] for i in m.S_TRADERS)
         + sum(m.E_CV_TRADER_FCAS_BDU_SCADA_RAMPING_UP_PENALTY[i] for i in m.S_TRADERS)
         + sum(m.E_CV_TRADER_FCAS_BDU_SCADA_RAMPING_DOWN_PENALTY[i] for i in m.S_TRADERS)
-        + sum(m.E_CV_TRADER_FCAS_JOINT_RAMPING_UP[i] for i in m.S_TRADER_OFFERS)
-        + sum(m.E_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i] for i in m.S_TRADER_OFFERS)
+        + sum(m.E_CV_TRADER_FCAS_JOINT_RAMPING_UP[i] for i in m.S_TRADER_TOTAL_OFFERS)
+        + sum(m.E_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i] for i in m.S_TRADER_TOTAL_OFFERS)
         + sum(m.E_CV_TRADER_FCAS_JOINT_CAPACITY_RHS[i] for i in m.S_TRADER_OFFERS)
         + sum(m.E_CV_TRADER_FCAS_JOINT_CAPACITY_LHS[i] for i in m.S_TRADER_OFFERS)
         + sum(m.E_CV_TRADER_FCAS_ENERGY_REGULATING_RHS[i] for i in m.S_TRADER_OFFERS)
@@ -2311,7 +2307,7 @@ def define_fcas_constraints(m):
             m.E_TRADER_TARGET[i, "ENOF"] + m.E_TRADER_TARGET[i, "R5RE"]
             <= m.P_TRADER_EFFECTIVE_INITIAL_MW[i]
             + (m.P_TRADER_SCADA_RAMP_UP_RATE[i] / 12)
-            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_UP[i, "R5RE", None]
+            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_UP[i, "R5RE"]
         ),
     )
 
@@ -2320,28 +2316,18 @@ def define_fcas_constraints(m):
         rule=lambda m, i: (
             m.E_TRADER_TARGET[i, "LDOF"]
             - m.E_TRADER_TARGET[i, "R5RE"]
-            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_UP[i, "R5RE", None]
+            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_UP[i, "R5RE"]
             >= m.P_TRADER_EFFECTIVE_INITIAL_MW[i] - (m.P_TRADER_SCADA_RAMP_DOWN_RATE[i] / 12)
         ),
     )
 
-    m.C_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_GEN = pyo.Constraint(
-        m.S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_GEN_INDEX,
+    m.C_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL = pyo.Constraint(
+        m.S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_INDEX,
         rule=lambda m, i: (
-            m.E_TRADER_TOTAL_OFFER[i, "BDOF", "GEN"] + m.E_TRADER_TOTAL_OFFER[i, "R5RE", "GEN"]
+            m.E_TRADER_TARGET[i, "BDOF"] + m.E_TRADER_TARGET[i, "R5RE"]
             <= m.P_TRADER_EFFECTIVE_INITIAL_MW[i]
             + (m.P_TRADER_SCADA_RAMP_UP_RATE[i] / 12)
-            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_UP[i, "R5RE", "GEN"]
-        ),
-    )
-
-    m.C_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_LOAD = pyo.Constraint(
-        m.S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_LOAD_INDEX,
-        rule=lambda m, i: (
-            m.E_TRADER_TOTAL_OFFER[i, "BDOF", "LOAD"]
-            - m.E_TRADER_TOTAL_OFFER[i, "R5RE", "LOAD"]
-            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_UP[i, "R5RE", "LOAD"]
-            >= m.P_TRADER_EFFECTIVE_INITIAL_MW[i] - (m.P_TRADER_SCADA_RAMP_DOWN_RATE[i] / 12)
+            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_UP[i, "R5RE"]
         ),
     )
 
@@ -2353,7 +2339,7 @@ def define_fcas_constraints(m):
         rule=lambda m, i: (
             m.E_TRADER_TARGET[i, "ENOF"]
             - m.E_TRADER_TARGET[i, "L5RE"]
-            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i, "L5RE", None]
+            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i, "L5RE"]
             >= m.P_TRADER_EFFECTIVE_INITIAL_MW[i] - (m.P_TRADER_SCADA_RAMP_DOWN_RATE[i] / 12)
         ),
     )
@@ -2364,27 +2350,17 @@ def define_fcas_constraints(m):
             m.E_TRADER_TARGET[i, "LDOF"] + m.E_TRADER_TARGET[i, "L5RE"]
             <= m.P_TRADER_EFFECTIVE_INITIAL_MW[i]
             + (m.P_TRADER_SCADA_RAMP_UP_RATE[i] / 12)
-            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i, "L5RE", None]
+            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i, "L5RE"]
         ),
     )
 
-    m.C_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_GEN = pyo.Constraint(
-        m.S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_GEN_INDEX,
+    m.C_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL = pyo.Constraint(
+        m.S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_INDEX,
         rule=lambda m, i: (
-            m.E_TRADER_TOTAL_OFFER[i, "BDOF", "GEN"]
-            - m.E_TRADER_TOTAL_OFFER[i, "L5RE", "GEN"]
-            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i, "L5RE", "GEN"]
+            m.E_TRADER_TARGET[i, "BDOF"]
+            - m.E_TRADER_TARGET[i, "L5RE"]
+            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i, "L5RE"]
             >= m.P_TRADER_EFFECTIVE_INITIAL_MW[i] - (m.P_TRADER_SCADA_RAMP_DOWN_RATE[i] / 12)
-        ),
-    )
-
-    m.C_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_LOAD = pyo.Constraint(
-        m.S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_LOAD_INDEX,
-        rule=lambda m, i: (
-            m.E_TRADER_TOTAL_OFFER[i, "BDOF", "LOAD"] + m.E_TRADER_TOTAL_OFFER[i, "L5RE", "LOAD"]
-            <= m.P_TRADER_EFFECTIVE_INITIAL_MW[i]
-            + (m.P_TRADER_SCADA_RAMP_DOWN_RATE[i] / 12)
-            + m.V_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i, "L5RE", "LOAD"]
         ),
     )
 
