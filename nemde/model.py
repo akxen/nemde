@@ -461,7 +461,9 @@ def define_parameters(m, data):
     )
 
     m.P_TRADER_EFFECTIVE_INITIAL_ENERGY = pyo.Param(
-        m.S_TRADERS_BIDIRECTIONAL, initialize=data["P_TRADER_EFFECTIVE_INITIAL_ENERGY"]
+        m.S_TRADERS_BIDIRECTIONAL,
+        initialize=data["P_TRADER_EFFECTIVE_INITIAL_ENERGY"],
+        within=pyo.Any,
     )
 
     m.P_TRADER_BIDIRECTIONAL_MIN_ENERGY_LIMIT = pyo.Param(
@@ -851,15 +853,28 @@ def define_variables(m):
 def define_cost_function_expressions(m):
     """Define expressions relating to trader and MNSP cost functions"""
 
-    # Trader cost functions
-    m.E_TRADER_COST_FUNCTION = pyo.Expression(
-        m.S_TRADER_OFFERS,
-        rule=lambda m, i, j, k: sum(
+    def trader_cost_function_rule(m, i, j, k):
+        # NEMDE represents a bidirectional unit's LOAD bands as generation-equivalent
+        # curtailment variables (BandAvail - V_LOAD >= 0) priced positively at PriceBand,
+        # so the objective contribution is sum(p_b * (q_b - V_LOAD_b)) rather than
+        # -sum(p_b * V_LOAD_b). The constant shift sum(p_b * q_b) does not change the
+        # optimal dispatch, but accounts for the ~$4-5M objective difference on BDU intervals.
+        if j == "BDOF" and k == "LOAD":
+            return sum(
+                m.P_TRADER_PRICE_BAND[i, j, k, b]
+                * (m.P_TRADER_QUANTITY_BAND[i, j, k, b] - m.V_TRADER_OFFER[i, j, k, b])
+                for b in m.S_BANDS
+            )
+        return sum(
             m.P_TRADER_OFFER_COST_FACTOR[i, j, k]
             * m.P_TRADER_PRICE_BAND[i, j, k, b]
             * m.V_TRADER_OFFER[i, j, k, b]
             for b in m.S_BANDS
-        ),
+        )
+
+    # Trader cost functions
+    m.E_TRADER_COST_FUNCTION = pyo.Expression(
+        m.S_TRADER_OFFERS, rule=trader_cost_function_rule
     )
 
     def mnsp_cost_function_rule(m, i, j):
