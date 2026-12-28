@@ -8,7 +8,11 @@ from pyomo.opt import SolverStatus, TerminationCondition
 from nemde.inputs import construct_case
 from nemde.model import construct_model
 from nemde.model_options import SolveOptions
-from nemde.solution import get_objective_breakdown, get_solution
+from nemde.solution import (
+    get_nonzero_constraint_violations,
+    get_objective_breakdown,
+    get_solution,
+)
 
 
 class SolveFailure(RuntimeError):
@@ -170,6 +174,7 @@ def run_model(casefile, options: SolveOptions | None = None):
 
     solution = get_solution(model=model_2)
     solution["ObjectiveBreakdown"] = get_objective_breakdown(model_2)
+    solution["ConstraintViolations"] = get_nonzero_constraint_violations(model_2)
     solution["SolverInfo"] = {
         "first_pass": info_1,
         "second_pass": info_2,

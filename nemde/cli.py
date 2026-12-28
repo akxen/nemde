@@ -5,8 +5,10 @@ output only, no comparison or reporting logic.
 """
 
 import glob
+import json
 import logging
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import click
 from ulid import ULID
@@ -22,6 +24,33 @@ from nemde.solution_report import (
     solution_context,
     solution_frames,
 )
+
+
+def _run_one_backtest(args: tuple) -> tuple[str, dict, list[dict]]:
+    """Worker entry point for parallel nemde-backtest runs."""
+    (
+        relative_path,
+        output_dir,
+        git_sha,
+        tolerance,
+        obj_tolerance,
+        energy_price_tolerance,
+        options,
+    ) = args
+    run_id = str(ULID())
+    file_service = LocalFileService(params={"output_dir": output_dir})
+    data = file_service.load_artefact(relative_path=relative_path)
+    backtest = run_backtest(
+        casefile=data,
+        run_id=run_id,
+        git_sha=git_sha,
+        tolerance=tolerance,
+        obj_rel_tolerance=obj_tolerance,
+        energy_price_tolerance=energy_price_tolerance,
+        options=options,
+    )
+    persist_backtest(backtest=backtest, file_service=file_service)
+    return run_id, backtest.result, backtest.summary.get("constraint_violations", [])
 
 
 @click.command()
@@ -84,6 +113,19 @@ from nemde.solution_report import (
     help="CBC time limit in seconds, per solve pass.",
 )
 @click.option(
+    "--workers",
+    default=1,
+    show_default=True,
+    type=click.IntRange(min=1),
+    help="Number of parallel worker processes for batch backtesting.",
+)
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Emit a machine-readable JSON summary to stdout instead of formatted prose.",
+)
+@click.option(
     "-v",
     "--verbose",
     is_flag=True,
@@ -101,6 +143,8 @@ def main(
     disable_constraints: tuple[str, ...],
     no_tie_breaking: bool,
     solver_time_limit: int,
+    workers: int,
+    as_json: bool,
     verbose: bool,
 ):
     logging.basicConfig(
@@ -117,7 +161,6 @@ def main(
     )
 
     git_sha = resolve_git_sha()
-    file_service = LocalFileService(params={"output_dir": output_dir})
 
     relative_paths = sorted(p.replace(f"{output_dir}/", "") for p in glob.glob(pattern))[
         :max_casefiles
@@ -127,31 +170,42 @@ def main(
         click.echo(f"No casefiles matched: {pattern}", err=True)
         sys.exit(1)
 
-    click.echo(
-        f"\nRunning {len(relative_paths)} casefile(s)  git={git_sha[:7] or 'unknown'}  "
-        f"tolerance={tolerance}  obj_tolerance={obj_tolerance:.0%}  "
-        f"energy_price_tolerance={energy_price_tolerance}\n"
-    )
+    if not as_json:
+        click.echo(
+            f"\nRunning {len(relative_paths)} casefile(s)  git={git_sha[:7] or 'unknown'}  "
+            f"workers={workers}  tolerance={tolerance}  obj_tolerance={obj_tolerance:.0%}  "
+            f"energy_price_tolerance={energy_price_tolerance}\n"
+        )
 
     def sym(ok: bool) -> str:
         return click.style("✓", fg="green") if ok else click.style("✗", fg="red")
 
-    results = []
-    for relative_path in relative_paths:
-        run_id = str(ULID())
-        data = file_service.load_artefact(relative_path=relative_path)
-        backtest = run_backtest(
-            casefile=data,
-            run_id=run_id,
-            git_sha=git_sha,
-            tolerance=tolerance,
-            obj_rel_tolerance=obj_tolerance,
-            energy_price_tolerance=energy_price_tolerance,
-            options=options,
+    work_items = [
+        (
+            relative_path,
+            output_dir,
+            git_sha,
+            tolerance,
+            obj_tolerance,
+            energy_price_tolerance,
+            options,
         )
-        persist_backtest(backtest=backtest, file_service=file_service)
-        result = backtest.result
+        for relative_path in relative_paths
+    ]
+
+    if workers > 1 and len(work_items) > 1:
+        with ProcessPoolExecutor(max_workers=min(workers, len(work_items))) as pool:
+            outcomes = list(pool.map(_run_one_backtest, work_items))
+    else:
+        outcomes = [_run_one_backtest(item) for item in work_items]
+
+    results = []
+    json_records = []
+    for run_id, result, violations in outcomes:
         results.append(result)
+        json_records.append({**result, "constraint_violations": violations})
+        if as_json:
+            continue
 
         verdict = (
             click.style("PASS", fg="green") if result["passed"] else click.style("FAIL", fg="red")
@@ -168,10 +222,29 @@ def main(
             f"  Interconnect: {sym(result['interconnect'])} {result['interconnect_max_err']:.4f} MW"
         )
         click.echo(f"  Objective:    {sym(result['objective'])} {result['obj_rel_diff']:.2%}")
+        if violations:
+            top_cv = ", ".join(
+                f"{v['var']}[{v['index']}]={v['value']:.4f}" for v in violations[:5]
+            )
+            extra = f" (+{len(violations) - 5} more)" if len(violations) > 5 else ""
+            click.echo(f"  CVs ({len(violations)}):      {top_cv}{extra}")
         click.echo(f"  Result:       {verdict}")
 
     n_passed = sum(r["passed"] for r in results)
-    click.echo(f"\nOverall: {n_passed}/{len(results)} passed\n")
+    if as_json:
+        click.echo(
+            json.dumps(
+                {
+                    "passed": n_passed,
+                    "total": len(results),
+                    "results": json_records,
+                },
+                indent=2,
+                default=float,
+            )
+        )
+    else:
+        click.echo(f"\nOverall: {n_passed}/{len(results)} passed\n")
     sys.exit(0 if n_passed == len(results) else 1)
 
 
