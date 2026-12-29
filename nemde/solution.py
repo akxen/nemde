@@ -2,7 +2,7 @@
 Serializer used to extract solution from Pyomo model and convert to JSON
 """
 
-from nemde.penalties import get_cv_penalty_breakdown
+from nemde.model.penalties import get_cv_penalty_breakdown
 from nemde.types import FCAS_TRADE_TYPES, TRADER_TYPE_ENERGY_OFFER, TraderType
 
 
