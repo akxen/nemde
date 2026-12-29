@@ -506,12 +506,14 @@ def get_objective_breakdown(m) -> list[dict]:
         },
         {
             "name": "E_CV_TRADER_FCAS_JOINT_RAMPING_UP",
-            "value": sum(m.E_CV_TRADER_FCAS_JOINT_RAMPING_UP[i].expr() for i in m.S_TRADER_OFFERS),
+            "value": sum(
+                m.E_CV_TRADER_FCAS_JOINT_RAMPING_UP[i].expr() for i in m.S_TRADER_TOTAL_OFFERS
+            ),
         },
         {
             "name": "E_CV_TRADER_FCAS_JOINT_RAMPING_DOWN",
             "value": sum(
-                m.E_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i].expr() for i in m.S_TRADER_OFFERS
+                m.E_CV_TRADER_FCAS_JOINT_RAMPING_DOWN[i].expr() for i in m.S_TRADER_TOTAL_OFFERS
             ),
         },
         {
@@ -609,3 +611,31 @@ def get_objective_breakdown(m) -> list[dict]:
             "value": sum(m.E_CV_REGION_DEFICIT_POWER[i].expr() for i in m.S_REGIONS),
         },
     ]
+
+
+def get_nonzero_constraint_violations(m, tol: float = 1e-4) -> list[dict]:
+    """Return every active V_CV* variable with |value| > tol, sorted descending.
+
+    Unlike get_objective_breakdown() (which aggregates penalties by constraint
+    family), this pinpoints the exact variable and entity index (e.g.
+    V_CV_TRADER_RAMP_UP[SWAN_E]) violating a constraint -- essential when
+    diagnosing misformulations with --pin-trader-targets / --pin-fcas-targets.
+    """
+    import pyomo.environ as pyo
+
+    violations = []
+    for var in m.component_objects(pyo.Var, active=True):
+        if not var.name.startswith("V_CV"):
+            continue
+        for idx, vardata in var.items():
+            val = pyo.value(vardata, exception=False)
+            if val is not None and abs(val) > tol:
+                violations.append(
+                    {
+                        "var": var.name,
+                        "index": list(idx) if isinstance(idx, tuple) else idx,
+                        "value": round(float(val), 6),
+                    }
+                )
+    violations.sort(key=lambda item: abs(item["value"]), reverse=True)
+    return violations

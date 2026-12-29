@@ -22,6 +22,7 @@ dependencies = [
 [project.scripts]
 nemde-backtest = "nemde.cli:main"
 nemde-solve = "nemde.cli:solve_command"
+nemde-audit = "nemde.audit:main"
 
 [project.optional-dependencies]
 api = [

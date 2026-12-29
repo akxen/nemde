@@ -2256,34 +2256,28 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             i.trader_id
             for i in traders
             for b in i.bids
-            if i.trader_type == TraderType.Load
+            if i.trader_type in [TraderType.Load, TraderType.NormallyOnLoad]
             and b.trade_type == TradeType.R5RE
             and fcas_is_available_and_has_energy_offer(trader=i, bid=b)
             and i.scada_ramp_dn_rate is not None
             and i.scada_ramp_dn_rate > 0
         ],
-        "S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_GEN_INDEX": [
-            i.trader_id
-            for i in traders
-            for b in i.bids
-            if i.trader_type == TraderType.Bidirectional
-            and b.trade_type == TradeType.R5RE
-            and b.direction == BidDirection.Gen
-            and fcas_is_available_and_has_energy_offer(trader=i, bid=b)
-            and i.scada_ramp_up_rate is not None
-            and i.scada_ramp_up_rate > 0
-        ],
-        "S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_LOAD_INDEX": [
-            i.trader_id
-            for i in traders
-            for b in i.bids
-            if i.trader_type == TraderType.Bidirectional
-            and b.trade_type == TradeType.R5RE
-            and b.direction == BidDirection.Load
-            and fcas_is_available_and_has_energy_offer(trader=i, bid=b)
-            and i.scada_ramp_dn_rate is not None
-            and i.scada_ramp_dn_rate > 0
-        ],
+        # Per AEMO FCAS Model in NEMDE s6.1, BDU joint ramping operates on the net
+        # energy axis (E_BDOF + R5RE <= InitialMW + SCADARampUpRate/12 and
+        # E_BDOF - L5RE >= InitialMW - SCADARampDnRate/12), deduplicated across
+        # GEN/LOAD regulation bids.
+        "S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_INDEX": list(
+            dict.fromkeys(
+                i.trader_id
+                for i in traders
+                for b in i.bids
+                if i.trader_type == TraderType.Bidirectional
+                and b.trade_type == TradeType.R5RE
+                and fcas_is_available_and_has_energy_offer(trader=i, bid=b)
+                and i.scada_ramp_up_rate is not None
+                and i.scada_ramp_up_rate > 0
+            )
+        ),
         "S_TRADER_FCAS_JOINT_RAMPING_LOWER_GENERATOR_INDEX": [
             i.trader_id
             for i in traders
@@ -2298,41 +2292,33 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             i.trader_id
             for i in traders
             for b in i.bids
-            if i.trader_type == TraderType.Load
+            if i.trader_type in [TraderType.Load, TraderType.NormallyOnLoad]
             and b.trade_type == TradeType.L5RE
             and fcas_is_available_and_has_energy_offer(trader=i, bid=b)
             and i.scada_ramp_up_rate is not None
             and i.scada_ramp_up_rate > 0
         ],
-        "S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_GEN_INDEX": [
-            i.trader_id
-            for i in traders
-            for b in i.bids
-            if i.trader_type == TraderType.Bidirectional
-            and b.direction == BidDirection.Gen
-            and b.trade_type == TradeType.L5RE
-            and fcas_is_available_and_has_energy_offer(trader=i, bid=b)
-            and i.scada_ramp_dn_rate is not None
-            and i.scada_ramp_dn_rate > 0
-        ],
-        "S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_LOAD_INDEX": [
-            i.trader_id
-            for i in traders
-            for b in i.bids
-            if i.trader_type == TraderType.Bidirectional
-            and b.direction == BidDirection.Load
-            and b.trade_type == TradeType.L5RE
-            and fcas_is_available_and_has_energy_offer(trader=i, bid=b)
-            and i.scada_ramp_dn_rate is not None
-            and i.scada_ramp_dn_rate > 0
-        ],
-        # FCAS joint capacity constraints (upper slope)
+        "S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_INDEX": list(
+            dict.fromkeys(
+                i.trader_id
+                for i in traders
+                for b in i.bids
+                if i.trader_type == TraderType.Bidirectional
+                and b.trade_type == TradeType.L5RE
+                and fcas_is_available_and_has_energy_offer(trader=i, bid=b)
+                and i.scada_ramp_dn_rate is not None
+                and i.scada_ramp_dn_rate > 0
+            )
+        ),
+        # FCAS joint capacity constraints (upper slope) -- per AEMO FCAS Model in
+        # NEMDE s6.2, both upper and lower slope constraints apply to every enabled
+        # contingency service (all 8 raise and lower contingency services).
         "S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_GENERATOR_WITH_R5RE_INDEX": [
             (i.trader_id, b.trade_type)
             for i in traders
             for b in i.bids
             if i.trader_type == TraderType.Generator
-            and b.trade_type in CONTINGENCY_RAISE_FCAS_TRADE_TYPES
+            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
             and has_trade_type(trader=i, trade_type=TradeType.ENOF, direction=None)
             and has_trade_type(trader=i, trade_type=TradeType.R5RE, direction=None)
             and is_fcas_available(trader=i, bid=b)
@@ -2342,7 +2328,7 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for i in traders
             for b in i.bids
             if i.trader_type == TraderType.Generator
-            and b.trade_type in CONTINGENCY_RAISE_FCAS_TRADE_TYPES
+            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
             and has_trade_type(trader=i, trade_type=TradeType.ENOF, direction=None)
             and not has_trade_type(trader=i, trade_type=TradeType.R5RE, direction=None)
             and is_fcas_available(trader=i, bid=b)
@@ -2352,7 +2338,7 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for i in traders
             for b in i.bids
             if i.trader_type in [TraderType.Load, TraderType.NormallyOnLoad]
-            and b.trade_type in CONTINGENCY_LOWER_FCAS_TRADE_TYPES
+            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
             and has_trade_type(trader=i, trade_type=TradeType.LDOF, direction=None)
             and has_trade_type(trader=i, trade_type=TradeType.L5RE, direction=None)
             and is_fcas_available(trader=i, bid=b)
@@ -2362,7 +2348,7 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for i in traders
             for b in i.bids
             if i.trader_type in [TraderType.Load, TraderType.NormallyOnLoad]
-            and b.trade_type in CONTINGENCY_LOWER_FCAS_TRADE_TYPES
+            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
             and has_trade_type(trader=i, trade_type=TradeType.LDOF, direction=None)
             and not has_trade_type(trader=i, trade_type=TradeType.L5RE, direction=None)
             and is_fcas_available(trader=i, bid=b)
@@ -2372,7 +2358,7 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for i in traders
             for b in i.bids
             if i.trader_type == TraderType.Bidirectional
-            and b.trade_type in CONTINGENCY_RAISE_FCAS_TRADE_TYPES
+            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
             and (
                 has_trade_type(trader=i, trade_type=TradeType.BDOF, direction=BidDirection.Gen)
                 or has_trade_type(trader=i, trade_type=TradeType.BDOF, direction=BidDirection.Load)
@@ -2388,7 +2374,7 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for i in traders
             for b in i.bids
             if i.trader_type == TraderType.Bidirectional
-            and b.trade_type in CONTINGENCY_RAISE_FCAS_TRADE_TYPES
+            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
             and (
                 has_trade_type(trader=i, trade_type=TradeType.BDOF, direction=BidDirection.Gen)
                 or has_trade_type(trader=i, trade_type=TradeType.BDOF, direction=BidDirection.Load)
@@ -2405,7 +2391,7 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for i in traders
             for b in i.bids
             if i.trader_type == TraderType.Generator
-            and b.trade_type in CONTINGENCY_LOWER_FCAS_TRADE_TYPES
+            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
             and has_trade_type(trader=i, trade_type=TradeType.ENOF, direction=None)
             and has_trade_type(trader=i, trade_type=TradeType.L5RE, direction=None)
             and is_fcas_available(trader=i, bid=b)
@@ -2415,20 +2401,17 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for i in traders
             for b in i.bids
             if i.trader_type == TraderType.Generator
-            and b.trade_type in CONTINGENCY_LOWER_FCAS_TRADE_TYPES
+            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
             and has_trade_type(trader=i, trade_type=TradeType.ENOF, direction=None)
             and not has_trade_type(trader=i, trade_type=TradeType.L5RE, direction=None)
             and is_fcas_available(trader=i, bid=b)
         ],
-        # A LOAD's energy bid is LDOF, never ENOF -- these two tested for ENOF and so
-        # were unconditionally empty, silently generating no lower-slope joint-capacity
-        # constraints for any load. The upper-slope pair above is the correct template.
         "S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_LOAD_WITH_R5RE_INDEX": [
             (i.trader_id, b.trade_type)
             for i in traders
             for b in i.bids
             if i.trader_type in [TraderType.Load, TraderType.NormallyOnLoad]
-            and b.trade_type in CONTINGENCY_RAISE_FCAS_TRADE_TYPES
+            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
             and has_trade_type(trader=i, trade_type=TradeType.LDOF, direction=None)
             and has_trade_type(trader=i, trade_type=TradeType.R5RE, direction=None)
             and is_fcas_available(trader=i, bid=b)
@@ -2438,7 +2421,7 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for i in traders
             for b in i.bids
             if i.trader_type in [TraderType.Load, TraderType.NormallyOnLoad]
-            and b.trade_type in CONTINGENCY_RAISE_FCAS_TRADE_TYPES
+            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
             and has_trade_type(trader=i, trade_type=TradeType.LDOF, direction=None)
             and not has_trade_type(trader=i, trade_type=TradeType.R5RE, direction=None)
             and is_fcas_available(trader=i, bid=b)
@@ -2448,7 +2431,7 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for i in traders
             for b in i.bids
             if i.trader_type == TraderType.Bidirectional
-            and b.trade_type in CONTINGENCY_LOWER_FCAS_TRADE_TYPES
+            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
             and (
                 has_trade_type(trader=i, trade_type=TradeType.BDOF, direction=BidDirection.Gen)
                 or has_trade_type(trader=i, trade_type=TradeType.BDOF, direction=BidDirection.Load)
@@ -2464,7 +2447,7 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for i in traders
             for b in i.bids
             if i.trader_type == TraderType.Bidirectional
-            and b.trade_type in CONTINGENCY_LOWER_FCAS_TRADE_TYPES
+            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
             and (
                 has_trade_type(trader=i, trade_type=TradeType.BDOF, direction=BidDirection.Gen)
                 or has_trade_type(trader=i, trade_type=TradeType.BDOF, direction=BidDirection.Load)

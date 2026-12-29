@@ -8,7 +8,11 @@ from pyomo.opt import SolverStatus, TerminationCondition
 from nemde.inputs import construct_case
 from nemde.model import construct_model
 from nemde.model_options import SolveOptions
-from nemde.solution import get_objective_breakdown, get_solution
+from nemde.solution import (
+    get_nonzero_constraint_violations,
+    get_objective_breakdown,
+    get_solution,
+)
 
 
 class SolveFailure(RuntimeError):
@@ -36,7 +40,12 @@ def make_solver(time_limit: int = SolveOptions.solver_time_limit):
     options = {
         "sec": time_limit,
         "loglevel": 2,
-        "ratio": 0.0001,
+        # Tight MIP gap: on a ~$10-20M objective, ratio=1e-4 allows ~$1,000-2,000
+        # of suboptimality, which lets CBC stop on an adjacent SOS2 interconnector
+        # loss segment (causing 8-17 MW flow and ~$3.85/MWh price errors on
+        # 20251130226 and 20251130288). 1e-6 eliminates those premature stops
+        # with negligible runtime overhead.
+        "ratio": 1e-6,
         "integerT": 1e-5,
         "primalT": 1e-6,
         "dualT": 1e-6,
@@ -170,6 +179,7 @@ def run_model(casefile, options: SolveOptions | None = None):
 
     solution = get_solution(model=model_2)
     solution["ObjectiveBreakdown"] = get_objective_breakdown(model_2)
+    solution["ConstraintViolations"] = get_nonzero_constraint_violations(model_2)
     solution["SolverInfo"] = {
         "first_pass": info_1,
         "second_pass": info_2,

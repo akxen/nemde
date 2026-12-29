@@ -474,6 +474,7 @@ def run_backtest(
             for name, check in checks.items()
         },
         "objective_breakdown": solution.get("ObjectiveBreakdown", []),
+        "constraint_violations": solution.get("ConstraintViolations", []),
         "top_trader_diffs": (
             trader.comparison.loc[lambda df_: df_["name"].eq("@EnergyTarget")]
             .reindex(

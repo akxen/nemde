@@ -64,10 +64,6 @@ def test_backtest_objective_gate_2021(file_service, git_sha, relative_path):
     assert result["objective"], f"objective gate failed: {result['obj_rel_diff']:.2%}"
 
 
-# The ~86% objective gap on 2025 casefiles is a known open investigation, not a
-# regression. strict=True so that closing it is reported as an unexpected pass
-# rather than silently absorbed.
-@pytest.mark.xfail(strict=True, reason="known 2025 objective gap")
 @pytest.mark.parametrize("relative_path", CASES_2025, ids=CASES_2025)
 def test_backtest_objective_gate_2025(file_service, git_sha, relative_path):
     result = _gates(file_service, git_sha, relative_path)
