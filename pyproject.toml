@@ -85,7 +85,7 @@ ignore-variadic-names = true
 # `x in component.keys()` on a Pyomo IndexedComponent is not the dict idiom SIM118
 # assumes: `in component` and `in component.keys()` can differ for a Param with a
 # declared default, so "simplifying" these would be a semantic change.
-"nemde/model.py" = ["SIM118"]
+"nemde/model/*.py" = ["SIM118"]
 "nemde/solution.py" = ["SIM118"]
 
 # report.py and solution_report.py embed a CSS/JS stylesheet and HTML fragments as
