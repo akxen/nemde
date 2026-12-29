@@ -16,13 +16,10 @@ define_* stages in this order. Line numbers are approximate and drift with edits
     define_mnsp_expressions                           1262  ->  MNSP interconnector expressions
     define_aggregate_power_expressions                1312  ->  region/system power balance
                                                                expressions
-    define_fcas_expressions                           1664  ->  FCAS-related expressions
     define_tie_breaking_expressions                   1726  ->  tie-break cost expressions
     define_expressions                                1751  ->  dispatcher for the expression
                                                                defs above
     define_offer_constraints                          1778  ->  trade quantity/price band
-                                                               constraints
-    define_bidirectional_energy_constraints           1841  ->  bidirectional unit (BDU) energy
                                                                constraints
     define_generic_constraints                        1867  ->  generic (AEMO) constraints
     define_unit_constraints                           1940  ->  per-unit operating constraints
@@ -230,27 +227,9 @@ def define_sets(m, data):
         initialize=data["S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_BIDIRECTIONAL_LOAD_REGULATION_INDEX"]
     )
 
-    m.S_TRADER_FCAS_MAX_AVAIL_GENERATOR_REGULATION_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_MAX_AVAIL_GENERATOR_REGULATION_INDEX"]
-    )
-
-    m.S_TRADER_FCAS_MAX_AVAIL_GENERATOR_CONTINGENCY_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_MAX_AVAIL_GENERATOR_CONTINGENCY_INDEX"]
-    )
-
-    m.S_TRADER_FCAS_MAX_AVAIL_LOAD_REGULATION_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_MAX_AVAIL_LOAD_REGULATION_INDEX"]
-    )
-
-    m.S_TRADER_FCAS_MAX_AVAIL_LOAD_CONTINGENCY_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_MAX_AVAIL_LOAD_CONTINGENCY_INDEX"]
-    )
-
     # Trader fast start units TODO: check if '@FastStart'='0' should also be
     # included when constructing set
     m.S_TRADER_FAST_START = pyo.Set(initialize=data["S_TRADER_FAST_START"])
-
-    m.S_TRADERS_BIDIRECTIONAL = pyo.Set(initialize=data["S_TRADERS_BIDIRECTIONAL"])
 
     # Price tied bands
     m.S_TRADER_PRICE_TIED_GENERATORS = pyo.Set(initialize=data["S_TRADER_PRICE_TIED_GENERATORS"])
@@ -283,11 +262,6 @@ def define_sets(m, data):
     # Interconnector loss model breakpoints
     m.S_INTERCONNECTOR_LOSS_MODEL_BREAKPOINTS = pyo.Set(
         initialize=data["S_INTERCONNECTOR_LOSS_MODEL_BREAKPOINTS"]
-    )
-
-    # Interconnector loss model intervals
-    m.S_INTERCONNECTOR_LOSS_MODEL_INTERVALS = pyo.Set(
-        initialize=data["S_INTERCONNECTOR_LOSS_MODEL_INTERVALS"]
     )
 
     return m
@@ -323,15 +297,6 @@ def define_parameters(m, data):
     # UIGF for semi-dispatchable plant
     m.P_TRADER_UIGF = pyo.Param(m.S_TRADERS_SEMI_DISPATCH, initialize=data["P_TRADER_UIGF"])
 
-    # Trader HMW and LMW
-    m.P_TRADER_HMW = pyo.Param(m.S_TRADERS, initialize=data["P_TRADER_HMW"])
-    m.P_TRADER_LMW = pyo.Param(m.S_TRADERS, initialize=data["P_TRADER_LMW"])
-
-    # Trader AGC status
-    m.P_TRADER_AGC_STATUS = pyo.Param(
-        m.S_TRADERS, initialize=data["P_TRADER_AGC_STATUS"], within=pyo.Any
-    )
-
     # Trader semi-dispatch status
     m.P_TRADER_SEMI_DISPATCH_STATUS = pyo.Param(
         m.S_TRADERS, initialize=data["P_TRADER_SEMI_DISPATCH_STATUS"], within=pyo.Any
@@ -339,14 +304,6 @@ def define_parameters(m, data):
 
     # Trader region
     m.P_TRADER_REGION = pyo.Param(m.S_TRADERS, initialize=data["P_TRADER_REGION"], within=pyo.Any)
-
-    # Trader ramp up and down rates
-    m.P_TRADER_PERIOD_RAMP_UP_RATE = pyo.Param(
-        m.S_TRADER_ENERGY_OFFERS, initialize=data["P_TRADER_PERIOD_RAMP_UP_RATE"]
-    )
-    m.P_TRADER_PERIOD_RAMP_DOWN_RATE = pyo.Param(
-        m.S_TRADER_ENERGY_OFFERS, initialize=data["P_TRADER_PERIOD_RAMP_DN_RATE"]
-    )
 
     # Trader FCAS max available
     m.P_TRADER_FCAS_EFFECTIVE_MAX_AVAIL = pyo.Param(
@@ -362,18 +319,9 @@ def define_parameters(m, data):
         m.S_TRADER_FCAS_OFFERS, initialize=data["P_TRADER_EFFECTIVE_ENABLEMENT_MIN"]
     )
 
-    # Trader FCAS low breakpoint
-    m.P_TRADER_FCAS_LOW_BREAKPOINT = pyo.Param(
-        m.S_TRADER_FCAS_OFFERS, initialize=data["P_TRADER_LOW_BREAKPOINT"]
-    )
-
+    # Trader FCAS effective breakpoints
     m.P_TRADER_FCAS_EFFECTIVE_LOW_BREAKPOINT = pyo.Param(
         m.S_TRADER_FCAS_OFFERS, initialize=data["P_TRADER_EFFECTIVE_LOW_BREAKPOINT"]
-    )
-
-    # Trader FCAS high breakpoint
-    m.P_TRADER_FCAS_HIGH_BREAKPOINT = pyo.Param(
-        m.S_TRADER_FCAS_OFFERS, initialize=data["P_TRADER_HIGH_BREAKPOINT"]
     )
 
     m.P_TRADER_FCAS_EFFECTIVE_HIGH_BREAKPOINT = pyo.Param(
@@ -427,9 +375,6 @@ def define_parameters(m, data):
     m.P_TRADER_T3 = pyo.Param(m.S_TRADER_FAST_START, initialize=data["P_TRADER_T3"])
     m.P_TRADER_T4 = pyo.Param(m.S_TRADER_FAST_START, initialize=data["P_TRADER_T4"])
 
-    # Used to 'swap' (deactivate) inflexibility profile constraints
-    m.P_TRADER_INFLEXIBILITY_PROFILE_SWAMP = pyo.Param(initialize=0, mutable=True)
-
     # Trader SCADA ramp up and down rates
     m.P_TRADER_SCADA_RAMP_UP_RATE = pyo.Param(
         m.S_TRADERS, initialize=data["P_TRADER_SCADA_RAMP_UP_RATE"]
@@ -452,44 +397,6 @@ def define_parameters(m, data):
         m.S_TRADERS, initialize=data["P_TRADER_EFFECTIVE_RAMP_DN_RATE"]
     )
 
-    m.P_TRADER_EFFECTIVE_INITIAL_ENERGY = pyo.Param(
-        m.S_TRADERS_BIDIRECTIONAL,
-        initialize=data["P_TRADER_EFFECTIVE_INITIAL_ENERGY"],
-        within=pyo.Any,
-    )
-
-    m.P_TRADER_BIDIRECTIONAL_MIN_ENERGY_LIMIT = pyo.Param(
-        m.S_TRADERS_BIDIRECTIONAL,
-        initialize=data["P_TRADER_BIDIRECTIONAL_MIN_ENERGY_LIMIT"],
-        within=pyo.Any,
-    )
-
-    m.P_TRADER_BIDIRECTIONAL_MAX_ENERGY_LIMIT = pyo.Param(
-        m.S_TRADERS_BIDIRECTIONAL,
-        initialize=data["P_TRADER_BIDIRECTIONAL_MAX_ENERGY_LIMIT"],
-        within=pyo.Any,
-    )
-
-    m.P_TRADER_BIDIRECTIONAL_MAX_STORAGE_CAPACITY = pyo.Param(
-        m.S_TRADERS_BIDIRECTIONAL,
-        initialize=data["P_TRADER_BIDIRECTIONAL_MAX_STORAGE_CAPACITY"],
-    )
-
-    m.P_TRADER_BIDIRECTIONAL_IMPORT_EFFCIENCY_FACTOR = pyo.Param(
-        m.S_TRADERS_BIDIRECTIONAL,
-        initialize=data["P_TRADER_BIDIRECTIONAL_IMPORT_EFFCIENCY_FACTOR"],
-        within=pyo.Any,
-    )
-
-    m.P_TRADER_BIDIRECTIONAL_EXPORT_EFFCIENCY_FACTOR = pyo.Param(
-        m.S_TRADERS_BIDIRECTIONAL,
-        initialize=data["P_TRADER_BIDIRECTIONAL_EXPORT_EFFCIENCY_FACTOR"],
-        within=pyo.Any,
-    )
-
-    m.P_CVF_BDU_MIN_ENERGY_PRICE = pyo.Param(initialize=data["P_CVF_BDU_MIN_ENERGY_PRICE"])
-    m.P_CVF_BDU_MAX_ENERGY_PRICE = pyo.Param(initialize=data["P_CVF_BDU_MAX_ENERGY_PRICE"])
-
     # Actual energy targets - used if pinning constraints
     m.P_TRADER_TARGET = pyo.Param(
         m.S_TRADERS.cross(
@@ -508,10 +415,6 @@ def define_parameters(m, data):
             ]
         ),
         initialize=data["P_TRADER_TARGET"],
-    )
-
-    m.P_INTERCONNECTOR_FLOW = pyo.Param(
-        m.S_INTERCONNECTORS, initialize=data["P_INTERCONNECTOR_FLOW"]
     )
 
     # Interconnector initial MW (WhatIfMW used if pricing run for intervention period)
@@ -648,34 +551,19 @@ def define_parameters(m, data):
     m.P_CVF_OFFER_PRICE = pyo.Param(initialize=data["P_CVF_OFFER_PRICE"])
 
     # MNSP offer price (assumed for constraint ensuring MNSP band offers are
-    # ot exceeded)
+    # not exceeded)
     m.P_CVF_MNSP_OFFER_PRICE = pyo.Param(initialize=data["P_CVF_MNSP_OFFER_PRICE"])
 
-    # MNSP ramp rate price (not sure what this applies to - unclear what MNSP
-    # ramp rates are)
+    # MNSP ramp rate price
     m.P_CVF_MNSP_RAMP_RATE_PRICE = pyo.Param(initialize=data["P_CVF_MNSP_RAMP_RATE_PRICE"])
 
     # MNSP capacity price (assume for constraint ensuring max available
     # capacity not exceeded)
     m.P_CVF_MNSP_CAPACITY_PRICE = pyo.Param(initialize=data["P_CVF_MNSP_CAPACITY_PRICE"])
 
-    # MNSP loss price TODO: check - not used
-    m.P_CVF_MNSP_LOSS_PRICE = pyo.Param(initialize=data["P_MNSP_LOSS_PRICE"])
-
-    # Ancillary services profile price (assume for constraint ensure FCAS
-    # trapezium not violated) TODO: check - not used
-    m.P_CVF_AS_PROFILE_PRICE = pyo.Param(initialize=data["P_CVF_AS_PROFILE_PRICE"])
-
-    # Ancillary services max available price (assume for constraint ensure max
-    # available amount not exceeded)
+    # Ancillary services violation prices
     m.P_CVF_AS_MAX_AVAIL_PRICE = pyo.Param(initialize=data["P_CVF_AS_MAX_AVAIL_PRICE"])
-
-    # Ancillary services enablement min price (assume for constraint ensuring
-    # FCAS > enablement min if active) TODO: check - not used
     m.P_CVF_AS_ENABLEMENT_MIN_PRICE = pyo.Param(initialize=data["P_CVF_AS_ENABLEMENT_MIN_PRICE"])
-
-    # Ancillary services enablement max price (assume for constraint ensuring
-    #  FCAS < enablement max if active) TODO: check - not used
     m.P_CVF_AS_ENABLEMENT_MAX_PRICE = pyo.Param(initialize=data["P_CVF_AS_ENABLEMENT_MAX_PRICE"])
 
     # Interconnector power flow violation price
@@ -683,14 +571,6 @@ def define_parameters(m, data):
 
     # Trader fast start inflexibility constraint violation price
     m.P_CVF_FAST_START_PRICE = pyo.Param(initialize=data["P_CVF_FAST_START_PRICE"])
-
-    # Generic constraint price TODO: check - not used
-    m.P_CVF_GENERIC_CONSTRAINT_PRICE = pyo.Param(initialize=data["P_CVF_GENERIC_CONSTRAINT_PRICE"])
-
-    # Satisfactory network constraint price TODO: check - not used
-    m.P_CVF_SATISFACTORY_NETWORK_PRICE = pyo.Param(
-        initialize=data["P_CVF_SATISFACTORY_NETWORK_PRICE"]
-    )
 
     # Tie-break price
     m.P_TIE_BREAK_PRICE = pyo.Param(initialize=data["P_TIE_BREAK_PRICE"])
@@ -736,16 +616,11 @@ def define_variables(m):
     m.V_GC_REGION = pyo.Var(m.S_GC_REGION_VARS)
 
     # MNSP loss model variables
-    m.V_MNSP_TO_CP_FLOW = pyo.Var(m.S_MNSPS)
     m.V_MNSP_TO_REGION_EXPORT = pyo.Var(m.S_MNSPS)
     m.V_MNSP_TO_REGION_IMPORT = pyo.Var(m.S_MNSPS)
-    m.V_MNSP_FROM_CP_FLOW = pyo.Var(m.S_MNSPS)
     m.V_MNSP_FROM_REGION_EXPORT = pyo.Var(m.S_MNSPS)
     m.V_MNSP_FROM_REGION_IMPORT = pyo.Var(m.S_MNSPS)
     m.V_MNSP_FLOW_DIRECTION = pyo.Var(m.S_MNSPS, within=pyo.Binary)
-
-    m.V_MNSP_TO_REGION_LOSS = pyo.Var(m.S_MNSPS)
-    m.V_MNSP_FROM_REGION_LOSS = pyo.Var(m.S_MNSPS)
 
     # Generic constraint violation pyo.Variables
     m.V_CV = pyo.Var(m.S_GENERIC_CONSTRAINTS, within=pyo.NonNegativeReals)
@@ -774,12 +649,6 @@ def define_variables(m):
     m.V_CV_TRADER_RAMP_DOWN = pyo.Var(m.S_TRADERS, within=pyo.NonNegativeReals)
     m.V_CV_TRADER_FCAS_BDU_SCADA_RAMPING_UP = pyo.Var(m.S_TRADERS, within=pyo.NonNegativeReals)
     m.V_CV_TRADER_FCAS_BDU_SCADA_RAMPING_DOWN = pyo.Var(m.S_TRADERS, within=pyo.NonNegativeReals)
-
-    # FCAS trapezium violation pyo.Variables
-    m.V_CV_TRADER_FCAS_TRAPEZIUM = pyo.Var(m.S_TRADER_OFFERS, within=pyo.NonNegativeReals)
-    m.V_CV_TRADER_FCAS_AS_PROFILE_1 = pyo.Var(m.S_TRADER_OFFERS, within=pyo.NonNegativeReals)
-    m.V_CV_TRADER_FCAS_AS_PROFILE_2 = pyo.Var(m.S_TRADER_OFFERS, within=pyo.NonNegativeReals)
-    m.V_CV_TRADER_FCAS_AS_PROFILE_3 = pyo.Var(m.S_TRADER_OFFERS, within=pyo.NonNegativeReals)
 
     # FCAS constraint violation
     m.V_CV_TRADER_FCAS_JOINT_RAMPING_UP = pyo.Var(
@@ -835,13 +704,6 @@ def define_variables(m):
 
     m.V_TRADER_SLACK_1_LOAD = pyo.Var(m.S_TRADER_PRICE_TIED_LOADS, within=pyo.NonNegativeReals)
     m.V_TRADER_SLACK_2_LOAD = pyo.Var(m.S_TRADER_PRICE_TIED_LOADS, within=pyo.NonNegativeReals)
-
-    m.V_CV_TRADER_BIDIRECTIONAL_MAX_ENERGY = pyo.Var(
-        m.S_TRADERS_BIDIRECTIONAL, within=pyo.NonNegativeReals
-    )
-    m.V_CV_TRADER_BIDIRECTIONAL_MIN_ENERGY = pyo.Var(
-        m.S_TRADERS_BIDIRECTIONAL, within=pyo.NonNegativeReals
-    )
 
     return m
 
@@ -1217,16 +1079,6 @@ def define_constraint_violation_penalty_expressions(m):
         m.S_REGIONS, rule=region_power_deficit_penalty_rule
     )
 
-    m.E_CV_TRADER_BIDIRECTIONAL_MAX_ENERGY = pyo.Expression(
-        m.S_TRADERS_BIDIRECTIONAL,
-        rule=lambda m, i: m.P_CVF_BDU_MAX_ENERGY_PRICE * m.V_CV_TRADER_BIDIRECTIONAL_MAX_ENERGY[i],
-    )
-
-    m.E_CV_TRADER_BIDIRECTIONAL_MIN_ENERGY = pyo.Expression(
-        m.S_TRADERS_BIDIRECTIONAL,
-        rule=lambda m, i: m.P_CVF_BDU_MIN_ENERGY_PRICE * m.V_CV_TRADER_BIDIRECTIONAL_MIN_ENERGY[i],
-    )
-
     # Sum of all constraint violation penalties
     m.E_CV_TOTAL_PENALTY = pyo.Expression(
         expr=sum(m.E_CV_GC_PENALTY[i] for i in m.S_GENERIC_CONSTRAINTS)
@@ -1263,8 +1115,6 @@ def define_constraint_violation_penalty_expressions(m):
         + sum(m.E_CV_INTERCONNECTOR_REVERSE_PENALTY[i] for i in m.S_INTERCONNECTORS)
         + sum(m.E_CV_REGION_SURPLUS_POWER[i] for i in m.S_REGIONS)
         + sum(m.E_CV_REGION_DEFICIT_POWER[i] for i in m.S_REGIONS)
-        + sum(m.E_CV_TRADER_BIDIRECTIONAL_MAX_ENERGY[i] for i in m.S_TRADERS_BIDIRECTIONAL)
-        + sum(m.E_CV_TRADER_BIDIRECTIONAL_MIN_ENERGY[i] for i in m.S_TRADERS_BIDIRECTIONAL)
     )
 
     return m
@@ -1673,68 +1523,6 @@ def define_aggregate_power_expressions(m):
     return m
 
 
-def define_fcas_expressions(m):
-    """Define FCAS expressions"""
-
-    def fcas_effective_enablement_max(m, i, j, k):
-        """Effective enablement max"""
-
-        if j not in ["L5RE", "R5RE"]:
-            return None
-
-        # Offer enablement max
-        enablement_max = m.P_TRADER_FCAS_ENABLEMENT_MAX[i, j, k]
-
-        # Upper AGC limit
-        if i in m.P_TRADER_HMW.keys():
-            agc_up_limit = m.P_TRADER_HMW[i]
-        else:
-            agc_up_limit = None
-
-        # UIGF from semi-dispatchable plant
-        if m.P_TRADER_SEMI_DISPATCH_STATUS[i] == "1":
-            uigf = m.P_TRADER_UIGF[i]
-        else:
-            uigf = None
-
-        # Terms used to determine effective enablement max
-        terms = [enablement_max, agc_up_limit, uigf]
-
-        return min([i for i in terms if i is not None])
-
-    # Effective enablement max
-    m.E_TRADER_FCAS_EFFECTIVE_ENABLEMENT_MAX = pyo.Expression(
-        m.S_TRADER_OFFERS, rule=fcas_effective_enablement_max
-    )
-
-    def fcas_effective_enablement_min(m, i, j, k):
-        """Effective enablement min"""
-
-        if j not in ["L5RE", "R5RE"]:
-            return None
-
-        # Offer enablement min
-        enablement_min = m.P_TRADER_FCAS_ENABLEMENT_MIN[i, j, k]
-
-        # Upper AGC limit
-        if i in m.P_TRADER_LMW.keys():
-            agc_down_limit = m.P_TRADER_LMW[i]
-        else:
-            agc_down_limit = None
-
-        # Terms used to determine effective enablement min
-        terms = [enablement_min, agc_down_limit]
-
-        return max([i for i in terms if i is not None])
-
-    # Effective enablement min
-    m.E_TRADER_FCAS_EFFECTIVE_ENABLEMENT_MIN = pyo.Expression(
-        m.S_TRADER_OFFERS, rule=fcas_effective_enablement_min
-    )
-
-    return m
-
-
 def define_tie_breaking_expressions(m):
     """Tie-breaking expressions"""
 
@@ -1777,9 +1565,6 @@ def define_expressions(m, data):
 
     # Aggregate power expressions
     m = define_aggregate_power_expressions(m)
-
-    # FCAS expressions
-    m = define_fcas_expressions(m)
 
     # Tie-breaking expressions
     m = define_tie_breaking_expressions(m)
@@ -1846,32 +1631,6 @@ def define_offer_constraints(m):
 
     # Ensure dispatch is constrained by max available offer amount
     m.C_MNSP_CAPACITY = pyo.Constraint(m.S_MNSP_OFFERS, rule=mnsp_capacity_rule)
-
-    return m
-
-
-def define_bidirectional_energy_constraints(m):
-    """Bidirectional energy constraints
-
-    AEMO's Schedule of Constraint Violation Penalty Factors documents the Profiled
-    Max/Min Energy Limit constraints (SurplusProfiledEnergy / DeficitProfiledEnergy)
-    as "Pre-Dispatch Only" - they are not part of the 5-minute dispatch LP, so this
-    dispatch-only model never enforces them.
-    """
-
-    def bdu_max_energy_rule(_m, _i):
-        return pyo.Constraint.Skip
-
-    m.C_TRADER_BIDIRECTIONAL_MAX_ENERGY = pyo.Constraint(
-        m.S_TRADERS_BIDIRECTIONAL, rule=bdu_max_energy_rule
-    )
-
-    def bdu_min_energy_rule(_m, _i):
-        return pyo.Constraint.Skip
-
-    m.C_TRADER_BIDIRECTIONAL_MIN_ENERGY = pyo.Constraint(
-        m.S_TRADERS_BIDIRECTIONAL, rule=bdu_min_energy_rule
-    )
 
     return m
 
@@ -3149,10 +2908,6 @@ def define_constraints(m, options: SolveOptions):
     logger.info("Starting to define constraints: %.2fs", time.time() - t0)
     m = define_offer_constraints(m)
     logger.info("Defined offer constraints: %.2fs", time.time() - t0)
-
-    # Construct bi-directional unit energy constraints
-    m = define_bidirectional_energy_constraints(m)
-    logger.info("Defined bidirectional energy constraints: %.2fs", time.time() - t0)
 
     # Construct generic constraints and link variables to those found in objective
     m = define_generic_constraints(m)

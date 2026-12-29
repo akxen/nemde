@@ -2231,9 +2231,6 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
         "S_TRADER_FAST_START": [
             trader.trader_id for trader in traders if trader.fast_start is not None
         ],
-        "S_TRADERS_BIDIRECTIONAL": [
-            trader.trader_id for trader in traders if trader.trader_type == TraderType.Bidirectional
-        ],
         # FCAS joint ramping
         # AEMO fcas-model-in-nemde.pdf s6.1: joint ramping constraints are only
         # applied "if a unit has an energy bid, is enabled for regulating
@@ -2608,34 +2605,6 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             and b.trade_type in REGULATION_FCAS_TRADE_TYPES
             and is_fcas_available(trader=i, bid=b)
         ],
-        # Max available FCAS
-        "S_TRADER_FCAS_MAX_AVAIL_GENERATOR_REGULATION_INDEX": [
-            (i.trader_id, b.trade_type)
-            for i in traders
-            for b in i.bids
-            if i.trader_type == TraderType.Generator and b.trade_type in REGULATION_FCAS_TRADE_TYPES
-        ],
-        "S_TRADER_FCAS_MAX_AVAIL_GENERATOR_CONTINGENCY_INDEX": [
-            (i.trader_id, b.trade_type)
-            for i in traders
-            for b in i.bids
-            if i.trader_type == TraderType.Generator
-            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
-        ],
-        "S_TRADER_FCAS_MAX_AVAIL_LOAD_REGULATION_INDEX": [
-            (i.trader_id, b.trade_type)
-            for i in traders
-            for b in i.bids
-            if i.trader_type in [TraderType.Load, TraderType.NormallyOnLoad]
-            and b.trade_type in REGULATION_FCAS_TRADE_TYPES
-        ],
-        "S_TRADER_FCAS_MAX_AVAIL_LOAD_CONTINGENCY_INDEX": [
-            (i.trader_id, b.trade_type)
-            for i in traders
-            for b in i.bids
-            if i.trader_type in [TraderType.Load, TraderType.NormallyOnLoad]
-            and b.trade_type in CONTINGENCY_FCAS_TRADE_TYPES
-        ],
         "S_TRADER_PRICE_TIED_GENERATORS": get_price_tied_bands(data, trade_type="ENOF"),
         "S_TRADER_PRICE_TIED_LOADS": get_price_tied_bands(data, trade_type="LDOF"),
         # TODO: Only handles the non-intervention scenario; needs updating to
@@ -2674,11 +2643,6 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             (interconnector.interconnector_id, index)
             for interconnector in interconnectors
             for index in range(len(interconnector.loss_model_segments) + 1)
-        ],
-        "S_INTERCONNECTOR_LOSS_MODEL_INTERVALS": [
-            (interconnector.interconnector_id, index)
-            for interconnector in interconnectors
-            for index, _ in enumerate(interconnector.loss_model_segments)
         ],
         "S_MNSPS": [
             interconnector.interconnector_id
@@ -2720,27 +2684,8 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             (t.trader_id, i.trade_type, i.direction): i.max_avail for t in traders for i in t.bids
         },
         "P_TRADER_UIGF": {i.trader_id: i.uigf for i in traders if i.uigf is not None},
-        "P_TRADER_INITIAL_MW": {i.trader_id: i.initial_mw for i in traders},
-        "P_TRADER_WHAT_IF_INITIAL_MW": {
-            i.trader_id: i.what_if_initial_mw for i in traders if i.what_if_initial_mw is not None
-        },
-        "P_TRADER_HMW": {i.trader_id: i.hmw for i in traders if i.hmw is not None},
-        "P_TRADER_LMW": {i.trader_id: i.lmw for i in traders if i.lmw is not None},
-        "P_TRADER_AGC_STATUS": {i.trader_id: i.agc_status for i in traders},
         "P_TRADER_SEMI_DISPATCH_STATUS": {i.trader_id: i.semi_dispatch for i in traders},
         "P_TRADER_REGION": {i.trader_id: i.region_id for i in traders},
-        "P_TRADER_PERIOD_RAMP_UP_RATE": {
-            (t.trader_id, i.trade_type, i.direction): i.ramp_up_rate
-            for t in traders
-            for i in t.bids
-            if i.ramp_up_rate is not None
-        },
-        "P_TRADER_PERIOD_RAMP_DN_RATE": {
-            (t.trader_id, i.trade_type, i.direction): i.ramp_dn_rate
-            for t in traders
-            for i in t.bids
-            if i.ramp_dn_rate is not None
-        },
         "P_TRADER_TYPE": {i.trader_id: i.trader_type for i in traders},
         "P_TRADER_SCADA_RAMP_UP_RATE": {
             i.trader_id: i.scada_ramp_up_rate for i in traders if i.scada_ramp_up_rate is not None
@@ -2777,12 +2722,6 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for i in t.bids
             if i.scaled_fcas_trapezium is not None
         },
-        "P_TRADER_LOW_BREAKPOINT": {
-            (t.trader_id, i.trade_type, i.direction): i.low_breakpoint
-            for t in traders
-            for i in t.bids
-            if i.low_breakpoint is not None
-        },
         "P_TRADER_EFFECTIVE_LOW_BREAKPOINT": {
             (
                 t.trader_id,
@@ -2792,12 +2731,6 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for t in traders
             for i in t.bids
             if i.scaled_fcas_trapezium is not None
-        },
-        "P_TRADER_HIGH_BREAKPOINT": {
-            (t.trader_id, i.trade_type, i.direction): i.high_breakpoint
-            for t in traders
-            for i in t.bids
-            if i.high_breakpoint is not None
         },
         "P_TRADER_EFFECTIVE_HIGH_BREAKPOINT": {
             (
@@ -2882,43 +2815,6 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             }.items()
             if v is not None
         },
-        # Only considering pricing scenario. If intervention use what-if initial energy
-        # TODO: handle physical targets scenario
-        "P_TRADER_EFFECTIVE_INITIAL_ENERGY": {
-            i.trader_id: (
-                i.what_if_initial_energy_storage
-                if case_parameters.intervention == "1"
-                else i.initial_energy_storage
-            )
-            for i in traders
-            if i.trader_type == TraderType.Bidirectional
-        },
-        "P_TRADER_BIDIRECTIONAL_MIN_ENERGY_LIMIT": {
-            i.trader_id: i.min_energy_limit
-            for i in traders
-            if i.trader_type == TraderType.Bidirectional
-        },
-        "P_TRADER_BIDIRECTIONAL_MAX_ENERGY_LIMIT": {
-            i.trader_id: i.max_energy_limit
-            for i in traders
-            if i.trader_type == TraderType.Bidirectional
-        },
-        "P_TRADER_BIDIRECTIONAL_MAX_STORAGE_CAPACITY": {
-            i.trader_id: i.max_storage_capacity
-            for i in traders
-            if i.trader_type == TraderType.Bidirectional
-        },
-        "P_TRADER_BIDIRECTIONAL_IMPORT_EFFCIENCY_FACTOR": {
-            i.trader_id: i.import_efficiency_factor
-            for i in traders
-            if i.trader_type == TraderType.Bidirectional
-        },
-        "P_TRADER_BIDIRECTIONAL_EXPORT_EFFCIENCY_FACTOR": {
-            i.trader_id: i.export_efficiency_factor
-            for i in traders
-            if i.trader_type == TraderType.Bidirectional
-        },
-        "P_INTERCONNECTOR_INITIAL_MW": {i.interconnector_id: i.initial_mw for i in interconnectors},
         "P_INTERCONNECTOR_TO_REGION": {i.interconnector_id: i.to_region for i in interconnectors},
         "P_INTERCONNECTOR_FROM_REGION": {
             i.interconnector_id: i.from_region for i in interconnectors
@@ -2933,19 +2829,6 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             i.interconnector_id: i.mnsp_status for i in interconnectors
         },
         "P_INTERCONNECTOR_LOSS_SHARE": {i.interconnector_id: i.loss_share for i in interconnectors},
-        "P_INTERCONNECTOR_LOSS_LOWER_LIMIT": {
-            i.interconnector_id: i.loss_lower_limit for i in interconnectors
-        },
-        "P_INTERCONNECTOR_LOSS_SEGMENT_LIMIT": {
-            (i.interconnector_id, s.index): s.limit
-            for i in interconnectors
-            for s in i.loss_model_segments
-        },
-        "P_INTERCONNECTOR_LOSS_SEGMENT_FACTOR": {
-            (i.interconnector_id, s.index): s.factor
-            for i in interconnectors
-            for s in i.loss_model_segments
-        },
         # Only considering pricing scenario. If intervention use what-if initial MW
         # TODO: handle physical targets scenario
         "P_INTERCONNECTOR_EFFECTIVE_INITIAL_MW": {
@@ -3058,7 +2941,6 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             for region in regions
             if i.mnsp_status == "1"
         },
-        "P_MNSP_LOSS_PRICE": case_parameters.mnsp_losses_price,
         "P_REGION_INITIAL_DEMAND": {i.region_id: i.initial_demand for i in regions},
         "P_REGION_ADE": {i.region_id: i.ade for i in regions},
         "P_REGION_DF": {i.region_id: i.df for i in regions},
@@ -3087,17 +2969,12 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
         "P_CVF_MNSP_OFFER_PRICE": case_parameters.mnsp_offer_price,
         "P_CVF_MNSP_RAMP_RATE_PRICE": case_parameters.mnsp_ramp_rate_price,
         "P_CVF_MNSP_CAPACITY_PRICE": case_parameters.mnsp_capacity_price,
-        "P_CVF_AS_PROFILE_PRICE": case_parameters.as_profile_price,
         "P_CVF_AS_MAX_AVAIL_PRICE": case_parameters.as_max_avail_price,
         "P_CVF_AS_ENABLEMENT_MIN_PRICE": case_parameters.as_enablement_min_price,
         "P_CVF_AS_ENABLEMENT_MAX_PRICE": case_parameters.as_enablement_max_price,
         "P_CVF_INTERCONNECTOR_PRICE": case_parameters.interconnector_price,
         "P_CVF_FAST_START_PRICE": case_parameters.fast_start_price,
-        "P_CVF_GENERIC_CONSTRAINT_PRICE": case_parameters.generic_constraint_price,
-        "P_CVF_SATISFACTORY_NETWORK_PRICE": case_parameters.satisfactory_network_price,
         "P_TIE_BREAK_PRICE": case_parameters.tie_break_price,
-        "P_CVF_BDU_MIN_ENERGY_PRICE": case_parameters.min_energy_limit_price,
-        "P_CVF_BDU_MAX_ENERGY_PRICE": case_parameters.max_energy_limit_price,
         "P_FAST_START_THRESHOLD": case_parameters.fast_start_threshold,
         # Only considering non-intervention scenario for now
         # TODO: handle intervention scenario
@@ -3128,12 +3005,6 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
         # NEMDE solution outputs. Used for backtesting and development
         "P_TRADER_TARGET": {
             k: v for t in [get_trader_target(trader=i) for i in traders] for k, v in t.items()
-        },
-        "P_INTERCONNECTOR_FLOW": {
-            i.interconnector_id: j.flow
-            for i in interconnectors
-            for j in i.nemde_solution
-            if j.intervention == "0"
         },
     }
 

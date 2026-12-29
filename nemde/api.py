@@ -9,7 +9,7 @@ from ulid import ULID
 from nemde.backtest import run_backtest
 from nemde.casefile_io import normalize_casefile
 from nemde.report import resolve_git_sha
-from nemde.service import solve
+from nemde.run import solve
 from nemde.solution_report import build_solution_report, solution_context
 
 app = FastAPI(title="NEMDE dispatch model")

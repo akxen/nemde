@@ -5,6 +5,7 @@ import time
 import pyomo.environ as pyo
 from pyomo.opt import SolverStatus, TerminationCondition
 
+from nemde.casefile_io import CasefileInput, normalize_casefile
 from nemde.inputs import construct_case
 from nemde.model import construct_model
 from nemde.model_options import SolveOptions
@@ -189,3 +190,9 @@ def run_model(casefile, options: SolveOptions | None = None):
     }
 
     return solution
+
+
+def solve(casefile: CasefileInput, options: SolveOptions | None = None) -> dict:
+    """Normalize a raw XML/JSON casefile and run the model."""
+
+    return run_model(casefile=normalize_casefile(casefile), options=options)
