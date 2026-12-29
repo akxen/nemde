@@ -3027,7 +3027,7 @@ def define_fast_start_unit_inflexibility_constraints(m):
             slope = m.P_TRADER_MIN_LOADING_MW[i] / m.P_TRADER_T2[i]
             startup_profile = slope * effective_time
             return (
-                m.V_TRADER_TARGET[i, energy_offer] + m.V_CV_TRADER_INFLEXIBILITY_PROFILE_LHS[i]
+                m.E_TRADER_TARGET[i, energy_offer] + m.V_CV_TRADER_INFLEXIBILITY_PROFILE_LHS[i]
                 == startup_profile + m.V_CV_TRADER_INFLEXIBILITY_PROFILE_RHS[i]
             )
 
