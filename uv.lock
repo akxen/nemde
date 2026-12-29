@@ -178,44 +178,78 @@ name = "nemde"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "click" },
-    { name = "pandas" },
-    { name = "plotly" },
     { name = "pyomo" },
-    { name = "python-ulid" },
     { name = "xmltodict" },
 ]
 
 [package.optional-dependencies]
+all = [
+    { name = "click" },
+    { name = "fastapi" },
+    { name = "pandas" },
+    { name = "plotly" },
+    { name = "python-ulid" },
+    { name = "uvicorn" },
+]
 api = [
     { name = "fastapi" },
+    { name = "pandas" },
+    { name = "plotly" },
+    { name = "python-ulid" },
     { name = "uvicorn" },
+]
+backtest = [
+    { name = "pandas" },
+    { name = "python-ulid" },
+]
+cli = [
+    { name = "click" },
+    { name = "pandas" },
+    { name = "plotly" },
+    { name = "python-ulid" },
 ]
 dev = [
     { name = "black" },
+    { name = "click" },
     { name = "gitpython" },
+    { name = "pandas" },
+    { name = "plotly" },
     { name = "pytest" },
     { name = "pytest-watch" },
+    { name = "python-ulid" },
     { name = "ruff" },
+]
+report = [
+    { name = "pandas" },
+    { name = "plotly" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "black", marker = "extra == 'dev'", specifier = "==24.8.0" },
-    { name = "click", specifier = "==8.3.3" },
-    { name = "fastapi", marker = "extra == 'api'", specifier = "==0.141.1" },
-    { name = "gitpython", marker = "extra == 'dev'", specifier = "==3.1.43" },
-    { name = "pandas", specifier = "==2.2.2" },
-    { name = "plotly", specifier = "==7.0.0" },
-    { name = "pyomo", specifier = "==6.10.0" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = "==8.3.2" },
-    { name = "pytest-watch", marker = "extra == 'dev'", specifier = "==4.2.0" },
-    { name = "python-ulid", specifier = "==3.0.0" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = "==0.16.6" },
-    { name = "uvicorn", marker = "extra == 'api'", specifier = "==0.52.4" },
-    { name = "xmltodict", specifier = "==0.13.0" },
+    { name = "black", marker = "extra == 'dev'", specifier = ">=24.8.0" },
+    { name = "click", marker = "extra == 'cli'", specifier = ">=8.3.3" },
+    { name = "fastapi", marker = "extra == 'api'", specifier = ">=0.141.1" },
+    { name = "gitpython", marker = "extra == 'dev'", specifier = ">=3.1.43" },
+    { name = "nemde", extras = ["backtest", "report", "cli"], marker = "extra == 'dev'" },
+    { name = "nemde", extras = ["backtest", "report", "cli", "api"], marker = "extra == 'all'" },
+    { name = "pandas", marker = "extra == 'api'", specifier = ">=2.2.2" },
+    { name = "pandas", marker = "extra == 'backtest'", specifier = ">=2.2.2" },
+    { name = "pandas", marker = "extra == 'cli'", specifier = ">=2.2.2" },
+    { name = "pandas", marker = "extra == 'report'", specifier = ">=2.2.2" },
+    { name = "plotly", marker = "extra == 'api'", specifier = ">=7.0.0" },
+    { name = "plotly", marker = "extra == 'cli'", specifier = ">=7.0.0" },
+    { name = "plotly", marker = "extra == 'report'", specifier = ">=7.0.0" },
+    { name = "pyomo", specifier = ">=6.10.0,<7" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3.2" },
+    { name = "pytest-watch", marker = "extra == 'dev'", specifier = ">=4.2.0" },
+    { name = "python-ulid", marker = "extra == 'api'", specifier = ">=3.0.0" },
+    { name = "python-ulid", marker = "extra == 'backtest'", specifier = ">=3.0.0" },
+    { name = "python-ulid", marker = "extra == 'cli'", specifier = ">=3.0.0" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.16.6" },
+    { name = "uvicorn", marker = "extra == 'api'", specifier = ">=0.52.4" },
+    { name = "xmltodict", specifier = ">=0.13.0" },
 ]
-provides-extras = ["api", "dev"]
+provides-extras = ["backtest", "report", "cli", "api", "all", "dev"]
 
 [[package]]
 name = "numpy"

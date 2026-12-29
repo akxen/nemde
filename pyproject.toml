@@ -7,12 +7,8 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
-    "pandas==2.2.2",
-    "pyomo==6.10.0",
-    "xmltodict==0.13.0",
-    "python-ulid==3.0.0",
-    "click==8.3.3",
-    "plotly==7.0.0",
+    "pyomo>=6.10.0,<7",
+    "xmltodict>=0.13.0",
 ]
 
 [project.scripts]
@@ -21,16 +17,37 @@ nemde-solve = "nemde.cli:solve_command"
 nemde-audit = "nemde.audit:main"
 
 [project.optional-dependencies]
+backtest = [
+    "pandas>=2.2.2",
+    "python-ulid>=3.0.0",
+]
+report = [
+    "pandas>=2.2.2",
+    "plotly>=7.0.0",
+]
+cli = [
+    "click>=8.3.3",
+    "pandas>=2.2.2",
+    "plotly>=7.0.0",
+    "python-ulid>=3.0.0",
+]
 api = [
-    "fastapi==0.141.1",
-    "uvicorn==0.52.4",
+    "fastapi>=0.141.1",
+    "uvicorn>=0.52.4",
+    "pandas>=2.2.2",
+    "plotly>=7.0.0",
+    "python-ulid>=3.0.0",
+]
+all = [
+    "nemde[backtest,report,cli,api]",
 ]
 dev = [
-    "gitpython==3.1.43",
-    "pytest==8.3.2",
-    "pytest-watch==4.2.0",
-    "black==24.8.0",
-    "ruff==0.16.6",
+    "nemde[backtest,report,cli]",
+    "gitpython>=3.1.43",
+    "pytest>=8.3.2",
+    "pytest-watch>=4.2.0",
+    "black>=24.8.0",
+    "ruff>=0.16.6",
 ]
 
 [build-system]
@@ -88,8 +105,9 @@ ignore-variadic-names = true
 "nemde/model/*.py" = ["SIM118"]
 "nemde/solution.py" = ["SIM118"]
 
-# report.py and solution_report.py embed a CSS/JS stylesheet and HTML fragments as
-# string literals; wrapping those at 100 columns makes them harder to read, not easier.
+# api.py, report.py, and solution_report.py embed HTML/CSS/SVG fragments as string
+# literals; wrapping those at 100 columns makes them harder to read, not easier.
+"nemde/api.py" = ["E501"]
 "nemde/report.py" = ["E501"]
 "nemde/solution_report.py" = ["E501"]
 
