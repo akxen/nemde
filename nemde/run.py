@@ -5,8 +5,8 @@ import time
 import pyomo.environ as pyo
 from pyomo.opt import SolverStatus, TerminationCondition
 
-from nemde.casefile_io import CasefileInput, normalize_casefile
-from nemde.inputs import construct_case
+from nemde.case_builder import construct_case
+from nemde.io import CasefileInput, normalize_casefile
 from nemde.model import construct_model
 from nemde.model_options import SolveOptions
 from nemde.solution import (

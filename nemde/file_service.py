@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any, Protocol
 
-from nemde.casefile_io import normalize_casefile
+from nemde.io import normalize_casefile
 
 
 class FileService(Protocol):

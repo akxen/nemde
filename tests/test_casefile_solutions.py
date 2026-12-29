@@ -11,7 +11,7 @@ import pandas as pd
 from ulid import ULID
 
 from nemde.backtest import CHECKS, check_collection
-from nemde.inputs import get_price_tied_bands
+from nemde.io import get_price_tied_bands
 from nemde.run import run_model
 from tests.conftest import requires_input_data
 

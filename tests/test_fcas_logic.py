@@ -9,22 +9,26 @@ which real data exercises only by luck.
 
 import pytest
 
-from nemde.inputs import (
-    BidBand,
-    BidDirection,
-    FCASTrapezium,
-    Line,
-    TraderType,
-    TradeType,
+from nemde.fcas import (
     apply_agc_enablement_limit_scaling,
     apply_agc_ramp_rate_scaling,
     apply_uigf_scaling,
     fcas_flag_condition_3,
     fcas_flag_condition_5,
     get_intersection,
+    is_fcas_available,
+)
+from nemde.ramping import (
     get_trader_effective_ramp_dn_rate,
     get_trader_effective_ramp_up_rate,
-    is_fcas_available,
+)
+from nemde.types import (
+    BidBand,
+    BidDirection,
+    FCASTrapezium,
+    Line,
+    TraderType,
+    TradeType,
 )
 from tests.factories import make_bid, make_trader
 

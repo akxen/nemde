@@ -7,7 +7,7 @@ from starlette.concurrency import run_in_threadpool
 from ulid import ULID
 
 from nemde.backtest import run_backtest
-from nemde.casefile_io import normalize_casefile
+from nemde.io import normalize_casefile
 from nemde.report import resolve_git_sha
 from nemde.run import solve
 from nemde.solution_report import build_solution_report, solution_context
