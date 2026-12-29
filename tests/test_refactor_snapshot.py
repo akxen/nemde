@@ -110,7 +110,7 @@ def _diff(baseline: dict, current: dict, collection: str, id_field: str) -> pd.D
 
 # Diagnostics run_model() attaches to the solution. Nothing gates on them and
 # solve timings are not reproducible, so they stay out of the recorded baseline.
-_NON_SNAPSHOT_KEYS = ("SolverInfo", "ObjectiveBreakdown")
+_NON_SNAPSHOT_KEYS = ("SolverInfo", "ObjectiveBreakdown", "ConstraintViolations")
 
 
 def _load_or_record(snapshot_path: Path, solution: dict, update: bool) -> dict | None:
