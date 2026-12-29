@@ -2,6 +2,8 @@
 Serializer used to extract solution from Pyomo model and convert to JSON
 """
 
+from nemde.types import FCAS_TRADE_TYPES, TRADER_TYPE_ENERGY_OFFER, TraderType
+
 
 def get_region_total_dispatch(m, region_id, trade_type):
     """
@@ -31,17 +33,11 @@ def get_trader_dispatch_target(model, trader_id, trade_type):
 
 def get_energy_offer(model, trader_id):
     """Get energy offer"""
-
-    if model.P_TRADER_TYPE[trader_id] == "GENERATOR":
-        return "ENOF"
-    elif model.P_TRADER_TYPE[trader_id] in ["LOAD", "NORMALLY_ON_LOAD"]:
-        return "LDOF"
-    elif model.P_TRADER_TYPE[trader_id] in ["WDR"]:
-        return "DROF"
-    elif model.P_TRADER_TYPE[trader_id] == "BIDIRECTIONAL":
-        return "BDOF"
-    else:
-        raise LookupError("P_TRADER_TYPE not recognised:", model.P_TRADER_TYPE[trader_id])
+    raw_type = model.P_TRADER_TYPE[trader_id]
+    try:
+        return TRADER_TYPE_ENERGY_OFFER[TraderType(raw_type)].value
+    except (KeyError, ValueError) as exc:
+        raise LookupError("P_TRADER_TYPE not recognised:", raw_type) from exc
 
 
 def get_trader_violation(model, trader_id, trade_type):
@@ -168,26 +164,15 @@ def get_trader_solution(model, trader_id):
     )
 
     # FCAS targets
-    trade_types = [
-        "R1SE",
-        "R6SE",
-        "R60S",
-        "R5MI",
-        "R5RE",
-        "L1SE",
-        "L6SE",
-        "L60S",
-        "L5MI",
-        "L5RE",
-    ]
     fcas = {
-        i: get_trader_dispatch_target(model=model, trader_id=trader_id, trade_type=i)
-        for i in trade_types
+        i.value: get_trader_dispatch_target(model=model, trader_id=trader_id, trade_type=i.value)
+        for i in FCAS_TRADE_TYPES
     }
 
     # FCAS violation
     violation = {
-        i: get_trader_violation(model=model, trader_id=trader_id, trade_type=i) for i in trade_types
+        i.value: get_trader_violation(model=model, trader_id=trader_id, trade_type=i.value)
+        for i in FCAS_TRADE_TYPES
     }
 
     trader_solution = {

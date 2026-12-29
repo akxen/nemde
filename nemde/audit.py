@@ -23,19 +23,7 @@ from nemde.model import (
 from nemde.model_options import SolveOptions
 from nemde.run import SolveFailure, make_solver, solve_pass
 from nemde.solution import get_nonzero_constraint_violations
-
-FCAS_SOLUTION_FIELDS = {
-    "R1SE": "@R1Target",
-    "R6SE": "@R6Target",
-    "R60S": "@R60Target",
-    "R5MI": "@R5Target",
-    "R5RE": "@R5RegTarget",
-    "L1SE": "@L1Target",
-    "L6SE": "@L6Target",
-    "L60S": "@L60Target",
-    "L5MI": "@L5Target",
-    "L5RE": "@L5RegTarget",
-}
+from nemde.types import FCAS_SOLUTION_TARGET_FIELDS, CaseData, TradeType
 
 
 def check_fixed_demand(casefile: dict, model, tol: float = 0.01) -> dict:
@@ -64,7 +52,9 @@ def check_fixed_demand(casefile: dict, model, tol: float = 0.01) -> dict:
     return {"passed": not diffs, "max_err": round(max_err, 5), "diffs": diffs}
 
 
-def check_fcas_at_nemde_targets(casefile: dict, serialized_case: dict, tol: float = 0.05) -> dict:
+def check_fcas_at_nemde_targets(
+    casefile: dict, serialized_case: CaseData, tol: float = 0.05
+) -> dict:
     """Evaluate FCAS joint ramping, joint capacity, and BDU SCADA constraints at NEMDE targets."""
     sol_by_id = {
         x["@TraderID"]: x
@@ -75,15 +65,16 @@ def check_fcas_at_nemde_targets(casefile: dict, serialized_case: dict, tol: floa
     violations = []
 
     def _target(trader_id: str, trade_type: str) -> float:
-        return float(sol_by_id[trader_id].get(FCAS_SOLUTION_FIELDS[trade_type], 0.0))
+        field = FCAS_SOLUTION_TARGET_FIELDS[TradeType(trade_type)]
+        return float(sol_by_id[trader_id].get(field, 0.0))
 
     # 1. Joint ramping
-    for trader_id in sc["S_TRADER_FCAS_JOINT_RAMPING_RAISE_GENERATOR_INDEX"]:
+    for trader_id in sc.S_TRADER_FCAS_JOINT_RAMPING_RAISE_GENERATOR_INDEX:
         e = float(sol_by_id[trader_id]["@EnergyTarget"])
         r5 = _target(trader_id, "R5RE")
         rhs = (
-            sc["P_TRADER_EFFECTIVE_INITIAL_MW"][trader_id]
-            + sc["P_TRADER_SCADA_RAMP_UP_RATE"][trader_id] / 12.0
+            sc.P_TRADER_EFFECTIVE_INITIAL_MW[trader_id]
+            + sc.P_TRADER_SCADA_RAMP_UP_RATE[trader_id] / 12.0
         )
         if e + r5 - rhs > tol:
             violations.append(
@@ -94,12 +85,12 @@ def check_fcas_at_nemde_targets(casefile: dict, serialized_case: dict, tol: floa
                 }
             )
 
-    for trader_id in sc["S_TRADER_FCAS_JOINT_RAMPING_LOWER_GENERATOR_INDEX"]:
+    for trader_id in sc.S_TRADER_FCAS_JOINT_RAMPING_LOWER_GENERATOR_INDEX:
         e = float(sol_by_id[trader_id]["@EnergyTarget"])
         l5 = _target(trader_id, "L5RE")
         rhs = (
-            sc["P_TRADER_EFFECTIVE_INITIAL_MW"][trader_id]
-            - sc["P_TRADER_SCADA_RAMP_DN_RATE"][trader_id] / 12.0
+            sc.P_TRADER_EFFECTIVE_INITIAL_MW[trader_id]
+            - sc.P_TRADER_SCADA_RAMP_DN_RATE[trader_id] / 12.0
         )
         if rhs - (e - l5) > tol:
             violations.append(
@@ -110,12 +101,12 @@ def check_fcas_at_nemde_targets(casefile: dict, serialized_case: dict, tol: floa
                 }
             )
 
-    for trader_id in sc["S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_INDEX"]:
+    for trader_id in sc.S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_INDEX:
         e = float(sol_by_id[trader_id]["@EnergyTarget"])
         r5 = _target(trader_id, "R5RE")
         rhs = (
-            sc["P_TRADER_EFFECTIVE_INITIAL_MW"][trader_id]
-            + sc["P_TRADER_SCADA_RAMP_UP_RATE"][trader_id] / 12.0
+            sc.P_TRADER_EFFECTIVE_INITIAL_MW[trader_id]
+            + sc.P_TRADER_SCADA_RAMP_UP_RATE[trader_id] / 12.0
         )
         if e + r5 - rhs > tol:
             violations.append(
@@ -126,12 +117,12 @@ def check_fcas_at_nemde_targets(casefile: dict, serialized_case: dict, tol: floa
                 }
             )
 
-    for trader_id in sc["S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_INDEX"]:
+    for trader_id in sc.S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_INDEX:
         e = float(sol_by_id[trader_id]["@EnergyTarget"])
         l5 = _target(trader_id, "L5RE")
         rhs = (
-            sc["P_TRADER_EFFECTIVE_INITIAL_MW"][trader_id]
-            - sc["P_TRADER_SCADA_RAMP_DN_RATE"][trader_id] / 12.0
+            sc.P_TRADER_EFFECTIVE_INITIAL_MW[trader_id]
+            - sc.P_TRADER_SCADA_RAMP_DN_RATE[trader_id] / 12.0
         )
         if rhs - (e - l5) > tol:
             violations.append(
@@ -152,13 +143,13 @@ def check_fcas_at_nemde_targets(casefile: dict, serialized_case: dict, tol: floa
         ("S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_BIDIRECTIONAL_WITHOUT_R5RE_INDEX", None),
     ]
     for set_name, reg_type in upper_specs:
-        for trader_id, trade_type in sc[set_name]:
+        for trader_id, trade_type in getattr(sc, set_name):
             e = float(sol_by_id[trader_id]["@EnergyTarget"])
             c = _target(trader_id, trade_type)
             reg = _target(trader_id, reg_type) if reg_type else 0.0
-            emax = sc["P_TRADER_EFFECTIVE_ENABLEMENT_MAX"][(trader_id, trade_type, None)]
-            hbp = sc["P_TRADER_EFFECTIVE_HIGH_BREAKPOINT"][(trader_id, trade_type, None)]
-            mavail = sc["P_TRADER_FCAS_EFFECTIVE_MAX_AVAIL"][(trader_id, trade_type, None)]
+            emax = sc.P_TRADER_EFFECTIVE_ENABLEMENT_MAX[(trader_id, trade_type, None)]
+            hbp = sc.P_TRADER_EFFECTIVE_HIGH_BREAKPOINT[(trader_id, trade_type, None)]
+            mavail = sc.P_TRADER_FCAS_EFFECTIVE_MAX_AVAIL[(trader_id, trade_type, None)]
             usc = get_upper_slope_coefficient(emax, hbp, mavail)
             viol = e + usc * c + reg - emax
             if viol > tol:
@@ -180,13 +171,13 @@ def check_fcas_at_nemde_targets(casefile: dict, serialized_case: dict, tol: floa
         ("S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_BIDIRECTIONAL_WITHOUT_L5RE_INDEX", None),
     ]
     for set_name, reg_type in lower_specs:
-        for trader_id, trade_type in sc[set_name]:
+        for trader_id, trade_type in getattr(sc, set_name):
             e = float(sol_by_id[trader_id]["@EnergyTarget"])
             c = _target(trader_id, trade_type)
             reg = _target(trader_id, reg_type) if reg_type else 0.0
-            emin = sc["P_TRADER_EFFECTIVE_ENABLEMENT_MIN"][(trader_id, trade_type, None)]
-            lbp = sc["P_TRADER_EFFECTIVE_LOW_BREAKPOINT"][(trader_id, trade_type, None)]
-            mavail = sc["P_TRADER_FCAS_EFFECTIVE_MAX_AVAIL"][(trader_id, trade_type, None)]
+            emin = sc.P_TRADER_EFFECTIVE_ENABLEMENT_MIN[(trader_id, trade_type, None)]
+            lbp = sc.P_TRADER_EFFECTIVE_LOW_BREAKPOINT[(trader_id, trade_type, None)]
+            mavail = sc.P_TRADER_FCAS_EFFECTIVE_MAX_AVAIL[(trader_id, trade_type, None)]
             lsc = get_lower_slope_coefficient(emin, lbp, mavail)
             viol = emin - (e - lsc * c - reg)
             if viol > tol:

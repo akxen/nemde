@@ -19,10 +19,92 @@ Section index. Line ranges are approximate and drift with edits.
 """
 
 import logging
-from enum import Enum
 from itertools import groupby
 from operator import itemgetter
-from typing import Literal, NamedTuple
+
+from nemde.types import (
+    CONTINGENCY_FCAS_TRADE_TYPES,
+    CONTINGENCY_LOWER_FCAS_TRADE_TYPES,
+    CONTINGENCY_RAISE_FCAS_TRADE_TYPES,
+    ENERGY_TRADE_TYPES,
+    FCAS_FLAG_MAP,
+    FCAS_TRADE_TYPES,
+    REGION_IDS,
+    REGULATION_FCAS_TRADE_TYPES,
+    TRADE_TYPE_DIRECTIONS,
+    TRADE_TYPES,
+    TRADER_TYPE_ENERGY_OFFER,
+    TRADER_TYPES,
+    Bid,
+    BidBand,
+    BidDirection,
+    CaseData,
+    CaseParameters,
+    ContingencyFCASTradeType,
+    FCASTradeType,
+    FCASTrapezium,
+    GenericConstraint,
+    Interconnector,
+    InterconnectorBid,
+    InterconnectorFactor,
+    LHSFactorCollection,
+    Line,
+    LossModelSegment,
+    NEMDEConstraintSolution,
+    NEMDEInterconnectorSolution,
+    NEMDETraderSolution,
+    Region,
+    RegionFactor,
+    RegionId,
+    RegulationFCASTradeType,
+    Trader,
+    TraderFactor,
+    TraderType,
+    TradeType,
+    TradeTypeDirection,
+)
+
+__all__ = [
+    "CONTINGENCY_FCAS_TRADE_TYPES",
+    "CONTINGENCY_LOWER_FCAS_TRADE_TYPES",
+    "CONTINGENCY_RAISE_FCAS_TRADE_TYPES",
+    "ENERGY_TRADE_TYPES",
+    "FCAS_FLAG_MAP",
+    "FCAS_TRADE_TYPES",
+    "REGION_IDS",
+    "REGULATION_FCAS_TRADE_TYPES",
+    "TRADE_TYPES",
+    "TRADE_TYPE_DIRECTIONS",
+    "TRADER_TYPES",
+    "TRADER_TYPE_ENERGY_OFFER",
+    "Bid",
+    "BidBand",
+    "BidDirection",
+    "CaseData",
+    "CaseParameters",
+    "ContingencyFCASTradeType",
+    "FCASTradeType",
+    "FCASTrapezium",
+    "GenericConstraint",
+    "Interconnector",
+    "InterconnectorBid",
+    "InterconnectorFactor",
+    "LHSFactorCollection",
+    "Line",
+    "LossModelSegment",
+    "NEMDEConstraintSolution",
+    "NEMDEInterconnectorSolution",
+    "NEMDETraderSolution",
+    "Region",
+    "RegionFactor",
+    "RegionId",
+    "RegulationFCASTradeType",
+    "TradeType",
+    "TradeTypeDirection",
+    "Trader",
+    "TraderFactor",
+    "TraderType",
+]
 
 logger = logging.getLogger(__name__)
 
@@ -102,368 +184,6 @@ def zero_if_null(x):
         0 if x is None, otherwise x
     """
     return 0 if x is None else x
-
-
-# =============================================================================
-# CONSTANTS AND TYPE DEFINITIONS
-# =============================================================================
-
-
-class TradeType(str, Enum):
-    BDOF = "BDOF"
-    ENOF = "ENOF"
-    LDOF = "LDOF"
-    DROF = "DROF"
-    L1SE = "L1SE"
-    L6SE = "L6SE"
-    L60S = "L60S"
-    L5MI = "L5MI"
-    L5RE = "L5RE"
-    R1SE = "R1SE"
-    R6SE = "R6SE"
-    R60S = "R60S"
-    R5MI = "R5MI"
-    R5RE = "R5RE"
-
-
-TRADE_TYPES = [i.value for i in TradeType]
-
-FCAS_TRADE_TYPES = [
-    TradeType.L1SE,
-    TradeType.L6SE,
-    TradeType.L60S,
-    TradeType.L5MI,
-    TradeType.L5RE,
-    TradeType.R1SE,
-    TradeType.R6SE,
-    TradeType.R60S,
-    TradeType.R5MI,
-    TradeType.R5RE,
-]
-
-FCASTradeType = Literal[
-    TradeType.L1SE,
-    TradeType.L6SE,
-    TradeType.L60S,
-    TradeType.L5MI,
-    TradeType.L5RE,
-    TradeType.R1SE,
-    TradeType.R6SE,
-    TradeType.R60S,
-    TradeType.R5MI,
-    TradeType.R5RE,
-]
-
-
-REGULATION_FCAS_TRADE_TYPES = [TradeType.L5RE, TradeType.R5RE]
-
-RegulationFCASTradeType = Literal[TradeType.L5RE, TradeType.R5RE]
-
-CONTINGENCY_FCAS_TRADE_TYPES = [
-    TradeType.L1SE,
-    TradeType.L6SE,
-    TradeType.L60S,
-    TradeType.L5MI,
-    TradeType.R1SE,
-    TradeType.R6SE,
-    TradeType.R60S,
-    TradeType.R5MI,
-]
-
-CONTINGENCY_RAISE_FCAS_TRADE_TYPES = [
-    TradeType.R1SE,
-    TradeType.R6SE,
-    TradeType.R60S,
-    TradeType.R5MI,
-]
-
-CONTINGENCY_LOWER_FCAS_TRADE_TYPES = [
-    TradeType.L1SE,
-    TradeType.L6SE,
-    TradeType.L60S,
-    TradeType.L5MI,
-]
-
-
-ContingencyFCASTradeType = Literal[
-    TradeType.L1SE,
-    TradeType.L6SE,
-    TradeType.L60S,
-    TradeType.L5MI,
-    TradeType.R1SE,
-    TradeType.R6SE,
-    TradeType.R60S,
-    TradeType.R5MI,
-]
-
-
-REGION_IDS = [
-    "SA1",
-    "VIC1",
-    "NSW1",
-    "TAS1",
-    "QLD1",
-]
-
-RegionId = Literal["SA1", "VIC1", "NSW1", "TAS1", "QLD1"]
-
-
-class TraderType(str, Enum):
-    Generator = "GENERATOR"
-    Load = "LOAD"
-    NormallyOnLoad = "NORMALLY_ON_LOAD"
-    Bidirectional = "BIDIRECTIONAL"
-    Wdr = "WDR"
-
-
-TRADER_TYPES = [t.value for t in TraderType]
-
-
-class BidDirection(str, Enum):
-    Load = "LOAD"
-    Gen = "GEN"
-
-
-TRADE_TYPE_DIRECTIONS = [d.value for d in BidDirection] + [None]
-
-TradeTypeDirection = BidDirection | None
-
-FCAS_FLAG_MAP = {
-    "@R1Flags": TradeType.R1SE,
-    "@R6Flags": TradeType.R6SE,
-    "@R60Flags": TradeType.R60S,
-    "@R5Flags": TradeType.R5MI,
-    "@R5RegFlags": TradeType.R5RE,
-    "@L1Flags": TradeType.L1SE,
-    "@L6Flags": TradeType.L6SE,
-    "@L60Flags": TradeType.L60S,
-    "@L5Flags": TradeType.L5MI,
-    "@L5RegFlags": TradeType.L5RE,
-}
-
-
-class FCASTrapezium(NamedTuple):
-    trade_type: TradeType
-    direction: TradeTypeDirection
-    enablement_min: float
-    enablement_max: float
-    low_breakpoint: float
-    high_breakpoint: float
-    max_avail: float
-
-
-class BidBand(NamedTuple):
-    index: int
-    price: float
-    quantity: float
-
-
-class Bid(NamedTuple):
-    trade_type: TradeType
-    direction: TradeTypeDirection
-    ramp_up_rate: float | None
-    ramp_dn_rate: float | None
-    max_avail: float
-    enablement_min: float | None
-    enablement_max: float | None
-    low_breakpoint: float | None
-    high_breakpoint: float | None
-    bid_bands: list[BidBand]
-    scaled_fcas_trapezium: FCASTrapezium | None
-
-
-class NEMDETraderSolution(NamedTuple):
-    intervention: str
-    energy_target: float
-    r1_target: float
-    r6_target: float
-    r60_target: float
-    r5_target: float
-    r5_reg_target: float
-    l1_target: float
-    l6_target: float
-    l60_target: float
-    l5_target: float
-    l5_reg_target: float
-    ramp_up_rate: float
-    ramp_dn_rate: float
-    r1_flags: int
-    r6_flags: int
-    r60_flags: int
-    r5_flags: int
-    r5_reg_flags: int
-    l1_flags: int
-    l6_flags: int
-    l60_flags: int
-    l5_flags: int
-    l5_reg_flags: int
-
-
-class Trader(NamedTuple):
-    trader_id: str
-    trader_type: TraderType
-    region_id: RegionId
-    semi_dispatch: str
-    agc_status: str
-    hmw: float | None
-    initial_energy_storage: float | None
-    initial_mw: float
-    lmw: float | None
-    uigf: float | None
-    scada_ramp_dn_rate: float | None
-    scada_ramp_up_rate: float | None
-    what_if_initial_energy_storage: float | None
-    what_if_initial_mw: float | None
-    import_efficiency_factor: float | None
-    export_efficiency_factor: float | None
-    min_energy_limit: float | None
-    max_energy_limit: float | None
-    max_storage_capacity: float | None
-    bids: list[Bid]
-    fast_start: int | None
-    min_loading_mw: float | None
-    current_mode: int | None
-    current_mode_time: int | None
-    t1: int | None
-    t2: int | None
-    t3: int | None
-    t4: int | None
-    # Used for backtesting and development (e.g. pinning solutions)
-    nemde_solution: list[NEMDETraderSolution] | None
-
-
-class Region(NamedTuple):
-    region_id: str
-    ade: float
-    initial_demand: float
-    df: float
-
-
-class InterconnectorBid(NamedTuple):
-    region_id: str
-    max_avail: float
-    ramp_up_rate: float
-    ramp_dn_rate: float
-    bid_bands: list[BidBand]
-
-
-class LossModelSegment(NamedTuple):
-    index: int
-    limit: float
-    factor: float
-
-
-class NEMDEInterconnectorSolution(NamedTuple):
-    intervention: str
-    flow: float
-    losses: float
-    deficit: float
-    price: float
-    ideal_losses: float
-
-
-class Interconnector(NamedTuple):
-    interconnector_id: str
-    from_region: str
-    to_region: str
-    initial_mw: float
-    what_if_initial_mw: float | None
-    lower_limit: float
-    upper_limit: float
-    mnsp_status: str
-    loss_share: float
-    loss_lower_limit: float
-    loss_model_segments: list[LossModelSegment]
-    bids: list[InterconnectorBid]
-    # Only applicable for MNSP interconnectors
-    to_region_lf: float | None
-    to_region_lf_import: float | None
-    to_region_lf_export: float | None
-    from_region_lf: float | None
-    from_region_lf_import: float | None
-    from_region_lf_export: float | None
-    # NEMDE solution used for backtesting and development (e.g. pinning solutions)
-    nemde_solution: list[NEMDEInterconnectorSolution] | None
-
-
-class TraderFactor(NamedTuple):
-    trader_id: str
-    trade_type: str
-    factor: float
-
-
-class InterconnectorFactor(NamedTuple):
-    interconnector_id: str
-    factor: float
-
-
-class RegionFactor(NamedTuple):
-    region_id: str
-    trade_type: str
-    factor: float
-
-
-class LHSFactorCollection(NamedTuple):
-    trader_factors: list[TraderFactor]
-    interconnector_factors: list[InterconnectorFactor]
-    region_factors: list[RegionFactor]
-
-
-class NEMDEConstraintSolution(NamedTuple):
-    marginal_value: float
-    deficit: float
-    rhs_solution: float
-
-
-class GenericConstraint(NamedTuple):
-    constraint_id: str
-    intervention: str
-    constraint_type: str
-    violation_price: float
-    lhs_factor_collection: LHSFactorCollection
-    rhs: float
-    nemde_solution: NEMDEConstraintSolution | None
-
-
-class CaseParameters(NamedTuple):
-    case_id: str
-    case_type: str
-    intervention: str
-    voll: float
-    mpf: float
-    energy_deficit_price: float
-    energy_surplus_price: float
-    ramp_rate_price: float
-    interconnector_price: float
-    capacity_price: float
-    min_energy_limit_price: float
-    max_energy_limit_price: float
-    offer_price: float
-    tie_break_price: float
-    generic_constraint_price: float
-    npl_threshold: float
-    mnsp_losses_price: float
-    mnsp_offer_price: float
-    mnsp_ramp_rate_price: float
-    mnsp_capacity_price: float
-    fast_start_price: float
-    satisfactory_network_price: float
-    fast_start_threshold: float
-    switch_run_initial_status: int
-    uigf_surplus_price: float
-    uigf_atime: str
-    use_sos2_loss_model: bool
-    energy_limit_price: float
-    as_profile_price: float
-    as_max_avail_price: float
-    as_enablement_min_price: float
-    as_enablement_max_price: float
-
-
-class Line(NamedTuple):
-    slope: float
-    y_intercept: float | None
-    x_intercept: float | None
 
 
 # =============================================================================
@@ -2207,20 +1927,13 @@ def get_trader_target(trader: Trader) -> dict:
 
 
 def fcas_is_available_and_has_energy_offer(trader: Trader, bid: Bid) -> bool:
-    """
-    Check if trader has an energy offer and FCAS is available for the given bid.
-    """
+    """Check if trader has an energy offer and FCAS is available for the given bid."""
+    try:
+        energy_offer_trade_type = TRADER_TYPE_ENERGY_OFFER[TraderType(trader.trader_type)]
+    except (KeyError, ValueError) as exc:
+        raise ValueError(f"Unhandled trader type: {trader.trader_type!r}") from exc
 
-    if trader.trader_type == TraderType.Generator:
-        energy_offer_trade_type = TradeType.ENOF
-    elif trader.trader_type in [TraderType.Load, TraderType.NormallyOnLoad]:
-        energy_offer_trade_type = TradeType.LDOF
-    elif trader.trader_type == TraderType.Bidirectional:
-        energy_offer_trade_type = TradeType.BDOF
-    else:
-        raise Exception("Unhandled trader type")
-
-    has_energy_offer = len([b for b in trader.bids if b.trade_type == energy_offer_trade_type]) > 0
+    has_energy_offer = any(b.trade_type == energy_offer_trade_type for b in trader.bids)
     fcas_available = is_fcas_available(trader=trader, bid=bid)
     return has_energy_offer and fcas_available
 
@@ -2259,12 +1972,8 @@ def _resolve_generic_constraint_rhs(
     return rhs_map
 
 
-def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, see docstring
-    """Assemble the model's input dict from a NEMDE casefile.
-
-    The returned dict is the entire contract between this module and model.py,
-    which reads it by string key. model.py never uses `data.get(...)`, so a key
-    that goes missing here raises there rather than degrading into an empty Set.
+def construct_case(data, mode="pricing") -> CaseData:  # noqa: ARG001 -- `mode` is reserved
+    """Assemble the typed CaseData contract from a NEMDE casefile.
 
     Parameters
     ----------
@@ -2277,8 +1986,8 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
 
     Returns
     -------
-    case : dict
-        Dictionary containing case data to be read into model
+    CaseData
+        Typed case data consumed by model.construct_model().
     """
 
     case_parameters = get_case_parameters(casefile=data)
@@ -2305,7 +2014,7 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
             (trader.trader_id, bid.trade_type, bid.direction)
             for trader in traders
             for bid in trader.bids
-            if bid.trade_type in [TradeType.ENOF, TradeType.LDOF, TradeType.DROF, TradeType.BDOF]
+            if bid.trade_type in ENERGY_TRADE_TYPES
         ],
         "S_TRADER_FCAS_OFFERS": [
             (trader.trader_id, bid.trade_type, bid.direction)
@@ -3059,29 +2768,23 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
         "P_FAST_START_THRESHOLD": case_parameters.fast_start_threshold,
         # Only considering non-intervention scenario for now
         # TODO: handle intervention scenario
-        "intermediate": {
-            "generic_constraint_lhs_terms": {
-                c.constraint_id: {
-                    "traders": {
-                        (t.trader_id, t.trade_type): t.factor
-                        for t in c.lhs_factor_collection.trader_factors
-                    },
-                    "interconnectors": {
-                        i.interconnector_id: i.factor
-                        for i in c.lhs_factor_collection.interconnector_factors
-                    },
-                    "regions": {
-                        (r.region_id, r.trade_type): r.factor
-                        for r in c.lhs_factor_collection.region_factors
-                    },
-                }
-                for c in generic_constraints
-                if c.intervention == "0"
-            },
-            "loss_model_segments": {
-                i.interconnector_id: get_parsed_interconnector_loss_model_segments(interconnector=i)
-                for i in interconnectors
-            },
+        "generic_constraint_lhs_terms": {
+            c.constraint_id: {
+                "traders": {
+                    (t.trader_id, t.trade_type): t.factor
+                    for t in c.lhs_factor_collection.trader_factors
+                },
+                "interconnectors": {
+                    i.interconnector_id: i.factor
+                    for i in c.lhs_factor_collection.interconnector_factors
+                },
+                "regions": {
+                    (r.region_id, r.trade_type): r.factor
+                    for r in c.lhs_factor_collection.region_factors
+                },
+            }
+            for c in generic_constraints
+            if c.intervention == "0"
         },
         # NEMDE solution outputs. Used for backtesting and development
         "P_TRADER_TARGET": {
@@ -3089,4 +2792,4 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
         },
     }
 
-    return case
+    return CaseData(**case)
