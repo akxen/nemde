@@ -58,210 +58,211 @@ from nemde.fast_start import (
     get_target_mode_time,
 )
 from nemde.model_options import SolveOptions, apply_constraint_overrides
+from nemde.types import ENERGY_TRADE_TYPES, FCAS_TRADE_TYPES, TRADER_TARGET_KEYS, CaseData
 
 logger = logging.getLogger(__name__)
 
 
-def define_sets(m, data):
+def define_sets(m, data: CaseData):
     """Define sets"""
 
     # NEM regions
-    m.S_REGIONS = pyo.Set(initialize=data["S_REGIONS"])
+    m.S_REGIONS = pyo.Set(initialize=data.S_REGIONS)
 
     # Market participants (generators and loads)
-    m.S_TRADERS = pyo.Set(initialize=data["S_TRADERS"])
+    m.S_TRADERS = pyo.Set(initialize=data.S_TRADERS)
 
     # Semi-dispatchable traders
-    m.S_TRADERS_SEMI_DISPATCH = pyo.Set(initialize=data["S_TRADERS_SEMI_DISPATCH"])
+    m.S_TRADERS_SEMI_DISPATCH = pyo.Set(initialize=data.S_TRADERS_SEMI_DISPATCH)
 
     # Individual trader offer types - includes direction (DUID, offer_type, direction)
-    m.S_TRADER_OFFERS = pyo.Set(initialize=data["S_TRADER_OFFERS"])
+    m.S_TRADER_OFFERS = pyo.Set(initialize=data.S_TRADER_OFFERS)
 
     # Aggregate offer for each DUID and trade type (DUID, offer_type)
-    m.S_TRADER_TOTAL_OFFERS = pyo.Set(initialize=data["S_TRADER_TOTAL_OFFERS"])
+    m.S_TRADER_TOTAL_OFFERS = pyo.Set(initialize=data.S_TRADER_TOTAL_OFFERS)
 
     # Trader FCAS offers
-    m.S_TRADER_FCAS_OFFERS = pyo.Set(initialize=data["S_TRADER_FCAS_OFFERS"])
+    m.S_TRADER_FCAS_OFFERS = pyo.Set(initialize=data.S_TRADER_FCAS_OFFERS)
 
     # Trader energy offers
-    m.S_TRADER_ENERGY_OFFERS = pyo.Set(initialize=data["S_TRADER_ENERGY_OFFERS"])
+    m.S_TRADER_ENERGY_OFFERS = pyo.Set(initialize=data.S_TRADER_ENERGY_OFFERS)
 
     # FCAS joint ramping (raise)
     m.S_TRADER_FCAS_JOINT_RAMPING_RAISE_GENERATOR_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_RAMPING_RAISE_GENERATOR_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_RAMPING_RAISE_GENERATOR_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_RAMPING_RAISE_LOAD_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_RAMPING_RAISE_LOAD_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_RAMPING_RAISE_LOAD_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL_INDEX
     )
 
     # FCAS joint ramping (lower)
     m.S_TRADER_FCAS_JOINT_RAMPING_LOWER_GENERATOR_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_RAMPING_LOWER_GENERATOR_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_RAMPING_LOWER_GENERATOR_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_RAMPING_LOWER_LOAD_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_RAMPING_LOWER_LOAD_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_RAMPING_LOWER_LOAD_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL_INDEX
     )
 
     # FCAS joint capacity constraints (upper slope)
     m.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_GENERATOR_WITH_R5RE_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_GENERATOR_WITH_R5RE_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_GENERATOR_WITH_R5RE_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_GENERATOR_WITHOUT_R5RE_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_GENERATOR_WITHOUT_R5RE_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_GENERATOR_WITHOUT_R5RE_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_LOAD_WITH_L5RE_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_LOAD_WITH_L5RE_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_LOAD_WITH_L5RE_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_LOAD_WITHOUT_L5RE_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_LOAD_WITHOUT_L5RE_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_LOAD_WITHOUT_L5RE_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_BIDIRECTIONAL_WITH_R5RE_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_BIDIRECTIONAL_WITH_R5RE_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_BIDIRECTIONAL_WITH_R5RE_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_BIDIRECTIONAL_WITHOUT_R5RE_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_BIDIRECTIONAL_WITHOUT_R5RE_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_BIDIRECTIONAL_WITHOUT_R5RE_INDEX
     )
 
     # FCAS joint capacity constraints (lower slope)
     m.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_GENERATOR_WITH_L5RE_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_GENERATOR_WITH_L5RE_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_GENERATOR_WITH_L5RE_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_GENERATOR_WITHOUT_L5RE_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_GENERATOR_WITHOUT_L5RE_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_GENERATOR_WITHOUT_L5RE_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_LOAD_WITH_R5RE_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_LOAD_WITH_R5RE_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_LOAD_WITH_R5RE_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_LOAD_WITHOUT_R5RE_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_LOAD_WITHOUT_R5RE_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_LOAD_WITHOUT_R5RE_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_BIDIRECTIONAL_WITH_L5RE_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_BIDIRECTIONAL_WITH_L5RE_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_BIDIRECTIONAL_WITH_L5RE_INDEX
     )
 
     m.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_BIDIRECTIONAL_WITHOUT_L5RE_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_BIDIRECTIONAL_WITHOUT_L5RE_INDEX"]
+        initialize=data.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_BIDIRECTIONAL_WITHOUT_L5RE_INDEX
     )
 
     # Energy and regulating FCAS capacity constraints (upper slope)
     m.S_TRADER_FCAS_ENERGY_AND_REGULATING_UPPER_SLOPE_GENERATOR_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENERGY_AND_REGULATING_UPPER_SLOPE_GENERATOR_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENERGY_AND_REGULATING_UPPER_SLOPE_GENERATOR_INDEX
     )
 
     m.S_TRADER_FCAS_ENERGY_AND_REGULATING_UPPER_SLOPE_LOAD_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENERGY_AND_REGULATING_UPPER_SLOPE_LOAD_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENERGY_AND_REGULATING_UPPER_SLOPE_LOAD_INDEX
     )
 
     # Energy and regulating FCAS capacity constraints (lower slope)
     m.S_TRADER_FCAS_ENERGY_AND_REGULATING_LOWER_SLOPE_GENERATOR_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENERGY_AND_REGULATING_LOWER_SLOPE_GENERATOR_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENERGY_AND_REGULATING_LOWER_SLOPE_GENERATOR_INDEX
     )
 
     m.S_TRADER_FCAS_ENERGY_AND_REGULATING_LOWER_SLOPE_LOAD_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENERGY_AND_REGULATING_LOWER_SLOPE_LOAD_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENERGY_AND_REGULATING_LOWER_SLOPE_LOAD_INDEX
     )
 
     # BDU energy and regulating FCAS capacity constraints
     m.S_TRADER_FCAS_ENERGY_AND_REGULATING_BDU_GEN_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENERGY_AND_REGULATING_BDU_GEN_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENERGY_AND_REGULATING_BDU_GEN_INDEX
     )
 
     m.S_TRADER_FCAS_ENERGY_AND_REGULATING_BDU_LOAD_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENERGY_AND_REGULATING_BDU_LOAD_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENERGY_AND_REGULATING_BDU_LOAD_INDEX
     )
 
     # BDU regulating FCAS SCADA ramping constraints
     m.S_TRADER_FCAS_BIDIRECTIONAL_SCADA_RAMPING_UP_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_BIDIRECTIONAL_SCADA_RAMPING_UP_INDEX"]
+        initialize=data.S_TRADER_FCAS_BIDIRECTIONAL_SCADA_RAMPING_UP_INDEX
     )
 
     m.S_TRADER_FCAS_BIDIRECTIONAL_SCADA_RAMPING_DOWN_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_BIDIRECTIONAL_SCADA_RAMPING_DOWN_INDEX"]
+        initialize=data.S_TRADER_FCAS_BIDIRECTIONAL_SCADA_RAMPING_DOWN_INDEX
     )
 
     # Enablement min and max FCAS sets
     m.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_GENERATOR_REGULATION_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_GENERATOR_REGULATION_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_GENERATOR_REGULATION_INDEX
     )
 
     m.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_GENERATOR_CONTINGENCY_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_GENERATOR_CONTINGENCY_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_GENERATOR_CONTINGENCY_INDEX
     )
 
     m.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_LOAD_REGULATION_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_LOAD_REGULATION_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_LOAD_REGULATION_INDEX
     )
 
     m.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_LOAD_CONTINGENCY_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_LOAD_CONTINGENCY_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_LOAD_CONTINGENCY_INDEX
     )
 
     m.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_BIDIRECTIONAL_GEN_REGULATION_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_BIDIRECTIONAL_GEN_REGULATION_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_BIDIRECTIONAL_GEN_REGULATION_INDEX
     )
 
     m.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_BIDIRECTIONAL_CONTINGENCY_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_BIDIRECTIONAL_CONTINGENCY_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_BIDIRECTIONAL_CONTINGENCY_INDEX
     )
 
     m.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_BIDIRECTIONAL_LOAD_REGULATION_INDEX = pyo.Set(
-        initialize=data["S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_BIDIRECTIONAL_LOAD_REGULATION_INDEX"]
+        initialize=data.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_BIDIRECTIONAL_LOAD_REGULATION_INDEX
     )
 
     # Trader fast start units TODO: check if '@FastStart'='0' should also be
     # included when constructing set
-    m.S_TRADER_FAST_START = pyo.Set(initialize=data["S_TRADER_FAST_START"])
+    m.S_TRADER_FAST_START = pyo.Set(initialize=data.S_TRADER_FAST_START)
 
     # Price tied bands
-    m.S_TRADER_PRICE_TIED_GENERATORS = pyo.Set(initialize=data["S_TRADER_PRICE_TIED_GENERATORS"])
-    m.S_TRADER_PRICE_TIED_LOADS = pyo.Set(initialize=data["S_TRADER_PRICE_TIED_LOADS"])
+    m.S_TRADER_PRICE_TIED_GENERATORS = pyo.Set(initialize=data.S_TRADER_PRICE_TIED_GENERATORS)
+    m.S_TRADER_PRICE_TIED_LOADS = pyo.Set(initialize=data.S_TRADER_PRICE_TIED_LOADS)
 
     # Generic constraints
-    m.S_GENERIC_CONSTRAINTS = pyo.Set(initialize=data["S_GENERIC_CONSTRAINTS"])
+    m.S_GENERIC_CONSTRAINTS = pyo.Set(initialize=data.S_GENERIC_CONSTRAINTS)
 
     # Generic constraints trader pyo.Variables
-    m.S_GC_TRADER_VARS = pyo.Set(initialize=data["S_GC_TRADER_VARS"])
+    m.S_GC_TRADER_VARS = pyo.Set(initialize=data.S_GC_TRADER_VARS)
 
     # Generic constraint interconnector pyo.Variables
-    m.S_GC_INTERCONNECTOR_VARS = pyo.Set(initialize=data["S_GC_INTERCONNECTOR_VARS"])
+    m.S_GC_INTERCONNECTOR_VARS = pyo.Set(initialize=data.S_GC_INTERCONNECTOR_VARS)
 
     # Generic constraint region pyo.Variables
-    m.S_GC_REGION_VARS = pyo.Set(initialize=data["S_GC_REGION_VARS"])
+    m.S_GC_REGION_VARS = pyo.Set(initialize=data.S_GC_REGION_VARS)
 
     # Price / quantity band index
     m.S_BANDS = pyo.RangeSet(1, 10, 1)
 
     # Market Network Service Providers (interconnectors that bid into the market)
-    m.S_MNSPS = pyo.Set(initialize=data["S_MNSPS"])
+    m.S_MNSPS = pyo.Set(initialize=data.S_MNSPS)
 
     # MNSP offer types
-    m.S_MNSP_OFFERS = pyo.Set(initialize=data["S_MNSP_OFFERS"])
+    m.S_MNSP_OFFERS = pyo.Set(initialize=data.S_MNSP_OFFERS)
 
     # All interconnectors (interconnector_id)
-    m.S_INTERCONNECTORS = pyo.Set(initialize=data["S_INTERCONNECTORS"])
+    m.S_INTERCONNECTORS = pyo.Set(initialize=data.S_INTERCONNECTORS)
 
     # Interconnector loss model breakpoints
     m.S_INTERCONNECTOR_LOSS_MODEL_BREAKPOINTS = pyo.Set(
-        initialize=data["S_INTERCONNECTOR_LOSS_MODEL_BREAKPOINTS"]
+        initialize=data.S_INTERCONNECTOR_LOSS_MODEL_BREAKPOINTS
     )
 
     return m
@@ -271,313 +272,299 @@ def define_parameters(m, data):
     """Define model parameters"""
 
     # Intervention status
-    m.P_INTERVENTION_STATUS = pyo.Param(initialize=data["P_INTERVENTION_STATUS"], within=pyo.Any)
+    m.P_INTERVENTION_STATUS = pyo.Param(initialize=data.P_INTERVENTION_STATUS, within=pyo.Any)
 
     # Case ID
-    m.P_CASE_ID = pyo.Param(initialize=data["P_CASE_ID"], within=pyo.Any)
+    m.P_CASE_ID = pyo.Param(initialize=data.P_CASE_ID, within=pyo.Any)
 
     # Price bands for traders (generators / loads)
     m.P_TRADER_PRICE_BAND = pyo.Param(
-        m.S_TRADER_OFFERS, m.S_BANDS, initialize=data["P_TRADER_PRICE_BAND"]
+        m.S_TRADER_OFFERS, m.S_BANDS, initialize=data.P_TRADER_PRICE_BAND
     )
 
     # Quantity bands for traders (generators / loads)
     m.P_TRADER_QUANTITY_BAND = pyo.Param(
-        m.S_TRADER_OFFERS, m.S_BANDS, initialize=data["P_TRADER_QUANTITY_BAND"]
+        m.S_TRADER_OFFERS, m.S_BANDS, initialize=data.P_TRADER_QUANTITY_BAND
     )
 
     # Max available output for given trader
-    m.P_TRADER_MAX_AVAILABLE = pyo.Param(m.S_TRADER_OFFERS, initialize=data["P_TRADER_MAX_AVAIL"])
+    m.P_TRADER_MAX_AVAILABLE = pyo.Param(m.S_TRADER_OFFERS, initialize=data.P_TRADER_MAX_AVAIL)
 
     # Initial MW output for generators / loads
     m.P_TRADER_EFFECTIVE_INITIAL_MW = pyo.Param(
-        m.S_TRADERS, initialize=data["P_TRADER_EFFECTIVE_INITIAL_MW"]
+        m.S_TRADERS, initialize=data.P_TRADER_EFFECTIVE_INITIAL_MW
     )
 
     # UIGF for semi-dispatchable plant
-    m.P_TRADER_UIGF = pyo.Param(m.S_TRADERS_SEMI_DISPATCH, initialize=data["P_TRADER_UIGF"])
+    m.P_TRADER_UIGF = pyo.Param(m.S_TRADERS_SEMI_DISPATCH, initialize=data.P_TRADER_UIGF)
 
     # Trader semi-dispatch status
     m.P_TRADER_SEMI_DISPATCH_STATUS = pyo.Param(
-        m.S_TRADERS, initialize=data["P_TRADER_SEMI_DISPATCH_STATUS"], within=pyo.Any
+        m.S_TRADERS, initialize=data.P_TRADER_SEMI_DISPATCH_STATUS, within=pyo.Any
     )
 
     # Trader region
-    m.P_TRADER_REGION = pyo.Param(m.S_TRADERS, initialize=data["P_TRADER_REGION"], within=pyo.Any)
+    m.P_TRADER_REGION = pyo.Param(m.S_TRADERS, initialize=data.P_TRADER_REGION, within=pyo.Any)
 
     # Trader FCAS max available
     m.P_TRADER_FCAS_EFFECTIVE_MAX_AVAIL = pyo.Param(
-        m.S_TRADER_FCAS_OFFERS, initialize=data["P_TRADER_FCAS_EFFECTIVE_MAX_AVAIL"]
+        m.S_TRADER_FCAS_OFFERS, initialize=data.P_TRADER_FCAS_EFFECTIVE_MAX_AVAIL
     )
 
     # Trader FCAS enablement min
     m.P_TRADER_FCAS_ENABLEMENT_MIN = pyo.Param(
-        m.S_TRADER_FCAS_OFFERS, initialize=data["P_TRADER_ENABLEMENT_MIN"]
+        m.S_TRADER_FCAS_OFFERS, initialize=data.P_TRADER_ENABLEMENT_MIN
     )
 
     m.P_TRADER_FCAS_EFFECTIVE_ENABLEMENT_MIN = pyo.Param(
-        m.S_TRADER_FCAS_OFFERS, initialize=data["P_TRADER_EFFECTIVE_ENABLEMENT_MIN"]
+        m.S_TRADER_FCAS_OFFERS, initialize=data.P_TRADER_EFFECTIVE_ENABLEMENT_MIN
     )
 
     # Trader FCAS effective breakpoints
     m.P_TRADER_FCAS_EFFECTIVE_LOW_BREAKPOINT = pyo.Param(
-        m.S_TRADER_FCAS_OFFERS, initialize=data["P_TRADER_EFFECTIVE_LOW_BREAKPOINT"]
+        m.S_TRADER_FCAS_OFFERS, initialize=data.P_TRADER_EFFECTIVE_LOW_BREAKPOINT
     )
 
     m.P_TRADER_FCAS_EFFECTIVE_HIGH_BREAKPOINT = pyo.Param(
-        m.S_TRADER_FCAS_OFFERS, initialize=data["P_TRADER_EFFECTIVE_HIGH_BREAKPOINT"]
+        m.S_TRADER_FCAS_OFFERS, initialize=data.P_TRADER_EFFECTIVE_HIGH_BREAKPOINT
     )
 
     # Trader FCAS enablement max
     m.P_TRADER_FCAS_ENABLEMENT_MAX = pyo.Param(
-        m.S_TRADER_FCAS_OFFERS, initialize=data["P_TRADER_ENABLEMENT_MAX"]
+        m.S_TRADER_FCAS_OFFERS, initialize=data.P_TRADER_ENABLEMENT_MAX
     )
 
     m.P_TRADER_FCAS_EFFECTIVE_ENABLEMENT_MAX = pyo.Param(
-        m.S_TRADER_FCAS_OFFERS, initialize=data["P_TRADER_EFFECTIVE_ENABLEMENT_MAX"]
+        m.S_TRADER_FCAS_OFFERS, initialize=data.P_TRADER_EFFECTIVE_ENABLEMENT_MAX
     )
 
     # Trader FCAS availability
     m.P_TRADER_FCAS_AVAILABILITY_STATUS = pyo.Param(
-        m.S_TRADER_FCAS_OFFERS, initialize=data["P_TRADER_FCAS_AVAILABILITY_STATUS"]
+        m.S_TRADER_FCAS_OFFERS, initialize=data.P_TRADER_FCAS_AVAILABILITY_STATUS
     )
 
     # Lower energy bound for BDU GEN regulation enablement min constraint
     # Combined BDU (GEN + LOAD both available): EnablementMin_LOAD; GEN-only: EnablementMin_GEN
     m.P_TRADER_FCAS_BDU_GEN_REGULATION_LOWER_ENERGY_BOUND = pyo.Param(
         m.S_TRADER_FCAS_ENABLEMENT_MIN_AND_MAX_BIDIRECTIONAL_GEN_REGULATION_INDEX,
-        initialize=data["P_TRADER_FCAS_BDU_GEN_REGULATION_LOWER_ENERGY_BOUND"],
+        initialize=data.P_TRADER_FCAS_BDU_GEN_REGULATION_LOWER_ENERGY_BOUND,
     )
 
     # Trader type
-    m.P_TRADER_TYPE = pyo.Param(m.S_TRADERS, initialize=data["P_TRADER_TYPE"], within=pyo.Any)
+    m.P_TRADER_TYPE = pyo.Param(m.S_TRADERS, initialize=data.P_TRADER_TYPE, within=pyo.Any)
 
     # Trader fast start parameters
     m.P_TRADER_MIN_LOADING_MW = pyo.Param(
-        m.S_TRADER_FAST_START, initialize=data["P_TRADER_MIN_LOADING_MW"]
+        m.S_TRADER_FAST_START, initialize=data.P_TRADER_MIN_LOADING_MW
     )
 
     m.P_TRADER_CURRENT_MODE = pyo.Param(
         m.S_TRADER_FAST_START,
-        initialize=data["P_TRADER_CURRENT_MODE"],
+        initialize=data.P_TRADER_CURRENT_MODE,
         within=pyo.Integers,
         mutable=True,
     )
 
     m.P_TRADER_CURRENT_MODE_TIME = pyo.Param(
         m.S_TRADER_FAST_START,
-        initialize=data["P_TRADER_CURRENT_MODE_TIME"],
+        initialize=data.P_TRADER_CURRENT_MODE_TIME,
         mutable=True,
     )
 
-    m.P_TRADER_T1 = pyo.Param(m.S_TRADER_FAST_START, initialize=data["P_TRADER_T1"])
-    m.P_TRADER_T2 = pyo.Param(m.S_TRADER_FAST_START, initialize=data["P_TRADER_T2"])
-    m.P_TRADER_T3 = pyo.Param(m.S_TRADER_FAST_START, initialize=data["P_TRADER_T3"])
-    m.P_TRADER_T4 = pyo.Param(m.S_TRADER_FAST_START, initialize=data["P_TRADER_T4"])
+    m.P_TRADER_T1 = pyo.Param(m.S_TRADER_FAST_START, initialize=data.P_TRADER_T1)
+    m.P_TRADER_T2 = pyo.Param(m.S_TRADER_FAST_START, initialize=data.P_TRADER_T2)
+    m.P_TRADER_T3 = pyo.Param(m.S_TRADER_FAST_START, initialize=data.P_TRADER_T3)
+    m.P_TRADER_T4 = pyo.Param(m.S_TRADER_FAST_START, initialize=data.P_TRADER_T4)
 
     # Trader SCADA ramp up and down rates
     m.P_TRADER_SCADA_RAMP_UP_RATE = pyo.Param(
-        m.S_TRADERS, initialize=data["P_TRADER_SCADA_RAMP_UP_RATE"]
+        m.S_TRADERS, initialize=data.P_TRADER_SCADA_RAMP_UP_RATE
     )
 
     m.P_TRADER_SCADA_RAMP_DOWN_RATE = pyo.Param(
-        m.S_TRADERS, initialize=data["P_TRADER_SCADA_RAMP_DN_RATE"]
+        m.S_TRADERS, initialize=data.P_TRADER_SCADA_RAMP_DN_RATE
     )
 
     # Effective ramp rate - min of energy offer ramp rate and SCADA ramp rate
     m.P_TRADER_EFFECTIVE_RAMP_UP_RATE = pyo.Param(
-        m.S_TRADERS, initialize=data["P_TRADER_EFFECTIVE_RAMP_UP_RATE"]
+        m.S_TRADERS, initialize=data.P_TRADER_EFFECTIVE_RAMP_UP_RATE
     )
 
     m.P_TRADER_OFFER_COST_FACTOR = pyo.Param(
-        m.S_TRADER_OFFERS, initialize=data["P_TRADER_OFFER_COST_FACTOR"]
+        m.S_TRADER_OFFERS, initialize=data.P_TRADER_OFFER_COST_FACTOR
     )
 
     m.P_TRADER_EFFECTIVE_RAMP_DN_RATE = pyo.Param(
-        m.S_TRADERS, initialize=data["P_TRADER_EFFECTIVE_RAMP_DN_RATE"]
+        m.S_TRADERS, initialize=data.P_TRADER_EFFECTIVE_RAMP_DN_RATE
     )
 
     # Actual energy/FCAS targets from NemSpdOutputs - used only when pinning targets
-    if data["P_TRADER_TARGET"]:
+    if data.P_TRADER_TARGET:
         m.P_TRADER_TARGET = pyo.Param(
-            m.S_TRADERS.cross(
-                [
-                    "ENERGY_TARGET",
-                    "R1SE",
-                    "R6SE",
-                    "R60S",
-                    "R5MI",
-                    "R5RE",
-                    "L1SE",
-                    "L6SE",
-                    "L60S",
-                    "L5MI",
-                    "L5RE",
-                ]
-            ),
-            initialize=data["P_TRADER_TARGET"],
+            m.S_TRADERS.cross(TRADER_TARGET_KEYS),
+            initialize=data.P_TRADER_TARGET,
         )
 
     # Interconnector initial MW (WhatIfMW used if pricing run for intervention period)
     m.P_INTERCONNECTOR_EFFECTIVE_INITIAL_MW = pyo.Param(
-        m.S_INTERCONNECTORS, initialize=data["P_INTERCONNECTOR_EFFECTIVE_INITIAL_MW"]
+        m.S_INTERCONNECTORS, initialize=data.P_INTERCONNECTOR_EFFECTIVE_INITIAL_MW
     )
 
     # Interconnector 'to' and 'from' regions
     m.P_INTERCONNECTOR_TO_REGION = pyo.Param(
         m.S_INTERCONNECTORS,
-        initialize=data["P_INTERCONNECTOR_TO_REGION"],
+        initialize=data.P_INTERCONNECTOR_TO_REGION,
         within=pyo.Any,
     )
 
     m.P_INTERCONNECTOR_FROM_REGION = pyo.Param(
         m.S_INTERCONNECTORS,
-        initialize=data["P_INTERCONNECTOR_FROM_REGION"],
+        initialize=data.P_INTERCONNECTOR_FROM_REGION,
         within=pyo.Any,
     )
 
     # Interconnector lower and upper limits.
     # NOTE: these are absolute values -- the lower limit is positive.
     m.P_INTERCONNECTOR_LOWER_LIMIT = pyo.Param(
-        m.S_INTERCONNECTORS, initialize=data["P_INTERCONNECTOR_LOWER_LIMIT"]
+        m.S_INTERCONNECTORS, initialize=data.P_INTERCONNECTOR_LOWER_LIMIT
     )
 
     m.P_INTERCONNECTOR_UPPER_LIMIT = pyo.Param(
-        m.S_INTERCONNECTORS, initialize=data["P_INTERCONNECTOR_UPPER_LIMIT"]
+        m.S_INTERCONNECTORS, initialize=data.P_INTERCONNECTOR_UPPER_LIMIT
     )
 
     # Interconnector MNSP status
     m.P_INTERCONNECTOR_MNSP_STATUS = pyo.Param(
         m.S_INTERCONNECTORS,
-        initialize=data["P_INTERCONNECTOR_MNSP_STATUS"],
+        initialize=data.P_INTERCONNECTOR_MNSP_STATUS,
         within=pyo.Any,
     )
 
     # Interconnector loss share
     m.P_INTERCONNECTOR_LOSS_SHARE = pyo.Param(
-        m.S_INTERCONNECTORS, initialize=data["P_INTERCONNECTOR_LOSS_SHARE"]
+        m.S_INTERCONNECTORS, initialize=data.P_INTERCONNECTOR_LOSS_SHARE
     )
 
     # Interconnector initial loss estimate
     m.P_INTERCONNECTOR_INITIAL_LOSS_ESTIMATE = pyo.Param(
         m.S_INTERCONNECTORS,
-        initialize=data["P_INTERCONNECTOR_INITIAL_LOSS_ESTIMATE"],
+        initialize=data.P_INTERCONNECTOR_INITIAL_LOSS_ESTIMATE,
     )
 
     # Interconnector loss model segment limit
     m.P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_X = pyo.Param(
         m.S_INTERCONNECTOR_LOSS_MODEL_BREAKPOINTS,
-        initialize=data["P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_X"],
+        initialize=data.P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_X,
     )
 
     # Interconnector loss model segment factor
     m.P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_Y = pyo.Param(
         m.S_INTERCONNECTOR_LOSS_MODEL_BREAKPOINTS,
-        initialize=data["P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_Y"],
+        initialize=data.P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_Y,
     )
 
     # Price bands for MNSPs
     m.P_MNSP_PRICE_BAND = pyo.Param(
-        m.S_MNSP_OFFERS, m.S_BANDS, initialize=data["P_MNSP_PRICE_BAND"]
+        m.S_MNSP_OFFERS, m.S_BANDS, initialize=data.P_MNSP_PRICE_BAND
     )
 
     # Quantity bands for MNSPs
     m.P_MNSP_QUANTITY_BAND = pyo.Param(
-        m.S_MNSP_OFFERS, m.S_BANDS, initialize=data["P_MNSP_QUANTITY_BAND"]
+        m.S_MNSP_OFFERS, m.S_BANDS, initialize=data.P_MNSP_QUANTITY_BAND
     )
 
     # Max available output for given MNSP
-    m.P_MNSP_MAX_AVAILABLE = pyo.Param(m.S_MNSP_OFFERS, initialize=data["P_MNSP_MAX_AVAILABLE"])
+    m.P_MNSP_MAX_AVAILABLE = pyo.Param(m.S_MNSP_OFFERS, initialize=data.P_MNSP_MAX_AVAILABLE)
 
     # MNSP ramp rates (in offers)
-    m.P_MNSP_RAMP_UP_RATE = pyo.Param(m.S_MNSP_OFFERS, initialize=data["P_MNSP_RAMP_UP_RATE"])
+    m.P_MNSP_RAMP_UP_RATE = pyo.Param(m.S_MNSP_OFFERS, initialize=data.P_MNSP_RAMP_UP_RATE)
 
-    m.P_MNSP_RAMP_DOWN_RATE = pyo.Param(m.S_MNSP_OFFERS, initialize=data["P_MNSP_RAMP_DOWN_RATE"])
+    m.P_MNSP_RAMP_DOWN_RATE = pyo.Param(m.S_MNSP_OFFERS, initialize=data.P_MNSP_RAMP_DOWN_RATE)
 
     # MNSP 'to' and 'from' region loss factor
     m.P_MNSP_TO_REGION_LF_EXPORT = pyo.Param(
-        m.S_MNSPS, initialize=data["P_MNSP_TO_REGION_LF_EXPORT"]
+        m.S_MNSPS, initialize=data.P_MNSP_TO_REGION_LF_EXPORT
     )
 
     m.P_MNSP_TO_REGION_LF_IMPORT = pyo.Param(
-        m.S_MNSPS, initialize=data["P_MNSP_TO_REGION_LF_IMPORT"]
+        m.S_MNSPS, initialize=data.P_MNSP_TO_REGION_LF_IMPORT
     )
 
     m.P_MNSP_FROM_REGION_LF_EXPORT = pyo.Param(
-        m.S_MNSPS, initialize=data["P_MNSP_FROM_REGION_LF_EXPORT"]
+        m.S_MNSPS, initialize=data.P_MNSP_FROM_REGION_LF_EXPORT
     )
 
     m.P_MNSP_FROM_REGION_LF_IMPORT = pyo.Param(
-        m.S_MNSPS, initialize=data["P_MNSP_FROM_REGION_LF_IMPORT"]
+        m.S_MNSPS, initialize=data.P_MNSP_FROM_REGION_LF_IMPORT
     )
 
     # MNSP loss indicator
     m.P_MNSP_REGION_LOSS_INDICATOR = pyo.Param(
-        m.S_MNSPS, m.S_REGIONS, initialize=data["P_MNSP_REGION_LOSS_INDICATOR"]
+        m.S_MNSPS, m.S_REGIONS, initialize=data.P_MNSP_REGION_LOSS_INDICATOR
     )
 
     # Initial region demand
-    m.P_REGION_INITIAL_DEMAND = pyo.Param(m.S_REGIONS, initialize=data["P_REGION_INITIAL_DEMAND"])
+    m.P_REGION_INITIAL_DEMAND = pyo.Param(m.S_REGIONS, initialize=data.P_REGION_INITIAL_DEMAND)
 
     # Region aggregate dispatch error (ADE)
-    m.P_REGION_ADE = pyo.Param(m.S_REGIONS, initialize=data["P_REGION_ADE"])
+    m.P_REGION_ADE = pyo.Param(m.S_REGIONS, initialize=data.P_REGION_ADE)
 
     # Region demand forecast increment (DF)
-    m.P_REGION_DF = pyo.Param(m.S_REGIONS, initialize=data["P_REGION_DF"])
+    m.P_REGION_DF = pyo.Param(m.S_REGIONS, initialize=data.P_REGION_DF)
 
     # Generic constraint RHS
-    m.P_GC_RHS = pyo.Param(m.S_GENERIC_CONSTRAINTS, initialize=data["P_GC_RHS"])
+    m.P_GC_RHS = pyo.Param(m.S_GENERIC_CONSTRAINTS, initialize=data.P_GC_RHS)
 
     # Generic constraint type
-    m.P_GC_TYPE = pyo.Param(m.S_GENERIC_CONSTRAINTS, initialize=data["P_GC_TYPE"], within=pyo.Any)
+    m.P_GC_TYPE = pyo.Param(m.S_GENERIC_CONSTRAINTS, initialize=data.P_GC_TYPE, within=pyo.Any)
 
     # Generic constraint violation factors
-    m.P_CVF_GC = pyo.Param(m.S_GENERIC_CONSTRAINTS, initialize=data["P_CVF_GC"])
+    m.P_CVF_GC = pyo.Param(m.S_GENERIC_CONSTRAINTS, initialize=data.P_CVF_GC)
 
     # Value of lost load
-    m.P_CVF_VOLL = pyo.Param(initialize=data["P_CVF_VOLL"])
+    m.P_CVF_VOLL = pyo.Param(initialize=data.P_CVF_VOLL)
 
     # Energy deficit price
-    m.P_CVF_ENERGY_DEFICIT_PRICE = pyo.Param(initialize=data["P_CVF_ENERGY_DEFICIT_PRICE"])
-    m.P_CVF_ENERGY_SURPLUS_PRICE = pyo.Param(initialize=data["P_CVF_ENERGY_SURPLUS_PRICE"])
-    m.P_CVF_UIGF_SURPLUS_PRICE = pyo.Param(initialize=data["P_CVF_UIGF_SURPLUS_PRICE"])
-    m.P_CVF_RAMP_RATE_PRICE = pyo.Param(initialize=data["P_CVF_RAMP_RATE_PRICE"])
+    m.P_CVF_ENERGY_DEFICIT_PRICE = pyo.Param(initialize=data.P_CVF_ENERGY_DEFICIT_PRICE)
+    m.P_CVF_ENERGY_SURPLUS_PRICE = pyo.Param(initialize=data.P_CVF_ENERGY_SURPLUS_PRICE)
+    m.P_CVF_UIGF_SURPLUS_PRICE = pyo.Param(initialize=data.P_CVF_UIGF_SURPLUS_PRICE)
+    m.P_CVF_RAMP_RATE_PRICE = pyo.Param(initialize=data.P_CVF_RAMP_RATE_PRICE)
 
     # Capacity price (assume for constraint ensuring max available capacity not
     # exceeded)
-    m.P_CVF_CAPACITY_PRICE = pyo.Param(initialize=data["P_CVF_CAPACITY_PRICE"])
+    m.P_CVF_CAPACITY_PRICE = pyo.Param(initialize=data.P_CVF_CAPACITY_PRICE)
 
     # Offer price (assume for constraint ensuring band offer amounts are not
     # exceeded)
-    m.P_CVF_OFFER_PRICE = pyo.Param(initialize=data["P_CVF_OFFER_PRICE"])
+    m.P_CVF_OFFER_PRICE = pyo.Param(initialize=data.P_CVF_OFFER_PRICE)
 
     # MNSP offer price (assumed for constraint ensuring MNSP band offers are
     # not exceeded)
-    m.P_CVF_MNSP_OFFER_PRICE = pyo.Param(initialize=data["P_CVF_MNSP_OFFER_PRICE"])
+    m.P_CVF_MNSP_OFFER_PRICE = pyo.Param(initialize=data.P_CVF_MNSP_OFFER_PRICE)
 
     # MNSP ramp rate price
-    m.P_CVF_MNSP_RAMP_RATE_PRICE = pyo.Param(initialize=data["P_CVF_MNSP_RAMP_RATE_PRICE"])
+    m.P_CVF_MNSP_RAMP_RATE_PRICE = pyo.Param(initialize=data.P_CVF_MNSP_RAMP_RATE_PRICE)
 
     # MNSP capacity price (assume for constraint ensuring max available
     # capacity not exceeded)
-    m.P_CVF_MNSP_CAPACITY_PRICE = pyo.Param(initialize=data["P_CVF_MNSP_CAPACITY_PRICE"])
+    m.P_CVF_MNSP_CAPACITY_PRICE = pyo.Param(initialize=data.P_CVF_MNSP_CAPACITY_PRICE)
 
     # Ancillary services violation prices
-    m.P_CVF_AS_MAX_AVAIL_PRICE = pyo.Param(initialize=data["P_CVF_AS_MAX_AVAIL_PRICE"])
-    m.P_CVF_AS_ENABLEMENT_MIN_PRICE = pyo.Param(initialize=data["P_CVF_AS_ENABLEMENT_MIN_PRICE"])
-    m.P_CVF_AS_ENABLEMENT_MAX_PRICE = pyo.Param(initialize=data["P_CVF_AS_ENABLEMENT_MAX_PRICE"])
+    m.P_CVF_AS_MAX_AVAIL_PRICE = pyo.Param(initialize=data.P_CVF_AS_MAX_AVAIL_PRICE)
+    m.P_CVF_AS_ENABLEMENT_MIN_PRICE = pyo.Param(initialize=data.P_CVF_AS_ENABLEMENT_MIN_PRICE)
+    m.P_CVF_AS_ENABLEMENT_MAX_PRICE = pyo.Param(initialize=data.P_CVF_AS_ENABLEMENT_MAX_PRICE)
 
     # Interconnector power flow violation price
-    m.P_CVF_INTERCONNECTOR_PRICE = pyo.Param(initialize=data["P_CVF_INTERCONNECTOR_PRICE"])
+    m.P_CVF_INTERCONNECTOR_PRICE = pyo.Param(initialize=data.P_CVF_INTERCONNECTOR_PRICE)
 
     # Trader fast start inflexibility constraint violation price
-    m.P_CVF_FAST_START_PRICE = pyo.Param(initialize=data["P_CVF_FAST_START_PRICE"])
+    m.P_CVF_FAST_START_PRICE = pyo.Param(initialize=data.P_CVF_FAST_START_PRICE)
 
     # Tie-break price
-    m.P_TIE_BREAK_PRICE = pyo.Param(initialize=data["P_TIE_BREAK_PRICE"])
+    m.P_TIE_BREAK_PRICE = pyo.Param(initialize=data.P_TIE_BREAK_PRICE)
 
     # Power output threshold used in two-pass fast start algorithm
-    m.P_FAST_START_THRESHOLD = pyo.Param(initialize=data["P_FAST_START_THRESHOLD"])
+    m.P_FAST_START_THRESHOLD = pyo.Param(initialize=data.P_FAST_START_THRESHOLD)
 
     return m
 
@@ -751,7 +738,7 @@ def define_generic_constraint_expressions(m, data):
     """Define generic constraint expressions"""
 
     # LHS terms in generic constraints
-    terms = data["intermediate"]["generic_constraint_lhs_terms"]
+    terms = data.generic_constraint_lhs_terms
 
     def generic_constraint_lhs_terms_rule(m, i):
         """Get LHS expression for a given Generic Constraint"""
@@ -1716,7 +1703,7 @@ def define_unit_constraints(m):
         """Ramp up rate limit for ENOF and LDOF offers"""
 
         # Only construct ramp-rate constraint for energy offers
-        if j not in ["ENOF", "LDOF", "DROF", "BDOF"]:
+        if j not in ENERGY_TRADE_TYPES:
             return pyo.Constraint.Skip
 
         # Unit on fixed startup profile. T2 ramp rate applies while in T2, then
@@ -1768,8 +1755,7 @@ def define_unit_constraints(m):
         """Ramp down rate limit for ENOF and LDOF offers"""
 
         # Only construct ramp-rate constraint for energy offers
-        # if (j != "ENOF") and (j != "LDOF"):
-        if j not in ["ENOF", "LDOF", "DROF", "BDOF"]:
+        if j not in ENERGY_TRADE_TYPES:
             return pyo.Constraint.Skip
 
         return m.E_TRADER_TARGET[i, j] - m.P_TRADER_EFFECTIVE_INITIAL_MW[
@@ -2869,11 +2855,6 @@ def define_tie_breaking_constraints(m):
     return m
 
 
-ENERGY_TRADE_TYPES = ["ENOF", "LDOF", "DROF", "BDOF"]
-
-FCAS_TRADE_TYPES = ["R1SE", "R6SE", "R60S", "R5MI", "R5RE", "L1SE", "L6SE", "L60S", "L5MI", "L5RE"]
-
-
 def define_trader_target_pinning_constraints(m, options: SolveOptions):
     """Pin trader targets to NEMDE's published values -- the primary diagnostic for
     localising a misformulation. Enabled via SolveOptions.pin_trader_targets / pin_fcas_targets;
@@ -2975,14 +2956,8 @@ def define_objective(m):
     return m
 
 
-def construct_model(data, options: SolveOptions | None = None):
-    """Create model object.
-
-    `data` is the case dict produced by inputs.construct_case(). Every key is read
-    with `data[...]`, never `data.get(...)`, so a missing or misspelled input
-    raises here rather than degrading into an empty Set that silently drops a
-    whole family of constraints.
-    """
+def construct_model(data: CaseData, options: SolveOptions | None = None):
+    """Create Pyomo model from typed CaseData produced by inputs.construct_case()."""
 
     options = options or SolveOptions()
 

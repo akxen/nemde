@@ -20,12 +20,12 @@ def test_fast_start_mode_two_constructs_profile_equality():
     cf = LocalFileService(params={"output_dir": str(DATA_DIR)}).load_artefact(FIXTURE_2021)
     case = construct_case(data=cf, mode="pricing")
 
-    fs_unit = case["S_TRADER_FAST_START"][0]
-    case["P_TRADER_CURRENT_MODE"][fs_unit] = 1
-    case["P_TRADER_CURRENT_MODE_TIME"][fs_unit] = 0
-    case["P_TRADER_T1"][fs_unit] = 2
-    case["P_TRADER_T2"][fs_unit] = 10
-    case["P_TRADER_MIN_LOADING_MW"][fs_unit] = 40.0
+    fs_unit = case.S_TRADER_FAST_START[0]
+    case.P_TRADER_CURRENT_MODE[fs_unit] = 1
+    case.P_TRADER_CURRENT_MODE_TIME[fs_unit] = 0
+    case.P_TRADER_T1[fs_unit] = 2
+    case.P_TRADER_T2[fs_unit] = 10
+    case.P_TRADER_MIN_LOADING_MW[fs_unit] = 40.0
 
     m = construct_model(data=case)
     row = m.C_TRADER_INFLEXIBILITY_PROFILE[fs_unit]

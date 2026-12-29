@@ -6,7 +6,7 @@ test can name only what it is actually about -- which is what makes the test rea
 as a statement about the rule rather than about the data model.
 """
 
-from nemde.inputs import Bid, BidBand, FCASTrapezium, TraderType, TradeType
+from nemde.types import Bid, BidBand, FCASTrapezium, Trader, TraderType, TradeType
 
 
 def make_bid_bands(quantity: float = 10.0) -> list[BidBand]:
@@ -67,8 +67,6 @@ def make_trader(**overrides):
     Built lazily against Trader._fields so a new field on the NamedTuple shows up
     as an explicit failure here rather than a silent positional shift.
     """
-    from nemde.inputs import Trader
-
     defaults = {
         "trader_id": "TRADER1",
         "trader_type": TraderType.Generator,

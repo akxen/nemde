@@ -4,7 +4,8 @@ from pathlib import Path
 
 from nemde.audit import audit_casefile
 from nemde.file_service import LocalFileService
-from nemde.inputs import CONTINGENCY_FCAS_TRADE_TYPES, construct_case
+from nemde.inputs import construct_case
+from nemde.types import CONTINGENCY_FCAS_TRADE_TYPES
 
 FIXTURES = [
     Path("input/NemSpdOutputs_20210101_loaded/NEMSPDOutputs_2021010100100.loaded"),
@@ -30,21 +31,25 @@ def test_joint_capacity_covers_all_contingency_services():
     upper_types = {
         tt
         for _, tt in (
-            sc["S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_GENERATOR_WITH_R5RE_INDEX"]
-            + sc["S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_GENERATOR_WITHOUT_R5RE_INDEX"]
+            sc.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_GENERATOR_WITH_R5RE_INDEX
+            + sc.S_TRADER_FCAS_JOINT_CAPACITY_UPPER_SLOPE_GENERATOR_WITHOUT_R5RE_INDEX
         )
     }
     lower_types = {
         tt
         for _, tt in (
-            sc["S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_GENERATOR_WITH_L5RE_INDEX"]
-            + sc["S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_GENERATOR_WITHOUT_L5RE_INDEX"]
+            sc.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_GENERATOR_WITH_L5RE_INDEX
+            + sc.S_TRADER_FCAS_JOINT_CAPACITY_LOWER_SLOPE_GENERATOR_WITHOUT_L5RE_INDEX
         )
     }
 
     # Both upper and lower joint capacity slopes must include both raise and lower
     # contingency services (previously each slope only included half).
-    assert any(tt.startswith("L") for tt in upper_types), f"missing lower contingency in upper slope: {upper_types}"
-    assert any(tt.startswith("R") for tt in lower_types), f"missing raise contingency in lower slope: {lower_types}"
+    assert any(tt.startswith("L") for tt in upper_types), (
+        f"missing lower contingency in upper slope: {upper_types}"
+    )
+    assert any(tt.startswith("R") for tt in lower_types), (
+        f"missing raise contingency in lower slope: {lower_types}"
+    )
     assert upper_types.issubset(set(CONTINGENCY_FCAS_TRADE_TYPES))
     assert lower_types.issubset(set(CONTINGENCY_FCAS_TRADE_TYPES))

@@ -31,8 +31,8 @@ def case_file(request) -> dict:
 
 
 @pytest.fixture(scope="session")
-def case(case_file) -> dict:
-    """A fully-constructed case dict -- the contract between inputs.py and model.py."""
+def case(case_file):
+    """A fully-constructed CaseData -- the typed contract between inputs.py and model.py."""
     return construct_case(data=case_file, mode="pricing")
 
 
@@ -70,24 +70,23 @@ class TestConstructCase:
     def test_casefile_survives_the_json_round_trip_run_model_does(self, case_file):
         # run_model() does json.loads(json.dumps(casefile)) to get a private copy
         # before mutating it; anything not JSON-representable is lost silently there.
-        # (The case dict itself is *not* JSON-serialisable -- it is keyed by tuples.)
         assert json.loads(json.dumps(case_file)) == case_file
 
     def test_trader_offers_and_total_offers_agree(self, case):
         # S_TRADER_TOTAL_OFFERS is S_TRADER_OFFERS with the direction dropped;
         # if the two ever disagree, a whole family of E_TRADER_TARGET lookups is wrong.
-        assert {(i, j) for i, j, _ in case["S_TRADER_OFFERS"]} == set(case["S_TRADER_TOTAL_OFFERS"])
+        assert {(i, j) for i, j, _ in case.S_TRADER_OFFERS} == set(case.S_TRADER_TOTAL_OFFERS)
 
     def test_energy_offers_are_a_subset_of_all_offers(self, case):
-        assert set(case["S_TRADER_ENERGY_OFFERS"]) <= set(case["S_TRADER_OFFERS"])
+        assert set(case.S_TRADER_ENERGY_OFFERS) <= set(case.S_TRADER_OFFERS)
 
     def test_fcas_offers_are_a_subset_of_all_offers(self, case):
-        assert set(case["S_TRADER_FCAS_OFFERS"]) <= set(case["S_TRADER_OFFERS"])
+        assert set(case.S_TRADER_FCAS_OFFERS) <= set(case.S_TRADER_OFFERS)
 
     def test_energy_and_fcas_offers_partition_all_offers(self, case):
-        energy, fcas = set(case["S_TRADER_ENERGY_OFFERS"]), set(case["S_TRADER_FCAS_OFFERS"])
+        energy, fcas = set(case.S_TRADER_ENERGY_OFFERS), set(case.S_TRADER_FCAS_OFFERS)
         assert not energy & fcas
-        assert energy | fcas == set(case["S_TRADER_OFFERS"])
+        assert energy | fcas == set(case.S_TRADER_OFFERS)
 
 
 class TestAuditParserAgreesWithInputs:
@@ -179,8 +178,8 @@ class TestWithoutNemSpdOutputs:
         with caplog.at_level(logging.WARNING, logger="nemde.inputs"):
             result = construct_case(data=stripped, mode="pricing")
 
-        assert result["P_TRADER_TARGET"] == {}
-        assert result["P_GC_RHS"]
+        assert result.P_TRADER_TARGET == {}
+        assert result.P_GC_RHS
         assert any("GenericConstraintPeriod/@RHS" in rec.message for rec in caplog.records)
 
     def test_pinning_without_outputs_raises_clear_error(self, case_file):
