@@ -7,8 +7,8 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
-    "pyomo>=6.10.0,<7",
-    "xmltodict>=0.13.0",
+    "pyomo==6.10.0",
+    "xmltodict==0.13.0",
 ]
 
 [project.scripts]
@@ -18,41 +18,44 @@ nemde-audit = "nemde.audit:main"
 
 [project.optional-dependencies]
 backtest = [
-    "pandas>=2.2.2",
-    "python-ulid>=3.0.0",
+    "pandas==2.2.2",
+    "python-ulid==3.0.0",
 ]
 report = [
-    "pandas>=2.2.2",
-    "plotly>=7.0.0",
+    "pandas==2.2.2",
+    "plotly==7.0.0",
 ]
 cli = [
-    "click>=8.3.3",
-    "pandas>=2.2.2",
-    "plotly>=7.0.0",
-    "python-ulid>=3.0.0",
+    "click==8.3.3",
+    "pandas==2.2.2",
+    "plotly==7.0.0",
+    "python-ulid==3.0.0",
 ]
 api = [
-    "fastapi>=0.141.1",
-    "uvicorn>=0.52.4",
-    "pandas>=2.2.2",
-    "plotly>=7.0.0",
-    "python-ulid>=3.0.0",
+    "fastapi==0.141.1",
+    "uvicorn==0.52.4",
+    "pandas==2.2.2",
+    "plotly==7.0.0",
+    "python-ulid==3.0.0",
 ]
 all = [
     "nemde[backtest,report,cli,api]",
 ]
 dev = [
     "nemde[backtest,report,cli]",
-    "gitpython>=3.1.43",
-    "pytest>=8.3.2",
-    "pytest-watch>=4.2.0",
-    "black>=24.8.0",
-    "ruff>=0.16.6",
+    "gitpython==3.1.43",
+    "pytest==8.3.2",
+    "pytest-watch==4.2.0",
+    "black==24.8.0",
+    "ruff==0.16.6",
 ]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.uv]
+exclude-newer = "7 days"
 
 [tool.pytest.ini_options]
 filterwarnings = [
