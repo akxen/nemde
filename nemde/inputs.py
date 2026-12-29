@@ -18,10 +18,13 @@ Section index. Line ranges are approximate and drift with edits.
                  this dict is the whole contract between parsing and modelling
 """
 
+import logging
 from enum import Enum
 from itertools import groupby
 from operator import itemgetter
 from typing import Literal, NamedTuple
+
+logger = logging.getLogger(__name__)
 
 
 def convert_to_list(list_or_dict):
@@ -38,34 +41,55 @@ def convert_to_list(list_or_dict):
     raise TypeError(f"Input should be a list or dict. Received {type(list_or_dict)}")
 
 
-def to_float(value):
-    """Convert value to float if possible, otherwise return original value.
-
-    Args:
-        value: Value to convert to float
-
-    Returns:
-        Float representation of value, or original value if conversion fails
-    """
+def parse_float(value) -> float:
+    """Parse a required numeric XML attribute as float, raising ValueError if invalid."""
+    if value is None or isinstance(value, bool):
+        raise ValueError(f"Expected numeric value for float, got {value!r}")
     try:
         return float(value)
-    except (ValueError, TypeError):
-        return value
+    except (ValueError, TypeError) as exc:
+        raise ValueError(f"Invalid float value: {value!r}") from exc
 
 
-def to_int(value):
-    """Convert value to int if possible, otherwise return original value.
+def parse_optional_float(value) -> float | None:
+    """Parse an optional numeric XML attribute as float, returning None when absent."""
+    if value is None:
+        return None
+    return parse_float(value)
 
-    Args:
-        value: Value to convert to int
 
-    Returns:
-        Int representation of value, or original value if conversion fails
-    """
+def parse_int(value) -> int:
+    """Parse a required integer XML attribute as int, raising ValueError if invalid."""
+    if value is None or isinstance(value, bool):
+        raise ValueError(f"Expected integer value, got {value!r}")
+    if isinstance(value, float):
+        if not value.is_integer():
+            raise ValueError(f"Expected integer value, got non-integral float {value!r}")
+        return int(value)
     try:
         return int(value)
-    except (ValueError, TypeError):
+    except (ValueError, TypeError) as exc:
+        raise ValueError(f"Invalid int value: {value!r}") from exc
+
+
+def parse_optional_int(value) -> int | None:
+    """Parse an optional integer XML attribute as int, returning None when absent."""
+    if value is None:
+        return None
+    return parse_int(value)
+
+
+def parse_bool(value) -> bool:
+    """Parse a boolean XML attribute ('True'/'False', '1'/'0', or bool)."""
+    if isinstance(value, bool):
         return value
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in ("true", "1"):
+            return True
+        if lowered in ("false", "0"):
+            return False
+    raise ValueError(f"Invalid boolean value: {value!r}")
 
 
 def zero_if_null(x):
@@ -398,7 +422,7 @@ class GenericConstraint(NamedTuple):
     violation_price: float
     lhs_factor_collection: LHSFactorCollection
     rhs: float
-    nemde_solution: NEMDEConstraintSolution
+    nemde_solution: NEMDEConstraintSolution | None
 
 
 class CaseParameters(NamedTuple):
@@ -428,7 +452,7 @@ class CaseParameters(NamedTuple):
     switch_run_initial_status: int
     uigf_surplus_price: float
     uigf_atime: str
-    use_sos2_loss_model: int
+    use_sos2_loss_model: bool
     energy_limit_price: float
     as_profile_price: float
     as_max_avail_price: float
@@ -459,8 +483,8 @@ def _create_bid_bands(band_data: dict) -> list[BidBand]:
     return [
         BidBand(
             index=j,
-            price=to_float(band_data.get(f"@PriceBand{j}")),
-            quantity=to_float(band_data.get(f"@BandAvail{j}")),
+            price=parse_optional_float(band_data.get(f"@PriceBand{j}")),
+            quantity=parse_optional_float(band_data.get(f"@BandAvail{j}")),
         )
         for j in range(1, 11)
     ]
@@ -478,11 +502,11 @@ def _create_fcas_trapezium(band_data: dict) -> FCASTrapezium:
     return FCASTrapezium(
         trade_type=band_data["@TradeType"],
         direction=band_data.get("@Direction"),
-        enablement_min=to_float(band_data.get("@EnablementMin")),
-        enablement_max=to_float(band_data.get("@EnablementMax")),
-        low_breakpoint=to_float(band_data.get("@LowBreakpoint")),
-        high_breakpoint=to_float(band_data.get("@HighBreakpoint")),
-        max_avail=to_float(band_data["@MaxAvail"]),
+        enablement_min=parse_optional_float(band_data.get("@EnablementMin")),
+        enablement_max=parse_optional_float(band_data.get("@EnablementMax")),
+        low_breakpoint=parse_optional_float(band_data.get("@LowBreakpoint")),
+        high_breakpoint=parse_optional_float(band_data.get("@HighBreakpoint")),
+        max_avail=parse_float(band_data["@MaxAvail"]),
     )
 
 
@@ -510,11 +534,11 @@ def _scale_fcas_trapezium_if_applicable(
         trapezium=trapezium,
         trader_type=trader_data["@TraderType"],
         trade_type=band_data["@TradeType"],
-        agc_enablement_min=to_float(initial_conditions.get("LMW")),
-        agc_enablement_max=to_float(initial_conditions.get("HMW")),
-        scada_ramp_dn_rate=to_float(initial_conditions.get("SCADARampDnRate")),
-        scada_ramp_up_rate=to_float(initial_conditions.get("SCADARampUpRate")),
-        uigf=to_float(trader_data.get("@UIGF")),
+        agc_enablement_min=parse_optional_float(initial_conditions.get("LMW")),
+        agc_enablement_max=parse_optional_float(initial_conditions.get("HMW")),
+        scada_ramp_dn_rate=parse_optional_float(initial_conditions.get("SCADARampDnRate")),
+        scada_ramp_up_rate=parse_optional_float(initial_conditions.get("SCADARampUpRate")),
+        uigf=parse_optional_float(trader_data.get("@UIGF")),
     )
 
 
@@ -532,14 +556,14 @@ def parse_trader(trader_data: dict) -> Trader:
     """
 
     initial_conditions = {
-        i["@InitialConditionID"]: to_float(i["@Value"])
+        i["@InitialConditionID"]: parse_float(i["@Value"])
         for i in trader_data["TraderInitialConditionCollection"]["TraderInitialCondition"]
     }
 
     price_bands = {
         (
             i["@TradeType"] + "_" + i["@Direction"] if i.get("@Direction") else i["@TradeType"]
-        ): to_float(i)
+        ): i
         for i in trader_data["TradePriceStructureCollection"]["TradePriceStructure"][
             "TradeTypePriceStructureCollection"
         ]["TradeTypePriceStructure"]
@@ -548,7 +572,7 @@ def parse_trader(trader_data: dict) -> Trader:
     quantity_bands = {
         (
             i["@TradeType"] + "_" + i["@Direction"] if i.get("@Direction") else i["@TradeType"]
-        ): to_float(i)
+        ): i
         for i in trader_data["TradeCollection"]["Trade"]
     }
 
@@ -558,13 +582,13 @@ def parse_trader(trader_data: dict) -> Trader:
         Bid(
             trade_type=i["@TradeType"],
             direction=i.get("@Direction"),
-            ramp_up_rate=to_float(i.get("@RampUpRate")),
-            ramp_dn_rate=to_float(i.get("@RampDnRate")),
-            max_avail=to_float(i["@MaxAvail"]),
-            enablement_min=to_float(i.get("@EnablementMin")),
-            enablement_max=to_float(i.get("@EnablementMax")),
-            low_breakpoint=to_float(i.get("@LowBreakpoint")),
-            high_breakpoint=to_float(i.get("@HighBreakpoint")),
+            ramp_up_rate=parse_optional_float(i.get("@RampUpRate")),
+            ramp_dn_rate=parse_optional_float(i.get("@RampDnRate")),
+            max_avail=parse_float(i["@MaxAvail"]),
+            enablement_min=parse_optional_float(i.get("@EnablementMin")),
+            enablement_max=parse_optional_float(i.get("@EnablementMax")),
+            low_breakpoint=parse_optional_float(i.get("@LowBreakpoint")),
+            high_breakpoint=parse_optional_float(i.get("@HighBreakpoint")),
             bid_bands=_create_bid_bands(band_data=i),
             scaled_fcas_trapezium=_scale_fcas_trapezium_if_applicable(
                 band_data=i,
@@ -575,71 +599,77 @@ def parse_trader(trader_data: dict) -> Trader:
         for i in bands.values()
     ]
 
-    # Only considering the no intervention solution for now
-    # TODO: Extend to handle intervention solutions
-    nemde_solution = [i for i in trader_data["nemde_solution"] if i["@Intervention"] == "0"][0]
+    # NemSpdOutputs is optional (only present in published casefiles, not pure input cases).
+    # Only considering the no-intervention solution for now.
+    raw_solutions = trader_data.get("nemde_solution")
+    parsed_nemde_solution = None
+    if raw_solutions:
+        nemde_solution = [i for i in raw_solutions if i["@Intervention"] == "0"][0]
+        parsed_nemde_solution = [
+            NEMDETraderSolution(
+                intervention=str(nemde_solution["@Intervention"]),
+                energy_target=parse_float(nemde_solution["@EnergyTarget"]),
+                r1_target=parse_float(nemde_solution.get("@R1Target", 0)),
+                r6_target=parse_float(nemde_solution["@R6Target"]),
+                r60_target=parse_float(nemde_solution["@R60Target"]),
+                r5_target=parse_float(nemde_solution["@R5Target"]),
+                r5_reg_target=parse_float(nemde_solution["@R5RegTarget"]),
+                l1_target=parse_float(nemde_solution.get("@L1Target", 0)),
+                l6_target=parse_float(nemde_solution["@L6Target"]),
+                l60_target=parse_float(nemde_solution["@L60Target"]),
+                l5_target=parse_float(nemde_solution["@L5Target"]),
+                l5_reg_target=parse_float(nemde_solution["@L5RegTarget"]),
+                ramp_up_rate=parse_optional_float(nemde_solution.get("@RampUpRate")),
+                ramp_dn_rate=parse_optional_float(nemde_solution.get("@RampDnRate")),
+                r1_flags=parse_optional_float(nemde_solution.get("@R1Flags")),
+                r6_flags=parse_optional_float(nemde_solution.get("@R6Flags")),
+                r60_flags=parse_optional_float(nemde_solution.get("@R60Flags")),
+                r5_flags=parse_optional_float(nemde_solution.get("@R5Flags")),
+                r5_reg_flags=parse_optional_float(nemde_solution.get("@R5RegFlags")),
+                l1_flags=parse_optional_float(nemde_solution.get("@L1Flags")),
+                l6_flags=parse_optional_float(nemde_solution.get("@L6Flags")),
+                l60_flags=parse_optional_float(nemde_solution.get("@L60Flags")),
+                l5_flags=parse_optional_float(nemde_solution.get("@L5Flags")),
+                l5_reg_flags=parse_optional_float(nemde_solution.get("@L5RegFlags")),
+            )
+        ]
 
     trader = Trader(
         trader_id=trader_data["@TraderID"],
         trader_type=trader_data["@TraderType"],
         region_id=trader_data["@RegionID"],
         semi_dispatch=str(trader_data["@SemiDispatch"]),
-        agc_status=str(to_int(initial_conditions.get("AGCStatus"))),
-        hmw=to_float(initial_conditions.get("HMW")),
-        initial_energy_storage=to_float(initial_conditions.get("InitialEnergyStorage")),
-        initial_mw=to_float(initial_conditions.get("InitialMW")),
-        lmw=to_float(initial_conditions.get("LMW")),
-        uigf=to_float(trader_data.get("@UIGF")),
-        scada_ramp_dn_rate=to_float(initial_conditions.get("SCADARampDnRate")),
-        scada_ramp_up_rate=to_float(initial_conditions.get("SCADARampUpRate")),
-        what_if_initial_energy_storage=to_float(
+        agc_status=str(parse_optional_int(initial_conditions.get("AGCStatus"))),
+        hmw=parse_optional_float(initial_conditions.get("HMW")),
+        initial_energy_storage=parse_optional_float(
+            initial_conditions.get("InitialEnergyStorage")
+        ),
+        initial_mw=parse_optional_float(initial_conditions.get("InitialMW")),
+        lmw=parse_optional_float(initial_conditions.get("LMW")),
+        uigf=parse_optional_float(trader_data.get("@UIGF")),
+        scada_ramp_dn_rate=parse_optional_float(initial_conditions.get("SCADARampDnRate")),
+        scada_ramp_up_rate=parse_optional_float(initial_conditions.get("SCADARampUpRate")),
+        what_if_initial_energy_storage=parse_optional_float(
             initial_conditions.get("WhatIfInitialEnergyStorage")
         ),
-        what_if_initial_mw=to_float(initial_conditions.get("WhatIfInitialMW")),
+        what_if_initial_mw=parse_optional_float(initial_conditions.get("WhatIfInitialMW")),
         # Bidirectional units
-        import_efficiency_factor=to_float(trader_data.get("@ImportEfficiencyFactor")),
-        export_efficiency_factor=to_float(trader_data.get("@ExportEfficiencyFactor")),
-        min_energy_limit=to_float(trader_data.get("@MinEnergyLimit")),
-        max_energy_limit=to_float(trader_data.get("@MaxEnergyLimit")),
-        max_storage_capacity=to_float(trader_data.get("@MaxStorageCapacity")),
+        import_efficiency_factor=parse_optional_float(trader_data.get("@ImportEfficiencyFactor")),
+        export_efficiency_factor=parse_optional_float(trader_data.get("@ExportEfficiencyFactor")),
+        min_energy_limit=parse_optional_float(trader_data.get("@MinEnergyLimit")),
+        max_energy_limit=parse_optional_float(trader_data.get("@MaxEnergyLimit")),
+        max_storage_capacity=parse_optional_float(trader_data.get("@MaxStorageCapacity")),
         bids=bids,
         # Fast start parameters
-        fast_start=to_float(trader_data.get("@FastStart")),
-        min_loading_mw=to_float(trader_data.get("@MinLoadingMW")),
-        current_mode=to_int(trader_data.get("@CurrentMode")),
-        current_mode_time=to_float(trader_data.get("@CurrentModeTime")),
-        t1=to_float(trader_data.get("@T1")),
-        t2=to_float(trader_data.get("@T2")),
-        t3=to_float(trader_data.get("@T3")),
-        t4=to_float(trader_data.get("@T4")),
-        nemde_solution=[
-            NEMDETraderSolution(
-                intervention=str(nemde_solution["@Intervention"]),
-                energy_target=to_float(nemde_solution["@EnergyTarget"]),
-                r1_target=to_float(nemde_solution.get("@R1Target", 0)),
-                r6_target=to_float(nemde_solution["@R6Target"]),
-                r60_target=to_float(nemde_solution["@R60Target"]),
-                r5_target=to_float(nemde_solution["@R5Target"]),
-                r5_reg_target=to_float(nemde_solution["@R5RegTarget"]),
-                l1_target=to_float(nemde_solution.get("@L1Target", 0)),
-                l6_target=to_float(nemde_solution["@L6Target"]),
-                l60_target=to_float(nemde_solution["@L60Target"]),
-                l5_target=to_float(nemde_solution["@L5Target"]),
-                l5_reg_target=to_float(nemde_solution["@L5RegTarget"]),
-                ramp_up_rate=to_float(nemde_solution.get("@RampUpRate")),
-                ramp_dn_rate=to_float(nemde_solution.get("@RampDnRate")),
-                r1_flags=to_float(nemde_solution.get("@R1Flags")),
-                r6_flags=to_float(nemde_solution.get("@R6Flags")),
-                r60_flags=to_float(nemde_solution.get("@R60Flags")),
-                r5_flags=to_float(nemde_solution.get("@R5Flags")),
-                r5_reg_flags=to_float(nemde_solution.get("@R5RegFlags")),
-                l1_flags=to_float(nemde_solution.get("@L1Flags")),
-                l6_flags=to_float(nemde_solution.get("@L6Flags")),
-                l60_flags=to_float(nemde_solution.get("@L60Flags")),
-                l5_flags=to_float(nemde_solution.get("@L5Flags")),
-                l5_reg_flags=to_float(nemde_solution.get("@L5RegFlags")),
-            )
-        ],
+        fast_start=parse_optional_float(trader_data.get("@FastStart")),
+        min_loading_mw=parse_optional_float(trader_data.get("@MinLoadingMW")),
+        current_mode=parse_optional_int(trader_data.get("@CurrentMode")),
+        current_mode_time=parse_optional_float(trader_data.get("@CurrentModeTime")),
+        t1=parse_optional_float(trader_data.get("@T1")),
+        t2=parse_optional_float(trader_data.get("@T2")),
+        t3=parse_optional_float(trader_data.get("@T3")),
+        t4=parse_optional_float(trader_data.get("@T4")),
+        nemde_solution=parsed_nemde_solution,
     )
 
     return trader
@@ -670,15 +700,19 @@ def get_trader_objects(casefile: dict) -> list[Trader]:
         ]["TraderPeriod"]
     }
 
-    trader_solution = casefile["NEMSPDCaseFile"]["NemSpdOutputs"]["TraderSolution"]
-
-    trader_solution_grouped = {
-        k: {"nemde_solution": list(v)}
-        for k, v in groupby(
-            sorted(trader_solution, key=itemgetter("@TraderID")),
-            key=itemgetter("@TraderID"),
-        )
-    }
+    outputs = casefile["NEMSPDCaseFile"].get("NemSpdOutputs") or {}
+    trader_solution = outputs.get("TraderSolution")
+    trader_solution_grouped = (
+        {
+            k: {"nemde_solution": list(v)}
+            for k, v in groupby(
+                sorted(trader_solution, key=itemgetter("@TraderID")),
+                key=itemgetter("@TraderID"),
+            )
+        }
+        if trader_solution
+        else {}
+    )
 
     # Combine trader and period data and transform into Trader objects
     traders = [
@@ -686,7 +720,7 @@ def get_trader_objects(casefile: dict) -> list[Trader]:
             trader_data={
                 **v,
                 **trader_period_collection[k],
-                **trader_solution_grouped[k],
+                **trader_solution_grouped.get(k, {}),
             }
         )
         for k, v in trader_collection.items()
@@ -709,7 +743,7 @@ def parse_region(region_data: dict) -> Region:
     """
 
     initial_conditions = {
-        i["@InitialConditionID"]: to_float(i["@Value"])
+        i["@InitialConditionID"]: parse_float(i["@Value"])
         for i in region_data["RegionInitialConditionCollection"]["RegionInitialCondition"]
     }
 
@@ -717,7 +751,7 @@ def parse_region(region_data: dict) -> Region:
         region_id=region_data["@RegionID"],
         ade=initial_conditions["ADE"],
         initial_demand=initial_conditions["InitialDemand"],
-        df=to_float(region_data["@DF"]),
+        df=parse_float(region_data["@DF"]),
     )
 
     return region
@@ -770,7 +804,7 @@ def parse_interconnector(interconnector_data: dict) -> Interconnector:
     """
 
     initial_conditions = {
-        i["@InitialConditionID"]: to_float(i["@Value"])
+        i["@InitialConditionID"]: parse_float(i["@Value"])
         for i in interconnector_data["InterconnectorInitialConditionCollection"][
             "InterconnectorInitialCondition"
         ]
@@ -779,8 +813,8 @@ def parse_interconnector(interconnector_data: dict) -> Interconnector:
     loss_model_segments = [
         LossModelSegment(
             index=index,
-            limit=to_float(segment["@Limit"]),
-            factor=to_float(segment["@Factor"]),
+            limit=parse_float(segment["@Limit"]),
+            factor=parse_float(segment["@Factor"]),
         )
         for index, segment in enumerate(
             interconnector_data["LossModelCollection"]["LossModel"]["SegmentCollection"]["Segment"]
@@ -805,48 +839,53 @@ def parse_interconnector(interconnector_data: dict) -> Interconnector:
         bids = [
             InterconnectorBid(
                 region_id=i["@RegionID"],
-                max_avail=to_float(i["@MaxAvail"]),
-                ramp_up_rate=to_float(i["@RampUpRate"]),
-                ramp_dn_rate=to_float(i["@RampDnRate"]),
+                max_avail=parse_float(i["@MaxAvail"]),
+                ramp_up_rate=parse_float(i["@RampUpRate"]),
+                ramp_dn_rate=parse_float(i["@RampDnRate"]),
                 bid_bands=_create_bid_bands(band_data=i),
             )
             for i in bands.values()
         ]
 
-    nemde_solution = [
-        NEMDEInterconnectorSolution(
-            intervention=str(i["@Intervention"]),
-            flow=to_float(i["@Flow"]),
-            losses=to_float(i["@Losses"]),
-            deficit=to_float(i["@Deficit"]),
-            price=to_float(i["@Price"]),
-            ideal_losses=to_float(i["@IdealLosses"]),
-        )
-        for i in interconnector_data["nemde_solution"]
-    ]
+    raw_solutions = interconnector_data.get("nemde_solution")
+    nemde_solution = (
+        [
+            NEMDEInterconnectorSolution(
+                intervention=str(i["@Intervention"]),
+                flow=parse_float(i["@Flow"]),
+                losses=parse_float(i["@Losses"]),
+                deficit=parse_float(i["@Deficit"]),
+                price=parse_float(i["@Price"]),
+                ideal_losses=parse_float(i["@IdealLosses"]),
+            )
+            for i in raw_solutions
+        ]
+        if raw_solutions
+        else None
+    )
 
     interconnector = Interconnector(
         interconnector_id=interconnector_data["@InterconnectorID"],
         from_region=interconnector_data["@FromRegion"],
         to_region=interconnector_data["@ToRegion"],
-        initial_mw=to_float(initial_conditions["InitialMW"]),
-        what_if_initial_mw=to_float(initial_conditions.get("WhatIfInitialMW")),
-        lower_limit=to_float(interconnector_data["@LowerLimit"]),
-        upper_limit=to_float(interconnector_data["@UpperLimit"]),
+        initial_mw=parse_float(initial_conditions["InitialMW"]),
+        what_if_initial_mw=parse_optional_float(initial_conditions.get("WhatIfInitialMW")),
+        lower_limit=parse_float(interconnector_data["@LowerLimit"]),
+        upper_limit=parse_float(interconnector_data["@UpperLimit"]),
         mnsp_status=str(interconnector_data["@MNSP"]),
-        loss_share=to_float(interconnector_data["LossModelCollection"]["LossModel"]["@LossShare"]),
-        loss_lower_limit=to_float(
+        loss_share=parse_float(interconnector_data["LossModelCollection"]["LossModel"]["@LossShare"]),
+        loss_lower_limit=parse_float(
             interconnector_data["LossModelCollection"]["LossModel"]["@LossLowerLimit"]
         ),
         loss_model_segments=loss_model_segments,
         bids=bids,
         # Only applicable for MNSP interconnectors
-        to_region_lf=to_float(interconnector_data.get("@ToRegionLF")),
-        to_region_lf_import=to_float(interconnector_data.get("@ToRegionLFImport")),
-        to_region_lf_export=to_float(interconnector_data.get("@ToRegionLFExport")),
-        from_region_lf=to_float(interconnector_data.get("@FromRegionLF")),
-        from_region_lf_import=to_float(interconnector_data.get("@FromRegionLFImport")),
-        from_region_lf_export=to_float(interconnector_data.get("@FromRegionLFExport")),
+        to_region_lf=parse_optional_float(interconnector_data.get("@ToRegionLF")),
+        to_region_lf_import=parse_optional_float(interconnector_data.get("@ToRegionLFImport")),
+        to_region_lf_export=parse_optional_float(interconnector_data.get("@ToRegionLFExport")),
+        from_region_lf=parse_optional_float(interconnector_data.get("@FromRegionLF")),
+        from_region_lf_import=parse_optional_float(interconnector_data.get("@FromRegionLFImport")),
+        from_region_lf_export=parse_optional_float(interconnector_data.get("@FromRegionLFExport")),
         nemde_solution=nemde_solution,
     )
 
@@ -879,23 +918,27 @@ def get_interconnector_objects(casefile: dict) -> list[Interconnector]:
         ]["InterconnectorPeriod"]
     }
 
-    interconnector_solution = casefile["NEMSPDCaseFile"]["NemSpdOutputs"]["InterconnectorSolution"]
+    outputs = casefile["NEMSPDCaseFile"].get("NemSpdOutputs") or {}
+    interconnector_solution = outputs.get("InterconnectorSolution")
+    interconnector_solution_grouped = (
+        {
+            k: {"nemde_solution": list(v)}
+            for k, v in groupby(
+                sorted(interconnector_solution, key=itemgetter("@InterconnectorID")),
+                key=itemgetter("@InterconnectorID"),
+            )
+        }
+        if interconnector_solution
+        else {}
+    )
 
-    interconnector_solution_grouped = {
-        k: {"nemde_solution": list(v)}
-        for k, v in groupby(
-            sorted(interconnector_solution, key=itemgetter("@InterconnectorID")),
-            key=itemgetter("@InterconnectorID"),
-        )
-    }
-
-    # Combine trader and period data and transform into Trader objects
+    # Combine interconnector and period data and transform into Interconnector objects
     interconnectors = [
         parse_interconnector(
             interconnector_data={
                 **v,
                 **interconnector_period_collection[k],
-                **interconnector_solution_grouped[k],
+                **interconnector_solution_grouped.get(k, {}),
             }
         )
         for k, v in interconnector_collection.items()
@@ -1053,17 +1096,27 @@ def parse_generic_constraint(generic_constraint_data: dict) -> GenericConstraint
         GenericConstraint object with parsed attributes
     """
 
+    nemde_solution = (
+        NEMDEConstraintSolution(
+            marginal_value=parse_float(generic_constraint_data["@MarginalValue"]),
+            deficit=parse_float(generic_constraint_data["@Deficit"]),
+            rhs_solution=parse_float(generic_constraint_data["@RHSSolution"]),
+        )
+        if "@RHSSolution" in generic_constraint_data
+        else None
+    )
+
     return GenericConstraint(
         constraint_id=generic_constraint_data["@ConstraintID"],
         intervention=str(generic_constraint_data["@Intervention"]),
         constraint_type=generic_constraint_data["@Type"],
-        violation_price=to_float(generic_constraint_data["@ViolationPrice"]),
+        violation_price=parse_float(generic_constraint_data["@ViolationPrice"]),
         lhs_factor_collection=LHSFactorCollection(
             trader_factors=[
                 TraderFactor(
                     trader_id=i["@TraderID"],
                     trade_type=i["@TradeType"],
-                    factor=to_float(i["@Factor"]),
+                    factor=parse_float(i["@Factor"]),
                 )
                 for i in to_list(
                     generic_constraint_data["LHSFactorCollection"].get("TraderFactor", [])
@@ -1072,7 +1125,7 @@ def parse_generic_constraint(generic_constraint_data: dict) -> GenericConstraint
             interconnector_factors=[
                 InterconnectorFactor(
                     interconnector_id=i["@InterconnectorID"],
-                    factor=to_float(i["@Factor"]),
+                    factor=parse_float(i["@Factor"]),
                 )
                 for i in to_list(
                     generic_constraint_data["LHSFactorCollection"].get("InterconnectorFactor", [])
@@ -1082,19 +1135,15 @@ def parse_generic_constraint(generic_constraint_data: dict) -> GenericConstraint
                 RegionFactor(
                     region_id=i["@RegionID"],
                     trade_type=i["@TradeType"],
-                    factor=to_float(i["@Factor"]),
+                    factor=parse_float(i["@Factor"]),
                 )
                 for i in to_list(
                     generic_constraint_data["LHSFactorCollection"].get("RegionFactor", [])
                 )
             ],
         ),
-        rhs=to_float(generic_constraint_data["@RHS"]),
-        nemde_solution=NEMDEConstraintSolution(
-            marginal_value=to_float(generic_constraint_data["@MarginalValue"]),
-            deficit=to_float(generic_constraint_data["@Deficit"]),
-            rhs_solution=to_float(generic_constraint_data["@RHSSolution"]),
-        ),
+        rhs=parse_float(generic_constraint_data["@RHS"]),
+        nemde_solution=nemde_solution,
     )
 
 
@@ -1125,21 +1174,27 @@ def get_generic_constraint_objects(casefile: dict) -> list[GenericConstraint]:
         ]
     }
 
-    generic_constraint_solution = {
-        i["@ConstraintID"] + "__" + i["@Version"] + "__" + i["@Intervention"]: {
-            "@MarginalValue": i["@MarginalValue"],
-            "@Deficit": i["@Deficit"],
-            "@RHSSolution": i["@RHS"],
+    outputs = casefile["NEMSPDCaseFile"].get("NemSpdOutputs") or {}
+    constraint_solutions = outputs.get("ConstraintSolution")
+    generic_constraint_solution = (
+        {
+            i["@ConstraintID"] + "__" + i["@Version"] + "__" + i["@Intervention"]: {
+                "@MarginalValue": i["@MarginalValue"],
+                "@Deficit": i["@Deficit"],
+                "@RHSSolution": i["@RHS"],
+            }
+            for i in constraint_solutions
         }
-        for i in casefile["NEMSPDCaseFile"]["NemSpdOutputs"]["ConstraintSolution"]
-    }
+        if constraint_solutions
+        else {}
+    )
 
     generic_constraints = [
         parse_generic_constraint(
             generic_constraint_data={
                 **v,
                 **generic_constraint_collection["__".join(k.split("__")[:-1])],
-                **generic_constraint_solution[k],
+                **generic_constraint_solution.get(k, {}),
             }
         )
         for k, v in generic_constraint_period_collection.items()
@@ -1758,35 +1813,35 @@ def get_case_parameters(casefile: dict) -> CaseParameters:
         case_id=parameters["@CaseID"],
         case_type=parameters["@CaseType"],
         intervention="0" if parameters["@Intervention"] == "False" else "1",
-        voll=to_float(parameters["@VoLL"]),
-        mpf=to_float(parameters["@MPF"]),
-        energy_deficit_price=to_float(parameters["@EnergyDeficitPrice"]),
-        energy_surplus_price=to_float(parameters["@EnergySurplusPrice"]),
-        ramp_rate_price=to_float(parameters["@RampRatePrice"]),
-        interconnector_price=to_float(parameters["@InterconnectorPrice"]),
-        capacity_price=to_float(parameters["@CapacityPrice"]),
-        min_energy_limit_price=to_float(parameters.get("@MinEnergyLimitPrice", 0)),
-        max_energy_limit_price=to_float(parameters.get("@MaxEnergyLimitPrice", 0)),
-        offer_price=to_float(parameters["@OfferPrice"]),
-        tie_break_price=to_float(parameters["@TieBreakPrice"]),
-        generic_constraint_price=to_float(parameters["@GenericConstraintPrice"]),
-        npl_threshold=to_float(parameters["@NPLThreshold"]),
-        mnsp_losses_price=to_float(parameters["@MNSPLossesPrice"]),
-        mnsp_offer_price=to_float(parameters["@MNSPOfferPrice"]),
-        mnsp_ramp_rate_price=to_float(parameters["@MNSPRampRatePrice"]),
-        mnsp_capacity_price=to_float(parameters["@MNSPCapacityPrice"]),
-        fast_start_price=to_float(parameters["@FastStartPrice"]),
-        satisfactory_network_price=to_float(parameters["@Satisfactory_Network_Price"]),
-        fast_start_threshold=to_float(parameters["@FastStartThreshold"]),
-        switch_run_initial_status=to_float(parameters["@SwitchRunInitialStatus"]),
-        uigf_surplus_price=to_float(parameters["@UIGFSurplusPrice"]),
-        uigf_atime=to_float(parameters["@UIGF_ATime"]),
-        use_sos2_loss_model=to_float(parameters["@UseSOS2LossModel"]),
-        energy_limit_price=to_float(parameters.get("@EnergyLimitPrice", 0)),
-        as_profile_price=to_float(parameters["@ASProfilePrice"]),
-        as_max_avail_price=to_float(parameters["@ASMaxAvailPrice"]),
-        as_enablement_min_price=to_float(parameters["@ASEnablementMinPrice"]),
-        as_enablement_max_price=to_float(parameters["@ASEnablementMaxPrice"]),
+        voll=parse_float(parameters["@VoLL"]),
+        mpf=parse_float(parameters["@MPF"]),
+        energy_deficit_price=parse_float(parameters["@EnergyDeficitPrice"]),
+        energy_surplus_price=parse_float(parameters["@EnergySurplusPrice"]),
+        ramp_rate_price=parse_float(parameters["@RampRatePrice"]),
+        interconnector_price=parse_float(parameters["@InterconnectorPrice"]),
+        capacity_price=parse_float(parameters["@CapacityPrice"]),
+        min_energy_limit_price=parse_float(parameters.get("@MinEnergyLimitPrice", 0)),
+        max_energy_limit_price=parse_float(parameters.get("@MaxEnergyLimitPrice", 0)),
+        offer_price=parse_float(parameters["@OfferPrice"]),
+        tie_break_price=parse_float(parameters["@TieBreakPrice"]),
+        generic_constraint_price=parse_float(parameters["@GenericConstraintPrice"]),
+        npl_threshold=parse_float(parameters["@NPLThreshold"]),
+        mnsp_losses_price=parse_float(parameters["@MNSPLossesPrice"]),
+        mnsp_offer_price=parse_float(parameters["@MNSPOfferPrice"]),
+        mnsp_ramp_rate_price=parse_float(parameters["@MNSPRampRatePrice"]),
+        mnsp_capacity_price=parse_float(parameters["@MNSPCapacityPrice"]),
+        fast_start_price=parse_float(parameters["@FastStartPrice"]),
+        satisfactory_network_price=parse_float(parameters["@Satisfactory_Network_Price"]),
+        fast_start_threshold=parse_float(parameters["@FastStartThreshold"]),
+        switch_run_initial_status=parse_int(parameters["@SwitchRunInitialStatus"]),
+        uigf_surplus_price=parse_float(parameters["@UIGFSurplusPrice"]),
+        uigf_atime=str(parameters["@UIGF_ATime"]),
+        use_sos2_loss_model=parse_bool(parameters["@UseSOS2LossModel"]),
+        energy_limit_price=parse_float(parameters.get("@EnergyLimitPrice", 0)),
+        as_profile_price=parse_float(parameters["@ASProfilePrice"]),
+        as_max_avail_price=parse_float(parameters["@ASMaxAvailPrice"]),
+        as_enablement_min_price=parse_float(parameters["@ASEnablementMinPrice"]),
+        as_enablement_max_price=parse_float(parameters["@ASEnablementMaxPrice"]),
     )
 
 
@@ -2130,9 +2185,11 @@ def get_mnsp_region_loss_indicator(
         return 0
 
 
-def get_trader_target(trader: Trader) -> list:
+def get_trader_target(trader: Trader) -> dict:
     # Only handling non-intervention scenario for now
     # TODO: need to update to handle intervention scenario
+    if not trader.nemde_solution:
+        return {}
     solution = [i for i in trader.nemde_solution if i.intervention == "0"][0]
     return {
         (trader.trader_id, "ENERGY_TARGET"): solution.energy_target,
@@ -2172,6 +2229,34 @@ def has_trade_type(trader: Trader, trade_type: TradeType, direction: BidDirectio
     return (
         len([b for b in trader.bids if b.trade_type == trade_type and b.direction == direction]) > 0
     )
+
+
+def _resolve_generic_constraint_rhs(
+    generic_constraints: list[GenericConstraint],
+) -> dict[str, float]:
+    """Return non-intervention generic constraint RHS values.
+
+    Uses ConstraintSolution/@RHS when NemSpdOutputs is present; otherwise falls
+    back to GenericConstraintPeriod/@RHS and logs a warning because dynamic RPN
+    RHS evaluation is not yet implemented.
+    """
+    rhs_map: dict[str, float] = {}
+    fallback_count = 0
+    for gc in generic_constraints:
+        if gc.intervention != "0":
+            continue
+        if gc.nemde_solution is not None:
+            rhs_map[gc.constraint_id] = gc.nemde_solution.rhs_solution
+        else:
+            rhs_map[gc.constraint_id] = gc.rhs
+            fallback_count += 1
+    if fallback_count:
+        logger.warning(
+            "NemSpdOutputs absent for %d generic constraint(s); falling back to raw "
+            "GenericConstraintPeriod/@RHS (RPN RHS evaluation is not implemented).",
+            fallback_count,
+        )
+    return rhs_map
 
 
 def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, see docstring
@@ -2946,13 +3031,9 @@ def construct_case(data, mode) -> dict:  # noqa: ARG001 -- `mode` is reserved, s
         "P_REGION_DF": {i.region_id: i.df for i in regions},
         # Only considering non-intervention scenario for now
         # TODO: handle intervention scenario
-        # RHS value comes from NEMDE solution
-        # TODO: use reverse polish notation to compute RHS directly from inputs
-        "P_GC_RHS": {
-            i.constraint_id: i.nemde_solution.rhs_solution
-            for i in generic_constraints
-            if i.intervention == "0"
-        },
+        # RHS comes from ConstraintSolution/@RHS when NemSpdOutputs is present,
+        # otherwise falls back to GenericConstraintPeriod/@RHS (no RPN evaluator yet).
+        "P_GC_RHS": _resolve_generic_constraint_rhs(generic_constraints),
         "P_GC_TYPE": {
             i.constraint_id: i.constraint_type for i in generic_constraints if i.intervention == "0"
         },

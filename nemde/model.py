@@ -397,25 +397,26 @@ def define_parameters(m, data):
         m.S_TRADERS, initialize=data["P_TRADER_EFFECTIVE_RAMP_DN_RATE"]
     )
 
-    # Actual energy targets - used if pinning constraints
-    m.P_TRADER_TARGET = pyo.Param(
-        m.S_TRADERS.cross(
-            [
-                "ENERGY_TARGET",
-                "R1SE",
-                "R6SE",
-                "R60S",
-                "R5MI",
-                "R5RE",
-                "L1SE",
-                "L6SE",
-                "L60S",
-                "L5MI",
-                "L5RE",
-            ]
-        ),
-        initialize=data["P_TRADER_TARGET"],
-    )
+    # Actual energy/FCAS targets from NemSpdOutputs - used only when pinning targets
+    if data["P_TRADER_TARGET"]:
+        m.P_TRADER_TARGET = pyo.Param(
+            m.S_TRADERS.cross(
+                [
+                    "ENERGY_TARGET",
+                    "R1SE",
+                    "R6SE",
+                    "R60S",
+                    "R5MI",
+                    "R5RE",
+                    "L1SE",
+                    "L6SE",
+                    "L60S",
+                    "L5MI",
+                    "L5RE",
+                ]
+            ),
+            initialize=data["P_TRADER_TARGET"],
+        )
 
     # Interconnector initial MW (WhatIfMW used if pricing run for intervention period)
     m.P_INTERCONNECTOR_EFFECTIVE_INITIAL_MW = pyo.Param(
@@ -2882,6 +2883,10 @@ def define_trader_target_pinning_constraints(m, options: SolveOptions):
     "these constraints are violated at NEMDE's own dispatch", which localises a
     misformulation instead of only measuring it.
     """
+    if not hasattr(m, "P_TRADER_TARGET"):
+        raise ValueError(
+            "Cannot pin trader or FCAS targets: casefile has no NemSpdOutputs section."
+        )
 
     def trader_target_pinning_constraint(m, i, j):
         if options.pin_trader_targets and j in ENERGY_TRADE_TYPES:

@@ -1,4 +1,4 @@
-"""Library module: fast-start two-pass solve orchestration, called by service.py."""
+"""Library module: fast-start two-pass solve orchestration."""
 
 import time
 
