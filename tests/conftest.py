@@ -11,8 +11,8 @@ from pathlib import Path
 import git
 import pytest
 
-from nemde.casefile_io import normalize_casefile
 from nemde.file_service import LocalFileService
+from nemde.io import normalize_casefile
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 INPUT_DIR = DATA_DIR / "input"

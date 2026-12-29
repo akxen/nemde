@@ -5,8 +5,8 @@ from pathlib import Path
 import pyomo.environ as pyo
 import pytest
 
+from nemde.case_builder import construct_case
 from nemde.file_service import LocalFileService
-from nemde.inputs import construct_case
 from nemde.model import construct_model
 from nemde.solution import get_objective_breakdown
 

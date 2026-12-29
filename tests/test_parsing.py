@@ -11,8 +11,8 @@ from xml.parsers.expat import ExpatError
 
 import pytest
 
-from nemde.casefile_io import normalize_casefile
-from nemde.inputs import construct_case
+from nemde.case_builder import construct_case
+from nemde.io import normalize_casefile
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -108,7 +108,7 @@ class TestAuditParserAgreesWithInputs:
     @pytest.mark.parametrize("name", sorted(FIXTURES))
     def test_price_bands_match(self, name):
         audit = pytest.importorskip("internal.audit_objective")
-        from nemde.inputs import get_trader_price_bands
+        from nemde.io import get_trader_price_bands
 
         raw = audit.load_casefile(FIXTURES[name])
         normalised = normalize_casefile(FIXTURES[name].read_text())
@@ -119,7 +119,7 @@ class TestAuditParserAgreesWithInputs:
     @pytest.mark.parametrize("name", sorted(FIXTURES))
     def test_quantity_bands_match(self, name):
         audit = pytest.importorskip("internal.audit_objective")
-        from nemde.inputs import get_trader_quantity_bands
+        from nemde.io import get_trader_quantity_bands
 
         raw = audit.load_casefile(FIXTURES[name])
         normalised = normalize_casefile(FIXTURES[name].read_text())
@@ -130,7 +130,7 @@ class TestAuditParserAgreesWithInputs:
 
 class TestStrictScalarParsing:
     def test_parse_float_accepts_numeric_and_rejects_malformed(self):
-        from nemde.inputs import parse_float, parse_optional_float
+        from nemde.io import parse_float, parse_optional_float
 
         assert parse_float("3.14") == pytest.approx(3.14)
         assert parse_float(0) == 0.0
@@ -144,7 +144,7 @@ class TestStrictScalarParsing:
             parse_optional_float("bad")
 
     def test_parse_int_accepts_integers_and_rejects_malformed(self):
-        from nemde.inputs import parse_int, parse_optional_int
+        from nemde.io import parse_int, parse_optional_int
 
         assert parse_int("42") == 42
         assert parse_int(3.0) == 3
@@ -156,7 +156,7 @@ class TestStrictScalarParsing:
                 parse_int(bad)
 
     def test_parse_bool_accepts_xml_flags_and_rejects_malformed(self):
-        from nemde.inputs import parse_bool
+        from nemde.io import parse_bool
 
         assert parse_bool("True") is True
         assert parse_bool("False") is False
@@ -175,7 +175,7 @@ class TestWithoutNemSpdOutputs:
         stripped = copy.deepcopy(case_file)
         stripped["NEMSPDCaseFile"].pop("NemSpdOutputs", None)
 
-        with caplog.at_level(logging.WARNING, logger="nemde.inputs"):
+        with caplog.at_level(logging.WARNING, logger="nemde.case_builder"):
             result = construct_case(data=stripped, mode="pricing")
 
         assert result.P_TRADER_TARGET == {}

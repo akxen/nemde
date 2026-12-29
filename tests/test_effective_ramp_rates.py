@@ -3,10 +3,10 @@ import os
 import pandas as pd
 import pytest
 
-from nemde.inputs import (
+from nemde.io import get_trader_objects
+from nemde.ramping import (
     get_trader_effective_ramp_dn_rate,
     get_trader_effective_ramp_up_rate,
-    get_trader_objects,
 )
 from tests.conftest import NOVEMBER_2025_CASEFILES, load_casefile, requires_input_data
 

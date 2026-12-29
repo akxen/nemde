@@ -13,8 +13,8 @@ import sys
 
 import click
 
+from nemde.case_builder import construct_case
 from nemde.file_service import LocalFileService
-from nemde.inputs import construct_case
 from nemde.model import (
     construct_model,
     get_lower_slope_coefficient,

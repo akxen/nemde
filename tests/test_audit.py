@@ -3,8 +3,8 @@
 from pathlib import Path
 
 from nemde.audit import audit_casefile
+from nemde.case_builder import construct_case
 from nemde.file_service import LocalFileService
-from nemde.inputs import construct_case
 from nemde.types import CONTINGENCY_FCAS_TRADE_TYPES
 
 FIXTURES = [
