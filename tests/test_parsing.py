@@ -127,3 +127,87 @@ class TestAuditParserAgreesWithInputs:
         assert self._flatten(audit.get_trader_quantity_bands(raw)) == get_trader_quantity_bands(
             normalised
         )
+
+
+class TestStrictScalarParsing:
+    def test_parse_float_accepts_numeric_and_rejects_malformed(self):
+        from nemde.inputs import parse_float, parse_optional_float
+
+        assert parse_float("3.14") == pytest.approx(3.14)
+        assert parse_float(0) == 0.0
+        assert parse_optional_float(None) is None
+        assert parse_optional_float("-2.5") == pytest.approx(-2.5)
+
+        for bad in (None, "", "not-a-number", True, {}):
+            with pytest.raises(ValueError):
+                parse_float(bad)
+        with pytest.raises(ValueError):
+            parse_optional_float("bad")
+
+    def test_parse_int_accepts_integers_and_rejects_malformed(self):
+        from nemde.inputs import parse_int, parse_optional_int
+
+        assert parse_int("42") == 42
+        assert parse_int(3.0) == 3
+        assert parse_optional_int(None) is None
+        assert parse_optional_int("0") == 0
+
+        for bad in (None, "", "3.5", 3.5, "abc", False):
+            with pytest.raises(ValueError):
+                parse_int(bad)
+
+    def test_parse_bool_accepts_xml_flags_and_rejects_malformed(self):
+        from nemde.inputs import parse_bool
+
+        assert parse_bool("True") is True
+        assert parse_bool("False") is False
+        assert parse_bool("1") is True
+        assert parse_bool("0") is False
+        assert parse_bool(True) is True
+        with pytest.raises(ValueError):
+            parse_bool("maybe")
+
+
+class TestWithoutNemSpdOutputs:
+    def test_construct_case_without_outputs_warns_and_falls_back(self, case_file, caplog):
+        import copy
+        import logging
+
+        stripped = copy.deepcopy(case_file)
+        stripped["NEMSPDCaseFile"].pop("NemSpdOutputs", None)
+
+        with caplog.at_level(logging.WARNING, logger="nemde.inputs"):
+            result = construct_case(data=stripped, mode="pricing")
+
+        assert result["P_TRADER_TARGET"] == {}
+        assert result["P_GC_RHS"]
+        assert any("GenericConstraintPeriod/@RHS" in rec.message for rec in caplog.records)
+
+    def test_pinning_without_outputs_raises_clear_error(self, case_file):
+        import copy
+
+        from nemde.model import construct_model
+        from nemde.model_options import SolveOptions
+
+        stripped = copy.deepcopy(case_file)
+        stripped["NEMSPDCaseFile"].pop("NemSpdOutputs", None)
+        stripped_case = construct_case(data=stripped, mode="pricing")
+
+        for opts in (
+            SolveOptions(pin_trader_targets=True),
+            SolveOptions(pin_fcas_targets=True),
+        ):
+            with pytest.raises(ValueError, match="NemSpdOutputs"):
+                construct_model(data=stripped_case, options=opts)
+
+    def test_solve_succeeds_without_nem_spd_outputs(self):
+        from nemde.run import solve
+
+        stripped = normalize_casefile(FIXTURES["2021"].read_text())
+        stripped["NEMSPDCaseFile"].pop("NemSpdOutputs", None)
+
+        solution = solve(stripped)
+        assert solution["SolverInfo"]["termination_condition"] == "optimal"
+        assert len(solution["RegionSolution"]) == 5
+        assert len(solution["TraderSolution"]) > 0
+
