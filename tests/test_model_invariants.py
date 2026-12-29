@@ -123,3 +123,23 @@ def test_fcas_table_driven_constraints_preserve_names_and_signs():
     assert not row.equality
     assert row.upper is not None or row.lower is not None
 
+
+def test_public_package_exports():
+    """Top-level `import nemde` exposes the stable library API."""
+    import nemde
+
+    for symbol in (
+        "__version__",
+        "solve",
+        "run_model",
+        "normalize_casefile",
+        "construct_case",
+        "construct_model",
+        "SolveOptions",
+        "SolveFailure",
+        "CaseData",
+        "CasefileInput",
+    ):
+        assert hasattr(nemde, symbol), f"Missing public export nemde.{symbol}"
+
+
