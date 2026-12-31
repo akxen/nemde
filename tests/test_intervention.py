@@ -1,13 +1,11 @@
-"""Unit tests for intervention pricing ("0") and physical dispatch ("1") modes."""
-
-import pytest
+"""Unit tests for intervention pricing ("0") and physical dispatch ("1") runs."""
 
 from nemde.backtest import check_period_solution
 from nemde.case_builder import (
     _effective_interconnectors,
     _effective_traders,
     _resolve_generic_constraint_rhs,
-    construct_case,
+    construct_cases,
 )
 from nemde.io import get_trader_target, parse_generic_constraint, parse_trader
 from nemde.losses import get_mnsp_region_loss_indicator
@@ -421,10 +419,12 @@ def test_resolve_generic_constraint_rhs_respects_force_scada():
     assert rhs == {"DYN": 40.0, "FS": 100.0}
 
 
-def test_construct_case_intervention_pricing_vs_physical():
+def test_construct_cases_returns_all_runs_without_mode():
     cf = _minimal_casefile(case_intervention="True")
+    cases = construct_cases(cf)
+    assert len(cases) == 2
 
-    pricing = construct_case(cf, mode="pricing")
+    pricing, physical = cases
     assert pricing.P_INTERVENTION_STATUS == "0"
     assert pricing.P_TRADER_EFFECTIVE_INITIAL_MW["GEN1"] == 40.0
     assert pricing.P_TRADER_SCADA_INITIAL_MW["GEN1"] == 100.0
@@ -437,7 +437,6 @@ def test_construct_case_intervention_pricing_vs_physical():
     assert pricing.P_GC_RHS["GC_SCADA"] == 100.0
     assert pricing.P_TRADER_TARGET[("GEN1", "ENERGY_TARGET")] == 45.0
 
-    physical = construct_case(cf, mode="physical")
     assert physical.P_INTERVENTION_STATUS == "1"
     assert physical.P_TRADER_EFFECTIVE_INITIAL_MW["GEN1"] == 100.0
     assert physical.P_TRADER_CURRENT_MODE["GEN1"] == 3
@@ -449,13 +448,27 @@ def test_construct_case_intervention_pricing_vs_physical():
     assert physical.P_GC_RHS["GC_INT_ONLY"] == 75.0
     assert physical.P_TRADER_TARGET[("GEN1", "ENERGY_TARGET")] == 95.0
 
-    normal = construct_case(_minimal_casefile(case_intervention="False"), mode="physical")
-    assert normal.P_INTERVENTION_STATUS == "0"
-    assert normal.P_TRADER_EFFECTIVE_INITIAL_MW["GEN1"] == 100.0
-    assert set(normal.S_GENERIC_CONSTRAINTS) == {"GC_DYN", "GC_SCADA"}
+    # A casefile with Case/@Intervention="False" but an @Intervention="1" generic
+    # constraint should still produce both runs.
+    cf_gc_only = _minimal_casefile(case_intervention="False")
+    assert len(construct_cases(cf_gc_only)) == 2
 
-    with pytest.raises(ValueError, match="Unsupported mode"):
-        construct_case(cf, mode="bogus")  # type: ignore[arg-type]
+    # A truly non-intervention casefile returns a single @Intervention="0" run.
+    cf_normal = _minimal_casefile(case_intervention="False")
+    inputs = cf_normal["NEMSPDCaseFile"]["NemSpdInputs"]
+    gc_list = inputs["GenericConstraintCollection"]["GenericConstraint"]
+    inputs["GenericConstraintCollection"]["GenericConstraint"] = [
+        g for g in gc_list if g["@ConstraintID"] != "GC_INT_ONLY"
+    ]
+    gcp_col = inputs["PeriodCollection"]["Period"]["GenericConstraintPeriodCollection"]
+    gcp_col["GenericConstraintPeriod"] = [
+        g for g in gcp_col["GenericConstraintPeriod"] if g["@Intervention"] == "0"
+    ]
+    normal_cases = construct_cases(cf_normal)
+    assert len(normal_cases) == 1
+    assert normal_cases[0].P_INTERVENTION_STATUS == "0"
+    assert normal_cases[0].P_TRADER_EFFECTIVE_INITIAL_MW["GEN1"] == 100.0
+    assert set(normal_cases[0].S_GENERIC_CONSTRAINTS) == {"GC_DYN", "GC_SCADA"}
 
 
 def test_merge_intervention_solutions_and_ocd_propagation():

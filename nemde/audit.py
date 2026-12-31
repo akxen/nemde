@@ -13,7 +13,7 @@ import sys
 
 import click
 
-from nemde.case_builder import construct_case
+from nemde.case_builder import construct_cases
 from nemde.file_service import LocalFileService
 from nemde.io import get_generic_constraint_objects
 from nemde.model import (
@@ -264,71 +264,81 @@ def audit_casefile(
     fcas_tol: float = 0.05,
     check_rpn: bool = False,
     rpn_tol: float = 1e-3,
-    mode: str = "pricing",
 ) -> dict:
-    """Run fast algebraic checks (and optional pinned-target LP solve) on one casefile."""
-    from nemde.io import get_case_parameters
+    """Run fast algebraic checks (and optional pinned-target LP solve) on one casefile.
 
+    Audits every run defined in the casefile (just ``"0"`` on non-intervention
+    casefiles, or both ``"0"`` and ``"1"`` on intervention casefiles).
+    """
     case_id = casefile["NEMSPDCaseFile"]["NemSpdInputs"]["Case"]["@CaseID"]
-    case_params = get_case_parameters(casefile)
-    intervention = "1" if (case_params.intervention == "1" and mode == "physical") else "0"
-
     raw_period_out = casefile["NEMSPDCaseFile"]["NemSpdOutputs"]["PeriodSolution"]
-    if isinstance(raw_period_out, list):
+    period_rows = raw_period_out if isinstance(raw_period_out, list) else [raw_period_out]
+    cases = construct_cases(data=casefile)
+
+    run_reports = []
+    for serialized_case in cases:
+        intervention = serialized_case.P_INTERVENTION_STATUS
         period_out = next(
-            (p for p in raw_period_out if str(p.get("@Intervention")) == intervention),
-            raw_period_out[0],
+            (p for p in period_rows if str(p.get("@Intervention")) == intervention),
+            period_rows[0],
         )
-    else:
-        period_out = raw_period_out
-    nemde_viols = {
-        k: float(v) for k, v in period_out.items() if "Violation" in k and float(v) > 0
+        nemde_viols = {
+            k: float(v) for k, v in period_out.items() if "Violation" in k and float(v) > 0
+        }
+
+        opts = (
+            SolveOptions(pin_trader_targets=True, pin_fcas_targets=True, tie_breaking=False)
+            if pin
+            else SolveOptions(tie_breaking=False)
+        )
+        model = construct_model(data=serialized_case, options=opts)
+
+        fd_check = check_fixed_demand(
+            casefile, model, tol=fixed_demand_tol, intervention=intervention
+        )
+        fcas_check = check_fcas_at_nemde_targets(
+            casefile, serialized_case, tol=fcas_tol, intervention=intervention
+        )
+
+        report = {
+            "casefile_id": case_id,
+            "intervention": intervention,
+            "nemde_period_violations": nemde_viols,
+            "fixed_demand": fd_check,
+            "fcas_algebraic": fcas_check,
+            "passed": fd_check["passed"] and fcas_check["passed"],
+        }
+
+        if check_rpn:
+            rpn_check = check_rpn_rhs(casefile, tol=rpn_tol, intervention=intervention)
+            report["rpn_rhs"] = rpn_check
+            report["passed"] = report["passed"] and rpn_check["passed"]
+
+        if pin:
+            opt, solver_options = make_solver(solver_time_limit)
+            solver_options["loglevel"] = 0
+            try:
+                info = solve_pass(model, opt, solver_options, label="pinned-audit")
+                cvs = get_nonzero_constraint_violations(model)
+                report["pinned_solve"] = {
+                    "status": "optimal",
+                    "solve_seconds": info["solve_seconds"],
+                    "constraint_violations": cvs,
+                }
+            except SolveFailure as exc:
+                report["pinned_solve"] = {"status": "failed", "error": str(exc)}
+                report["passed"] = False
+
+        run_reports.append(report)
+
+    if len(run_reports) == 1:
+        return run_reports[0]
+
+    return {
+        **run_reports[0],
+        "passed": all(r["passed"] for r in run_reports),
+        "runs": run_reports,
     }
-
-    serialized_case = construct_case(data=casefile, mode=mode)
-    opts = (
-        SolveOptions(pin_trader_targets=True, pin_fcas_targets=True, tie_breaking=False)
-        if pin
-        else SolveOptions(tie_breaking=False)
-    )
-    model = construct_model(data=serialized_case, options=opts)
-
-    fd_check = check_fixed_demand(
-        casefile, model, tol=fixed_demand_tol, intervention=intervention
-    )
-    fcas_check = check_fcas_at_nemde_targets(
-        casefile, serialized_case, tol=fcas_tol, intervention=intervention
-    )
-
-    report = {
-        "casefile_id": case_id,
-        "nemde_period_violations": nemde_viols,
-        "fixed_demand": fd_check,
-        "fcas_algebraic": fcas_check,
-        "passed": fd_check["passed"] and fcas_check["passed"],
-    }
-
-    if check_rpn:
-        rpn_check = check_rpn_rhs(casefile, tol=rpn_tol, intervention=intervention)
-        report["rpn_rhs"] = rpn_check
-        report["passed"] = report["passed"] and rpn_check["passed"]
-
-    if pin:
-        opt, solver_options = make_solver(solver_time_limit)
-        solver_options["loglevel"] = 0
-        try:
-            info = solve_pass(model, opt, solver_options, label="pinned-audit")
-            cvs = get_nonzero_constraint_violations(model)
-            report["pinned_solve"] = {
-                "status": "optimal",
-                "solve_seconds": info["solve_seconds"],
-                "constraint_violations": cvs,
-            }
-        except SolveFailure as exc:
-            report["pinned_solve"] = {"status": "failed", "error": str(exc)}
-            report["passed"] = False
-
-    return report
 
 
 @click.command()

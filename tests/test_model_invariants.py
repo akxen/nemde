@@ -18,7 +18,7 @@ def test_fast_start_mode_two_constructs_profile_equality():
     """A fast-start unit transitioning into mode 2 must construct an equality constraint
     on E_TRADER_TARGET without crashing (guards against the former V_TRADER_TARGET typo)."""
     cf = LocalFileService(params={"output_dir": str(DATA_DIR)}).load_artefact(FIXTURE_2021)
-    case = construct_case(data=cf, mode="pricing")
+    case = construct_case(data=cf)
 
     fs_unit = case.S_TRADER_FAST_START[0]
     case.P_TRADER_CURRENT_MODE[fs_unit] = 1
@@ -42,7 +42,7 @@ def test_fast_start_mode_two_constructs_profile_equality():
 def test_cv_penalty_total_matches_objective_breakdown():
     """E_CV_TOTAL_PENALTY and get_objective_breakdown() must stay in exact sync."""
     cf = LocalFileService(params={"output_dir": str(DATA_DIR)}).load_artefact(FIXTURE_2021)
-    case = construct_case(data=cf, mode="pricing")
+    case = construct_case(data=cf)
     m = construct_model(data=case)
 
     # Set every variable to a deterministic non-zero value so any omitted CV term
@@ -65,7 +65,7 @@ def test_fcas_table_driven_constraints_preserve_names_and_signs():
     fs = LocalFileService(params={"output_dir": str(DATA_DIR)})
     fixture_2024 = Path("input/NemSpdOutputs_20240701_loaded/NEMSPDOutputs_2024070100100.loaded")
     cf = fs.load_artefact(fixture_2024)
-    case = construct_case(data=cf, mode="pricing")
+    case = construct_case(data=cf)
     m = construct_model(data=case)
 
     expected_blocks = [

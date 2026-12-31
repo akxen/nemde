@@ -1,7 +1,6 @@
 """Assemble typed CaseData from a normalised NEMDE casefile dict."""
 
 import logging
-from typing import Literal
 
 from nemde.fcas import (
     fcas_is_available_and_has_energy_offer,
@@ -950,80 +949,28 @@ def _build_penalty_and_case_params(
     }
 
 
-def construct_case(data, mode: Literal["pricing", "physical"] = "pricing") -> CaseData:
-    """Assemble the typed CaseData contract from a NEMDE casefile.
-
-    Parameters
-    ----------
-    data : dict
-        NEMDE casefile, xmltodict-shaped (see nemde.io.normalize_casefile).
-    mode : {"pricing", "physical"}, default "pricing"
-        Which NEMDE run to assemble. On non-intervention casefiles
-        (``Case/@Intervention="False"``), both modes produce the standard
-        ``@Intervention="0"`` run. On intervention casefiles
-        (``Case/@Intervention="True"``):
-
-        - ``"pricing"`` builds the what-if pricing run (``@Intervention="0"``):
-          uses ``WhatIfInitialMW`` / ``WhatIfCurrentMode``, excludes
-          ``@Intervention="1"`` generic constraints, and evaluates dynamic
-          (non-``@Force_SCADA``) RHS expressions with ``WhatIfInitialMW``.
-        - ``"physical"`` builds the outturn dispatch run (``@Intervention="1"``):
-          uses SCADA ``InitialMW`` / ``CurrentMode``, includes both ``"0"`` and
-          ``"1"`` generic constraints, and evaluates all RHS expressions with
-          SCADA ``InitialMW``.
-
-    Returns
-    -------
-    CaseData
-        Typed case data consumed by model.construct_model().
-    """
-    if mode not in ("pricing", "physical"):
-        raise ValueError(f"Unsupported mode {mode!r}; expected 'pricing' or 'physical'.")
-
-    case_parameters = get_case_parameters(casefile=data)
-    regions = get_region_objects(casefile=data)
-    traders = get_trader_objects(casefile=data)
-    interconnectors = get_interconnector_objects(casefile=data)
-    generic_constraints = get_generic_constraint_objects(casefile=data)
-
-    is_intervention_period = case_parameters.intervention == "1"
-    run_intervention = "1" if (is_intervention_period and mode == "physical") else "0"
-    use_what_if = is_intervention_period and mode == "pricing"
-
+def _build_single_case(
+    *,
+    data: dict,
+    case_parameters: CaseParameters,
+    regions: list[Region],
+    traders: list[Trader],
+    interconnectors: list[Interconnector],
+    generic_constraints: list[GenericConstraint],
+    rpn_context_scada: RpnContext,
+    rpn_context_whatif: RpnContext | None,
+    run_intervention: str,
+    use_what_if: bool,
+) -> CaseData:
     effective_traders = _effective_traders(traders, use_what_if=use_what_if)
     effective_interconnectors = _effective_interconnectors(
         interconnectors, use_what_if=use_what_if
     )
-
-    if run_intervention == "1":
-        active_constraints = [
-            gc for gc in generic_constraints if gc.intervention in ("0", "1")
-        ]
-    else:
-        active_constraints = [gc for gc in generic_constraints if gc.intervention == "0"]
-
-    rpn_context_scada = build_rpn_context(
-        casefile=data,
-        regions=regions,
-        traders=traders,
-        interconnectors=interconnectors,
-        case_parameters=case_parameters,
-        use_what_if=False,
+    active_constraints = (
+        [gc for gc in generic_constraints if gc.intervention in ("0", "1")]
+        if run_intervention == "1"
+        else [gc for gc in generic_constraints if gc.intervention == "0"]
     )
-    rpn_context_whatif = (
-        build_rpn_context(
-            casefile=data,
-            regions=regions,
-            traders=traders,
-            interconnectors=interconnectors,
-            case_parameters=case_parameters,
-            region_rhs_demand=rpn_context_scada.region_fixed_demand,
-            use_what_if=True,
-        )
-        if use_what_if
-        else None
-    )
-
     return CaseData(
         **_build_region_data(regions),
         **_build_trader_data(
@@ -1041,7 +988,97 @@ def construct_case(data, mode: Literal["pricing", "physical"] = "pricing") -> Ca
         **_build_generic_constraint_data(
             active_constraints,
             rpn_context_scada,
-            rpn_context_whatif=rpn_context_whatif,
+            rpn_context_whatif=rpn_context_whatif if use_what_if else None,
         ),
         **_build_penalty_and_case_params(case_parameters, run_intervention=run_intervention),
     )
+
+
+def construct_cases(data) -> list[CaseData]:
+    """Assemble typed ``CaseData`` object(s) for every run defined in a casefile.
+
+    Returns a single-element list ``[case_0]`` for non-intervention casefiles,
+    or ``[case_0, case_1]`` when ``Case/@Intervention="True"`` or any generic
+    constraint carries ``@Intervention="1"``:
+
+    - ``case_0`` (``@Intervention="0"``): what-if pricing run using
+      ``WhatIfInitialMW`` / ``WhatIfCurrentMode``, excluding
+      ``@Intervention="1"`` constraints, and evaluating non-``@Force_SCADA``
+      RHS expressions with ``WhatIfInitialMW``.
+    - ``case_1`` (``@Intervention="1"``): physical dispatch run using SCADA
+      ``InitialMW`` / ``CurrentMode``, including both ``"0"`` and ``"1"``
+      constraints, and evaluating all RHS expressions with SCADA ``InitialMW``.
+    """
+    case_parameters = get_case_parameters(casefile=data)
+    regions = get_region_objects(casefile=data)
+    traders = get_trader_objects(casefile=data)
+    interconnectors = get_interconnector_objects(casefile=data)
+    generic_constraints = get_generic_constraint_objects(casefile=data)
+
+    has_intervention = case_parameters.intervention == "1" or any(
+        gc.intervention == "1" for gc in generic_constraints
+    )
+
+    rpn_context_scada = build_rpn_context(
+        casefile=data,
+        regions=regions,
+        traders=traders,
+        interconnectors=interconnectors,
+        case_parameters=case_parameters,
+        use_what_if=False,
+    )
+    if not has_intervention:
+        return [
+            _build_single_case(
+                data=data,
+                case_parameters=case_parameters,
+                regions=regions,
+                traders=traders,
+                interconnectors=interconnectors,
+                generic_constraints=generic_constraints,
+                rpn_context_scada=rpn_context_scada,
+                rpn_context_whatif=None,
+                run_intervention="0",
+                use_what_if=False,
+            )
+        ]
+
+    rpn_context_whatif = build_rpn_context(
+        casefile=data,
+        regions=regions,
+        traders=traders,
+        interconnectors=interconnectors,
+        case_parameters=case_parameters,
+        region_rhs_demand=rpn_context_scada.region_fixed_demand,
+        use_what_if=True,
+    )
+    case_0 = _build_single_case(
+        data=data,
+        case_parameters=case_parameters,
+        regions=regions,
+        traders=traders,
+        interconnectors=interconnectors,
+        generic_constraints=generic_constraints,
+        rpn_context_scada=rpn_context_scada,
+        rpn_context_whatif=rpn_context_whatif,
+        run_intervention="0",
+        use_what_if=True,
+    )
+    case_1 = _build_single_case(
+        data=data,
+        case_parameters=case_parameters,
+        regions=regions,
+        traders=traders,
+        interconnectors=interconnectors,
+        generic_constraints=generic_constraints,
+        rpn_context_scada=rpn_context_scada,
+        rpn_context_whatif=None,
+        run_intervention="1",
+        use_what_if=False,
+    )
+    return [case_0, case_1]
+
+
+def construct_case(data) -> CaseData:
+    """Assemble the primary (``@Intervention="0"``) typed CaseData from a casefile."""
+    return construct_cases(data)[0]

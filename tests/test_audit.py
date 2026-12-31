@@ -26,7 +26,7 @@ def test_audit_passes_on_committed_fixtures():
 def test_joint_capacity_covers_all_contingency_services():
     fs = LocalFileService(params={"output_dir": str(Path(__file__).resolve().parent.parent / "data")})
     cf = fs.load_artefact(relative_path=FIXTURES[1])
-    sc = construct_case(data=cf, mode="pricing")
+    sc = construct_case(data=cf)
 
     upper_types = {
         tt
