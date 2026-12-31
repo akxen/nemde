@@ -3,7 +3,12 @@ Serializer used to extract solution from Pyomo model and convert to JSON
 """
 
 from nemde.model.penalties import get_cv_penalty_breakdown
-from nemde.types import FCAS_TRADE_TYPES, TRADER_TYPE_ENERGY_OFFER, TraderType
+from nemde.types import (
+    FCAS_SOLUTION_PRICE_FIELDS,
+    FCAS_TRADE_TYPES,
+    TRADER_TYPE_ENERGY_OFFER,
+    TraderType,
+)
 
 
 def get_region_total_dispatch(m, region_id, trade_type):
@@ -18,6 +23,21 @@ def get_region_total_dispatch(m, region_id, trade_type):
     )
 
     return total
+
+
+def get_region_fcas_price(model, region_id, trade_type) -> float:
+    """Extract regional FCAS shadow price from the region variable link constraint dual.
+
+    By stationarity of V_GC_REGION[r, tt], dual[C_REGION_VARIABLE_LINK[r, tt]] equals
+    the factor-weighted sum of binding C_GENERIC_CONSTRAINT duals touching (r, tt).
+    Regions/services absent from S_GC_REGION_VARS have no generic constraint coupling
+    and therefore clear at 0.0 $/MW.
+    """
+
+    if (region_id, trade_type) in model.C_REGION_VARIABLE_LINK:
+        price = float(model.dual[model.C_REGION_VARIABLE_LINK[region_id, trade_type]])
+        return 0.0 if price == 0.0 else price
+    return 0.0
 
 
 def get_trader_dispatch_target(model, trader_id, trade_type):
@@ -263,9 +283,13 @@ def get_region_solution(model, region_id):
         for i in trade_types
     }
 
+    fcas_prices = {
+        field: get_region_fcas_price(model=model, region_id=region_id, trade_type=trade_type.value)
+        for trade_type, field in FCAS_SOLUTION_PRICE_FIELDS.items()
+    }
+
     output = {
         "@RegionID": region_id,
-        # "@PeriodID": "2020-11-01T04:05:00+10:00",
         "@CaseID": model.P_CASE_ID.value,  # Not in NEMDE solution
         "@Intervention": model.P_INTERVENTION_STATUS.value,
         "@EnergyPrice": energy_price,
@@ -284,16 +308,7 @@ def get_region_solution(model, region_id):
         "@L60Dispatch": fcas["L60S"],
         "@L5Dispatch": fcas["L5MI"],
         "@L5RegDispatch": fcas["L5RE"],
-        # "@R6Price": "1.49",
-        # "@R60Price": "1.73",
-        # "@R5Price": "0",
-        # "@R5RegPrice": "13.99",
-        # "@L6Price": "1.23",
-        # "@L60Price": "1.95",
-        # "@L5Price": "1.03",
-        # "@L5RegPrice": "3.75",
-        # "@AvailableGeneration": "8849",
-        # "@AvailableLoad": "0",
+        **fcas_prices,
         "@ClearedDemand": cleared_demand,
     }
 

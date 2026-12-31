@@ -15,6 +15,8 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
+from nemde.types import FCAS_SOLUTION_PRICE_FIELDS
+
 PLOTLY_CDN = "https://cdn.plot.ly/plotly-2.35.2.min.js"
 
 GOOD = "#0ca30c"
@@ -39,6 +41,8 @@ REGION_FIELDS = [
     "@L5Dispatch",
     "@L5RegDispatch",
 ]
+
+FCAS_PRICE_FIELDS = list(FCAS_SOLUTION_PRICE_FIELDS.values())
 
 TRADER_FIELDS = [
     "@EnergyTarget",
@@ -487,6 +491,12 @@ _PAGE_TEMPLATE = string.Template("""<!DOCTYPE html>
   </section>
 
   <section class="entity-section">
+    <h2>FCAS prices</h2>
+    <div class="plot-card">$fcas_price_plot</div>
+    $fcas_price_table
+  </section>
+
+  <section class="entity-section">
     <h2>Trader solution</h2>
     <div class="plot-card">$trader_plot</div>
     $trader_table
@@ -512,13 +522,29 @@ def build_html_report(
     tolerance: float,
     obj_rel_tolerance: float,
     energy_price_tolerance: float,
+    fcas_price_tolerance: float = 1.0,
     region_comparison: pd.DataFrame,
     region_model_only: pd.DataFrame,
     trader_comparison: pd.DataFrame,
     interconnector_comparison: pd.DataFrame,
 ) -> str:
+    fcas_price_comparison = region_comparison.loc[
+        region_comparison["name"].isin(FCAS_PRICE_FIELDS)
+    ]
+    region_non_fcas_price = region_comparison.loc[
+        ~region_comparison["name"].isin(FCAS_PRICE_FIELDS)
+    ]
+
     region_plot = _scatter_grid_html(
-        region_comparison, REGION_FIELDS, "region_id", tolerance, "region-plot", ncols=4
+        region_non_fcas_price, REGION_FIELDS, "region_id", tolerance, "region-plot", ncols=4
+    )
+    fcas_price_plot = _scatter_grid_html(
+        fcas_price_comparison,
+        FCAS_PRICE_FIELDS,
+        "region_id",
+        fcas_price_tolerance,
+        "fcas-price-plot",
+        ncols=5,
     )
     trader_plot = _scatter_grid_html(
         trader_comparison, TRADER_FIELDS, "trader_id", tolerance, "trader-plot", ncols=3
@@ -532,7 +558,12 @@ def build_html_report(
         ncols=2,
     )
 
-    region_table = _mismatch_table_html(region_comparison, "region_id", tolerance, "region-table")
+    region_table = _mismatch_table_html(
+        region_non_fcas_price, "region_id", tolerance, "region-table"
+    )
+    fcas_price_table = _mismatch_table_html(
+        fcas_price_comparison, "region_id", fcas_price_tolerance, "fcas-price-table"
+    )
     region_model_only_table = _model_only_table_html(
         region_model_only, "region_id", "region-model-only-table"
     )
@@ -540,6 +571,9 @@ def build_html_report(
     interconnector_table = _mismatch_table_html(
         interconnector_comparison, "interconnector_id", tolerance, "interconnector-table"
     )
+
+    fcas_price_ok = bool(result.get("fcas_price", True))
+    fcas_price_max_err = float(result.get("fcas_price_max_err", 0.0) or 0.0)
 
     pills = "".join(
         [
@@ -552,6 +586,11 @@ def build_html_report(
                 "Energy price",
                 result["energy_price"],
                 f"max err {result['energy_price_max_err']:.4f} $/MWh (tol {energy_price_tolerance:g})",
+            ),
+            _status_pill(
+                "FCAS price",
+                fcas_price_ok,
+                f"max err {fcas_price_max_err:.4f} $/MW (tol {fcas_price_tolerance:g})",
             ),
             _status_pill(
                 "Trader",
@@ -586,6 +625,8 @@ def build_html_report(
         region_plot=region_plot,
         region_table=region_table,
         region_model_only_table=region_model_only_table,
+        fcas_price_plot=fcas_price_plot,
+        fcas_price_table=fcas_price_table,
         trader_plot=trader_plot,
         trader_table=trader_table,
         interconnector_plot=interconnector_plot,

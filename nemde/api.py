@@ -334,6 +334,7 @@ async def backtest_case(
     tolerance: float = 0.1,
     obj_tolerance: float = 0.05,
     energy_price_tolerance: float = 1.0,
+    fcas_price_tolerance: float = 1.0,
 ):
     """Solve the casefile and compare it against the NEMDE solution it carries.
 
@@ -363,6 +364,7 @@ async def backtest_case(
         tolerance=tolerance,
         obj_rel_tolerance=obj_tolerance,
         energy_price_tolerance=energy_price_tolerance,
+        fcas_price_tolerance=fcas_price_tolerance,
     )
 
     if "text/html" in request.headers.get("accept", ""):
