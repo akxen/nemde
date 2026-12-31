@@ -21,6 +21,7 @@ from nemde.ramping import (
     get_trader_effective_ramp_dn_rate,
     get_trader_effective_ramp_up_rate,
 )
+from nemde.rpn import RpnContext, build_rpn_context, evaluate_generic_constraint_rhs
 from nemde.types import (
     CONTINGENCY_FCAS_TRADE_TYPES,
     ENERGY_TRADE_TYPES,
@@ -42,30 +43,17 @@ logger = logging.getLogger(__name__)
 
 def _resolve_generic_constraint_rhs(
     generic_constraints: list[GenericConstraint],
+    rpn_context: RpnContext,
 ) -> dict[str, float]:
-    """Return non-intervention generic constraint RHS values.
-
-    Uses ConstraintSolution/@RHS when NemSpdOutputs is present; otherwise falls
-    back to GenericConstraintPeriod/@RHS and logs a warning because dynamic RPN
-    RHS evaluation is not yet implemented.
-    """
-    rhs_map: dict[str, float] = {}
-    fallback_count = 0
-    for gc in generic_constraints:
-        if gc.intervention != "0":
-            continue
-        if gc.nemde_solution is not None:
-            rhs_map[gc.constraint_id] = gc.nemde_solution.rhs_solution
-        else:
-            rhs_map[gc.constraint_id] = gc.rhs
-            fallback_count += 1
-    if fallback_count:
-        logger.warning(
-            "NemSpdOutputs absent for %d generic constraint(s); falling back to raw "
-            "GenericConstraintPeriod/@RHS (RPN RHS evaluation is not implemented).",
-            fallback_count,
+    """Evaluate non-intervention generic constraint RHS values from NemSpdInputs."""
+    eq_cache: dict[str, float] = {}
+    return {
+        gc.constraint_id: evaluate_generic_constraint_rhs(
+            gc, rpn_context, equation_cache=eq_cache
         )
-    return rhs_map
+        for gc in generic_constraints
+        if gc.intervention == "0"
+    }
 
 
 def _build_fcas_index_sets(traders: list[Trader]) -> dict:
@@ -814,7 +802,10 @@ def _build_region_data(regions: list[Region]) -> dict:
     }
 
 
-def _build_generic_constraint_data(generic_constraints: list[GenericConstraint]) -> dict:
+def _build_generic_constraint_data(
+    generic_constraints: list[GenericConstraint],
+    rpn_context: RpnContext,
+) -> dict:
     """Build non-intervention generic constraint sets, RHS/type/CVF params, and LHS tables."""
     # TODO: Only handles the non-intervention scenario; needs updating to
     # handle the intervention scenario.
@@ -846,9 +837,7 @@ def _build_generic_constraint_data(generic_constraints: list[GenericConstraint])
                 if gc.intervention == "0"
             )
         ),
-        # RHS comes from ConstraintSolution/@RHS when NemSpdOutputs is present,
-        # otherwise falls back to GenericConstraintPeriod/@RHS (no RPN evaluator yet).
-        "P_GC_RHS": _resolve_generic_constraint_rhs(generic_constraints),
+        "P_GC_RHS": _resolve_generic_constraint_rhs(generic_constraints, rpn_context),
         "P_GC_TYPE": {
             i.constraint_id: i.constraint_type for i in generic_constraints if i.intervention == "0"
         },
@@ -924,11 +913,19 @@ def construct_case(data, mode="pricing") -> CaseData:  # noqa: ARG001 -- `mode` 
     interconnectors = get_interconnector_objects(casefile=data)
     generic_constraints = get_generic_constraint_objects(casefile=data)
 
+    rpn_context = build_rpn_context(
+        casefile=data,
+        regions=regions,
+        traders=traders,
+        interconnectors=interconnectors,
+        case_parameters=case_parameters,
+    )
+
     return CaseData(
         **_build_region_data(regions),
         **_build_trader_data(traders, case_parameters, data),
         **_build_fcas_index_sets(traders),
         **_build_interconnector_and_mnsp_data(interconnectors, regions, case_parameters),
-        **_build_generic_constraint_data(generic_constraints),
+        **_build_generic_constraint_data(generic_constraints, rpn_context),
         **_build_penalty_and_case_params(case_parameters),
     )

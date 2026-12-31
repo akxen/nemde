@@ -23,6 +23,7 @@ from nemde.types import (
     NEMDETraderSolution,
     Region,
     RegionFactor,
+    RHSTerm,
     Trader,
     TraderFactor,
 )
@@ -738,6 +739,29 @@ def get_price_tied_bands(data, trade_type):
     return price_tied_flattened
 
 
+def parse_rhs_terms(rhs_term_collection: dict | None) -> tuple[RHSTerm, ...]:
+    """Parse an xmltodict ``RHSTermCollection`` node into sorted ``RHSTerm`` tuples."""
+    if not rhs_term_collection:
+        return ()
+    raw_terms = rhs_term_collection.get("RHSTerm")
+    if not raw_terms:
+        return ()
+    parsed = [
+        RHSTerm(
+            term_id=parse_int(term["@TermID"]),
+            spd_id=str(term["@SpdID"]),
+            spd_type=str(term["@SpdType"]),
+            multiplier=parse_float(term["@Multiplier"]),
+            default=parse_float(term["@Default"]),
+            operation=str(term["@Operation"]) if term.get("@Operation") else None,
+            group_term=parse_optional_int(term.get("@GroupTerm")),
+        )
+        for term in convert_to_list(raw_terms)
+    ]
+    parsed.sort(key=lambda t: t.term_id)
+    return tuple(parsed)
+
+
 def parse_generic_constraint(generic_constraint_data: dict) -> GenericConstraint:
     """Consolidate generic constraint data into a GenericConstraint object.
 
@@ -799,6 +823,7 @@ def parse_generic_constraint(generic_constraint_data: dict) -> GenericConstraint
         ),
         rhs=parse_float(generic_constraint_data["@RHS"]),
         nemde_solution=nemde_solution,
+        rhs_terms=parse_rhs_terms(generic_constraint_data.get("RHSTermCollection")),
     )
 
 
