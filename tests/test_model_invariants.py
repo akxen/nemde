@@ -237,5 +237,40 @@ def test_solve_case_propagates_starting_fast_start_units_into_second_pass_model(
     assert abs(float(pyo.value(row.body))) == pytest.approx(12.0)
 
 
+def test_semi_dispatch_enforces_both_max_avail_and_uigf_when_max_avail_populated():
+    """2024+ casefiles enforce both MaxAvail and UIGF on semi-scheduled ENOF offers,
+    whereas 2021 casefiles (all semi-scheduled MaxAvail == 0) enforce UIGF only."""
+    fs = LocalFileService(params={"output_dir": str(DATA_DIR)})
+
+    case_2021 = construct_case(data=fs.load_artefact(FIXTURE_2021))
+    m_2021 = construct_model(data=case_2021)
+    assert len(m_2021.C_TRADER_UIGF) == 0
+
+    fixture_2024 = Path("input/NemSpdOutputs_20240701_loaded/NEMSPDOutputs_2024070100100.loaded")
+    case_2024 = construct_case(data=fs.load_artefact(fixture_2024))
+    sd_unit = next(
+        i
+        for i in case_2024.S_TRADERS_SEMI_DISPATCH
+        if (i, "ENOF", None) in case_2024.S_TRADER_OFFERS
+    )
+    case_2024.P_TRADER_MAX_AVAIL[(sd_unit, "ENOF", None)] = 20.0
+    case_2024.P_TRADER_UIGF[sd_unit] = 58.0
+    m_2024 = construct_model(data=case_2024)
+
+    for v in m_2024.component_objects(pyo.Var, active=True):
+        for vd in v.values():
+            vd.set_value(0.0)
+    assert (sd_unit, "ENOF", None) in m_2024.C_TRADER_MAX_AVAIL
+    assert (sd_unit, "ENOF", None) in m_2024.C_TRADER_UIGF
+    # At zero variables, body == -RHS (since E_TOTAL_OFFER - (RHS + V_CV) <= 0).
+    assert float(pyo.value(m_2024.C_TRADER_MAX_AVAIL[sd_unit, "ENOF", None].body)) == pytest.approx(
+        -20.0
+    )
+    assert float(pyo.value(m_2024.C_TRADER_UIGF[sd_unit, "ENOF", None].body)) == pytest.approx(
+        -58.0
+    )
+
+
+
 
 
