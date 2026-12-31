@@ -271,6 +271,77 @@ def test_semi_dispatch_enforces_both_max_avail_and_uigf_when_max_avail_populated
     )
 
 
+def test_bdu_gen_regulation_lower_energy_bound_respects_load_side_availability():
+    """Combined BDU regulation (LOAD MaxAvail > 0) uses scaled LOAD EnablementMin, while
+    GEN-only regulation (LOAD MaxAvail == 0) allows charging down to AGC LMW."""
+    from nemde.case_builder import _bdu_gen_regulation_lower_energy_bound
+    from nemde.types import BidDirection, TraderType, TradeType
+    from tests.factories import make_bid, make_trader, make_trapezium
+
+    gen_reg = make_bid(
+        trade_type=TradeType.R5RE,
+        direction=BidDirection.Gen,
+        max_avail=80.0,
+        scaled_fcas_trapezium=make_trapezium(
+            trade_type=TradeType.R5RE,
+            direction=BidDirection.Gen,
+            enablement_min=0.0,
+            enablement_max=8.92,
+            max_avail=8.92,
+        ),
+    )
+    # Case 1 (CAPBES1): LOAD regulation offered (max_avail=80), clipped by LMW=0 -> 0.0
+    load_reg_offered = make_bid(
+        trade_type=TradeType.R5RE,
+        direction=BidDirection.Load,
+        max_avail=80.0,
+        scaled_fcas_trapezium=make_trapezium(
+            trade_type=TradeType.R5RE,
+            direction=BidDirection.Load,
+            enablement_min=0.0,
+            enablement_max=0.0,
+            max_avail=0.0,
+        ),
+    )
+    t_combined = make_trader(
+        trader_type=TraderType.Bidirectional,
+        lmw=0.0,
+        bids=[
+            make_bid(trade_type=TradeType.BDOF, direction=BidDirection.Gen, max_avail=90.0),
+            make_bid(trade_type=TradeType.BDOF, direction=BidDirection.Load, max_avail=90.0),
+            gen_reg,
+            load_reg_offered,
+        ],
+    )
+    assert _bdu_gen_regulation_lower_energy_bound(t_combined, gen_reg) == pytest.approx(0.0)
+
+    # Case 2 (HPR1): LOAD regulation disabled (max_avail=0), LMW=-80 -> -80.0
+    load_reg_disabled = make_bid(
+        trade_type=TradeType.R5RE,
+        direction=BidDirection.Load,
+        max_avail=0.0,
+        scaled_fcas_trapezium=make_trapezium(
+            trade_type=TradeType.R5RE,
+            direction=BidDirection.Load,
+            enablement_min=0.0,
+            enablement_max=0.0,
+            max_avail=0.0,
+        ),
+    )
+    t_gen_only = make_trader(
+        trader_type=TraderType.Bidirectional,
+        lmw=-80.0,
+        bids=[
+            make_bid(trade_type=TradeType.BDOF, direction=BidDirection.Gen, max_avail=80.0),
+            make_bid(trade_type=TradeType.BDOF, direction=BidDirection.Load, max_avail=17.0),
+            gen_reg,
+            load_reg_disabled,
+        ],
+    )
+    assert _bdu_gen_regulation_lower_energy_bound(t_gen_only, gen_reg) == pytest.approx(-80.0)
+
+
+
 
 
 
