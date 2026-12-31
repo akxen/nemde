@@ -5,16 +5,25 @@ output only, no comparison or reporting logic.
 """
 
 import glob
+import gzip
 import json
 import logging
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 import click
 from ulid import ULID
 
-from nemde.backtest import persist_backtest, run_backtest
+from nemde.backtest import (
+    build_scorecard,
+    compare_scorecards,
+    load_cases_file,
+    persist_backtest,
+    run_backtest,
+)
 from nemde.file_service import LocalFileService
+from nemde.io import normalize_casefile
 from nemde.model_options import SolveOptions
 from nemde.report import resolve_git_sha
 from nemde.run import run_model
@@ -26,20 +35,55 @@ from nemde.solution_report import (
 )
 
 
+def _load_casefile_path(path: Path) -> dict:
+    """Load and normalise a casefile from disk (supports .loaded/.xml/.json and .gz)."""
+    raw = path.read_bytes()
+    if path.name.endswith(".gz"):
+        raw = gzip.decompress(raw)
+    text = raw.decode("utf-8")
+    if path.name.endswith(".json") or path.name.endswith(".json.gz"):
+        return json.loads(text)
+    return normalize_casefile(text)
+
+
+def _resolve_casefile_paths(
+    pattern: str | None,
+    cases_file: str | None,
+    max_casefiles: int | None,
+) -> list[Path]:
+    if not pattern and not cases_file:
+        raise click.UsageError("Provide either a glob PATTERN or --cases-file PATH.")
+    paths: list[Path] = []
+    if cases_file:
+        manifest_dir = Path(cases_file).resolve().parent
+        for entry in load_cases_file(cases_file):
+            candidate = Path(entry)
+            if not candidate.is_absolute() and not candidate.exists():
+                candidate = manifest_dir / entry
+            paths.append(candidate)
+    if pattern:
+        paths.extend(Path(p) for p in sorted(glob.glob(pattern)))
+    # Preserve order while deduplicating
+    unique_paths = list(dict.fromkeys(paths))
+    limit = max_casefiles if max_casefiles is not None else (None if cases_file else 10)
+    return unique_paths[:limit] if limit is not None else unique_paths
+
+
 def _run_one_backtest(args: tuple) -> tuple[str, dict, list[dict]]:
     """Worker entry point for parallel nemde-backtest runs."""
     (
-        relative_path,
+        casefile_path,
         output_dir,
         git_sha,
         tolerance,
         obj_tolerance,
         energy_price_tolerance,
         options,
+        strip_outputs,
     ) = args
     run_id = str(ULID())
     file_service = LocalFileService(params={"output_dir": output_dir})
-    data = file_service.load_artefact(relative_path=relative_path)
+    data = _load_casefile_path(Path(casefile_path))
     backtest = run_backtest(
         casefile=data,
         run_id=run_id,
@@ -48,19 +92,29 @@ def _run_one_backtest(args: tuple) -> tuple[str, dict, list[dict]]:
         obj_rel_tolerance=obj_tolerance,
         energy_price_tolerance=energy_price_tolerance,
         options=options,
+        strip_outputs=strip_outputs,
     )
     persist_backtest(backtest=backtest, file_service=file_service)
     return run_id, backtest.result, backtest.summary.get("constraint_violations", [])
 
 
 @click.command()
-@click.argument("pattern")
+@click.argument("pattern", required=False, default=None)
+@click.option(
+    "--cases-file",
+    default=None,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Manifest file listing casefile paths (one per line, # comments allowed).",
+)
 @click.option(
     "--max",
     "max_casefiles",
-    default=10,
-    show_default=True,
-    help="Maximum number of casefiles to run.",
+    default=None,
+    type=int,
+    help=(
+        "Maximum number of casefiles to run "
+        "(defaults to 10 for glob patterns, all for --cases-file)."
+    ),
 )
 @click.option(
     "--tolerance",
@@ -82,6 +136,25 @@ def _run_one_backtest(args: tuple) -> tuple[str, dict, list[dict]]:
 )
 @click.option(
     "--output-dir", default="data", show_default=True, help="Root directory for artefacts."
+)
+@click.option(
+    "--strip-outputs",
+    is_flag=True,
+    help="Strip NemSpdOutputs before solving to prevent any leakage of published NEMDE outputs.",
+)
+@click.option(
+    "--scorecard",
+    "scorecard_path",
+    default=None,
+    type=click.Path(dir_okay=False),
+    help="Write aggregate multi-casefile JSON scorecard to this path.",
+)
+@click.option(
+    "--compare-baseline",
+    "baseline_path",
+    default=None,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Compare run against a previously saved --scorecard JSON to flag regressions.",
 )
 @click.option(
     "--pin-trader-targets",
@@ -132,12 +205,16 @@ def _run_one_backtest(args: tuple) -> tuple[str, dict, list[dict]]:
     help="Log model construction and solve timings, and stream CBC's solver log.",
 )
 def main(
-    pattern: str,
-    max_casefiles: int,
+    pattern: str | None,
+    cases_file: str | None,
+    max_casefiles: int | None,
     tolerance: float,
     obj_tolerance: float,
     energy_price_tolerance: float,
     output_dir: str,
+    strip_outputs: bool,
+    scorecard_path: str | None,
+    baseline_path: str | None,
     pin_trader_targets: bool,
     pin_fcas_targets: bool,
     disable_constraints: tuple[str, ...],
@@ -151,6 +228,9 @@ def main(
         level=logging.INFO if verbose else logging.WARNING, format="%(name)s: %(message)s"
     )
 
+    if strip_outputs and (pin_trader_targets or pin_fcas_targets):
+        raise click.UsageError("--strip-outputs cannot be combined with target pinning flags.")
+
     options = SolveOptions(
         pin_trader_targets=pin_trader_targets,
         pin_fcas_targets=pin_fcas_targets,
@@ -161,20 +241,17 @@ def main(
     )
 
     git_sha = resolve_git_sha()
+    casefile_paths = _resolve_casefile_paths(pattern, cases_file, max_casefiles)
 
-    relative_paths = sorted(p.replace(f"{output_dir}/", "") for p in glob.glob(pattern))[
-        :max_casefiles
-    ]
-
-    if not relative_paths:
-        click.echo(f"No casefiles matched: {pattern}", err=True)
+    if not casefile_paths:
+        click.echo(f"No casefiles matched: {pattern or cases_file}", err=True)
         sys.exit(1)
 
     if not as_json:
         click.echo(
-            f"\nRunning {len(relative_paths)} casefile(s)  git={git_sha[:7] or 'unknown'}  "
-            f"workers={workers}  tolerance={tolerance}  obj_tolerance={obj_tolerance:.0%}  "
-            f"energy_price_tolerance={energy_price_tolerance}\n"
+            f"\nRunning {len(casefile_paths)} casefile(s)  git={git_sha[:7] or 'unknown'}  "
+            f"workers={workers}  strip_outputs={strip_outputs}  tolerance={tolerance}  "
+            f"obj_tolerance={obj_tolerance:.0%}  energy_price_tolerance={energy_price_tolerance}\n"
         )
 
     def sym(ok: bool) -> str:
@@ -182,15 +259,16 @@ def main(
 
     work_items = [
         (
-            relative_path,
+            str(casefile_path),
             output_dir,
             git_sha,
             tolerance,
             obj_tolerance,
             energy_price_tolerance,
             options,
+            strip_outputs,
         )
-        for relative_path in relative_paths
+        for casefile_path in casefile_paths
     ]
 
     if workers > 1 and len(work_items) > 1:
@@ -230,21 +308,38 @@ def main(
             click.echo(f"  CVs ({len(violations)}):      {top_cv}{extra}")
         click.echo(f"  Result:       {verdict}")
 
-    n_passed = sum(r["passed"] for r in results)
+    scorecard = build_scorecard(json_records, git_sha=git_sha)
+    baseline_diff = None
+    if baseline_path:
+        baseline = json.loads(Path(baseline_path).read_text(encoding="utf-8"))
+        baseline_diff = compare_scorecards(baseline, scorecard)
+        scorecard["baseline_diff"] = baseline_diff
+
+    if scorecard_path:
+        dest = Path(scorecard_path)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(json.dumps(scorecard, indent=2, default=float), encoding="utf-8")
+
+    n_passed = scorecard["passed"]
     if as_json:
-        click.echo(
-            json.dumps(
-                {
-                    "passed": n_passed,
-                    "total": len(results),
-                    "results": json_records,
-                },
-                indent=2,
-                default=float,
-            )
-        )
+        click.echo(json.dumps(scorecard, indent=2, default=float))
     else:
-        click.echo(f"\nOverall: {n_passed}/{len(results)} passed\n")
+        click.echo(
+            f"\nOverall: {n_passed}/{len(results)} passed ({scorecard['pass_rate']:.1%})"
+        )
+        if baseline_diff:
+            click.echo(
+                f"Baseline diff ({baseline_diff['shared_cases']} shared): "
+                f"+{len(baseline_diff['newly_passing'])} newly passing, "
+                f"-{len(baseline_diff['newly_failing'])} newly failing"
+            )
+            if baseline_diff["newly_failing"]:
+                click.echo(f"  Regressions: {', '.join(baseline_diff['newly_failing'])}")
+            if baseline_diff["newly_passing"]:
+                click.echo(f"  Fixed:       {', '.join(baseline_diff['newly_passing'])}")
+        if scorecard_path:
+            click.echo(f"Scorecard: {scorecard_path}")
+        click.echo("")
     sys.exit(0 if n_passed == len(results) else 1)
 
 
