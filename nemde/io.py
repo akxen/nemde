@@ -256,12 +256,9 @@ def parse_trader(trader_data: dict) -> Trader:
     ]
 
     # NemSpdOutputs is optional (only present in published casefiles, not pure input cases).
-    # Only considering the no-intervention solution for now.
     raw_solutions = trader_data.get("nemde_solution")
-    parsed_nemde_solution = None
-    if raw_solutions:
-        nemde_solution = [i for i in raw_solutions if i["@Intervention"] == "0"][0]
-        parsed_nemde_solution = [
+    parsed_nemde_solution = (
+        [
             NEMDETraderSolution(
                 intervention=str(nemde_solution["@Intervention"]),
                 energy_target=parse_float(nemde_solution["@EnergyTarget"]),
@@ -288,7 +285,11 @@ def parse_trader(trader_data: dict) -> Trader:
                 l5_flags=parse_optional_float(nemde_solution.get("@L5Flags")),
                 l5_reg_flags=parse_optional_float(nemde_solution.get("@L5RegFlags")),
             )
+            for nemde_solution in raw_solutions
         ]
+        if raw_solutions
+        else None
+    )
 
     trader = Trader(
         trader_id=trader_data["@TraderID"],
@@ -321,6 +322,8 @@ def parse_trader(trader_data: dict) -> Trader:
         min_loading_mw=parse_optional_float(trader_data.get("@MinLoadingMW")),
         current_mode=parse_optional_int(trader_data.get("@CurrentMode")),
         current_mode_time=parse_optional_float(trader_data.get("@CurrentModeTime")),
+        what_if_current_mode=parse_optional_int(trader_data.get("@WhatIfCurrentMode")),
+        what_if_current_mode_time=parse_optional_float(trader_data.get("@WhatIfCurrentModeTime")),
         t1=parse_optional_float(trader_data.get("@T1")),
         t2=parse_optional_float(trader_data.get("@T2")),
         t3=parse_optional_float(trader_data.get("@T3")),
@@ -825,6 +828,7 @@ def parse_generic_constraint(generic_constraint_data: dict) -> GenericConstraint
         nemde_solution=nemde_solution,
         rhs_terms=parse_rhs_terms(generic_constraint_data.get("RHSTermCollection")),
         category=str(generic_constraint_data.get("@Category", "1")),
+        force_scada=parse_bool(generic_constraint_data.get("@Force_SCADA", False)),
     )
 
 
@@ -932,12 +936,13 @@ def get_case_parameters(casefile: dict) -> CaseParameters:
 
 
 
-def get_trader_target(trader: Trader) -> dict:
-    # Only handling non-intervention scenario for now
-    # TODO: need to update to handle intervention scenario
+def get_trader_target(trader: Trader, intervention: str = "0") -> dict:
     if not trader.nemde_solution:
         return {}
-    solution = [i for i in trader.nemde_solution if i.intervention == "0"][0]
+    matches = [i for i in trader.nemde_solution if i.intervention == intervention]
+    if not matches:
+        return {}
+    solution = matches[0]
     return {
         (trader.trader_id, "ENERGY_TARGET"): solution.energy_target,
         (trader.trader_id, "R1SE"): solution.r1_target,

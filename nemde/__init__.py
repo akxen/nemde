@@ -2,7 +2,7 @@
 
 from importlib.metadata import PackageNotFoundError, version
 
-from nemde.case_builder import construct_case
+from nemde.case_builder import construct_case, construct_cases
 from nemde.io import CasefileInput, normalize_casefile
 from nemde.model import construct_model
 from nemde.model_options import SolveOptions
@@ -21,6 +21,7 @@ __all__ = [
     "SolveOptions",
     "__version__",
     "construct_case",
+    "construct_cases",
     "construct_model",
     "normalize_casefile",
     "run_model",

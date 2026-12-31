@@ -33,7 +33,7 @@ def case_file(request) -> dict:
 @pytest.fixture(scope="session")
 def case(case_file):
     """A fully-constructed CaseData -- the typed contract between inputs.py and model.py."""
-    return construct_case(data=case_file, mode="pricing")
+    return construct_case(data=case_file)
 
 
 class TestNormalizeCasefile:
@@ -178,12 +178,12 @@ class TestWithoutNemSpdOutputs:
         stripped["NEMSPDCaseFile"].pop("NemSpdOutputs", None)
 
         with caplog.at_level(logging.WARNING, logger="nemde.case_builder"):
-            result = construct_case(data=stripped, mode="pricing")
+            result = construct_case(data=stripped)
 
         assert result.P_TRADER_TARGET == {}
         assert result.P_GC_RHS
         assert not caplog.records
-        with_outputs = construct_case(data=case_file, mode="pricing")
+        with_outputs = construct_case(data=case_file)
         assert result.P_GC_RHS == with_outputs.P_GC_RHS
 
     def test_pinning_without_outputs_raises_clear_error(self, case_file):
@@ -194,7 +194,7 @@ class TestWithoutNemSpdOutputs:
 
         stripped = copy.deepcopy(case_file)
         stripped["NEMSPDCaseFile"].pop("NemSpdOutputs", None)
-        stripped_case = construct_case(data=stripped, mode="pricing")
+        stripped_case = construct_case(data=stripped)
 
         for opts in (
             SolveOptions(pin_trader_targets=True),

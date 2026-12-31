@@ -63,8 +63,6 @@ def get_interconnector_loss_estimate(interconnector: Interconnector, flow: float
         Total area under MLF curve corresponds to total loss (MW)
     """
 
-    # Only considering the non-intervention pricing scenario for now; an
-    # intervention case would use what-if initial MW.
     # Construct segments based on loss model
     segments = get_parsed_interconnector_loss_model_segments(interconnector=interconnector)
 
@@ -144,7 +142,7 @@ def get_interconnector_loss_estimate(interconnector: Interconnector, flow: float
 
 
 def get_mnsp_region_loss_indicator(
-    interconnector: Interconnector, region_id: RegionId, intervention: str
+    interconnector: Interconnector, region_id: RegionId, use_what_if: bool = False
 ) -> int:
     """
     Get region loss indicator. =1 if FromRegion and InitialMW >= 0,
@@ -154,11 +152,10 @@ def get_mnsp_region_loss_indicator(
     if interconnector.mnsp_status != "1":
         raise Exception("Interconnector is not MNSP")
 
-    # Only considering non-intervention pricing scenario for now.
-    # Use what-if initial MW if intervention case.
-    # TODO: need to update to handle intervention scenario
     initial_mw = (
-        interconnector.initial_mw if intervention == "0" else interconnector.what_if_initial_mw
+        interconnector.what_if_initial_mw
+        if use_what_if and interconnector.what_if_initial_mw is not None
+        else interconnector.initial_mw
     )
 
     # Loss applied to FromRegion

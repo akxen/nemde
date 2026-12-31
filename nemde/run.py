@@ -6,7 +6,7 @@ from dataclasses import replace
 import pyomo.environ as pyo
 from pyomo.opt import SolverStatus, TerminationCondition
 
-from nemde.case_builder import construct_case
+from nemde.case_builder import construct_cases
 from nemde.io import CasefileInput, normalize_casefile
 from nemde.model import construct_model
 from nemde.model_options import SolveOptions
@@ -21,6 +21,7 @@ from nemde.solution import (
     get_objective_breakdown,
     get_solution,
 )
+from nemde.types import CaseData
 
 
 class SolveFailure(RuntimeError):
@@ -147,28 +148,8 @@ def solve_with_inflexibility_profile(model, starting, options: SolveOptions) -> 
     )
 
 
-def run_model(casefile, options: SolveOptions | None = None):
-    """Construct and solve the model for one casefile.
-
-    Parameters
-    ----------
-    casefile : dict
-        xmltodict-shaped NEMDE casefile, as produced by casefile_io.normalize_casefile.
-    options : SolveOptions, optional
-        Debugging/solver switches -- target pinning, constraint disabling, time
-        limit. See nemde/model_options.py.
-
-    Returns
-    -------
-    dict
-        NEMDE-shaped solution, plus a "SolverInfo" key carrying each pass's
-        termination condition and wall-time.
-    """
-
-    options = options or SolveOptions()
-
-    # Construct serialized casefile and model object
-    serialized_case = construct_case(data=casefile, mode="pricing")
+def _solve_case(serialized_case: CaseData, options: SolveOptions) -> dict:
+    """Solve a single pre-built NEMDE ``CaseData`` run (with fast-start and OCD passes)."""
 
     # Two full construct+solve passes are required, not one reused model: the
     # first solve (with inflexibility constraints deactivated) only determines
@@ -232,8 +213,83 @@ def run_model(casefile, options: SolveOptions | None = None):
             )
 
     solution["SolverInfo"] = solver_info
-
     return solution
+
+
+def _merge_intervention_solutions(pricing_sol: dict, physical_sol: dict) -> dict:
+    """Combine pricing (`@Intervention="0"`) and physical (`@Intervention="1"`) runs
+    into the dual-run shape published by NEMDE ``NemSpdOutputs``.
+    """
+
+    merged: dict = {
+        "CaseSolution": {
+            **physical_sol["CaseSolution"],
+            "@InterventionStatus": "1",
+        },
+        "PeriodSolution": [pricing_sol["PeriodSolution"], physical_sol["PeriodSolution"]],
+        "RegionSolution": pricing_sol["RegionSolution"] + physical_sol["RegionSolution"],
+        "TraderSolution": pricing_sol["TraderSolution"] + physical_sol["TraderSolution"],
+        "InterconnectorSolution": (
+            pricing_sol["InterconnectorSolution"] + physical_sol["InterconnectorSolution"]
+        ),
+        "ConstraintSolution": (
+            pricing_sol["ConstraintSolution"] + physical_sol["ConstraintSolution"]
+        ),
+        "ObjectiveBreakdown": physical_sol["ObjectiveBreakdown"],
+        "ConstraintViolations": (
+            pricing_sol["ConstraintViolations"] + physical_sol["ConstraintViolations"]
+        ),
+        "SolverInfo": {
+            "intervention": True,
+            "pricing_run": pricing_sol["SolverInfo"],
+            "physical_run": physical_sol["SolverInfo"],
+            "solve_seconds": round(
+                pricing_sol["SolverInfo"]["solve_seconds"]
+                + physical_sol["SolverInfo"]["solve_seconds"],
+                3,
+            ),
+            "termination_condition": physical_sol["SolverInfo"]["termination_condition"],
+        },
+    }
+    if pricing_sol["CaseSolution"].get("@CaseSubType") == "OCD":
+        merged["CaseSolution"]["@CaseSubType"] = "OCD"
+        merged["OCDRelaxations"] = pricing_sol["OCDRelaxations"]
+        merged["OCDConstraintSolution"] = pricing_sol["OCDConstraintSolution"]
+    return merged
+
+
+def run_model(casefile, options: SolveOptions | None = None):
+    """Construct and solve every run defined in one casefile.
+
+    Non-intervention casefiles run a single ``@Intervention="0"`` solve.
+    Intervention casefiles (``Case/@Intervention="True"`` or containing any
+    ``@Intervention="1"`` generic constraint) solve both ``@Intervention="0"``
+    (what-if pricing) and ``@Intervention="1"`` (physical dispatch) and return
+    the combined dual-run solution matching ``NemSpdOutputs``.
+
+    Parameters
+    ----------
+    casefile : dict
+        xmltodict-shaped NEMDE casefile, as produced by casefile_io.normalize_casefile.
+    options : SolveOptions, optional
+        Debugging/solver switches -- target pinning, constraint disabling, time
+        limit. See nemde/model_options.py.
+
+    Returns
+    -------
+    dict
+        NEMDE-shaped solution, plus a "SolverInfo" key carrying each pass's
+        termination condition and wall-time.
+    """
+
+    options = options or SolveOptions()
+    solutions = [
+        _solve_case(serialized_case=case, options=options)
+        for case in construct_cases(data=casefile)
+    ]
+    if len(solutions) == 1:
+        return solutions[0]
+    return _merge_intervention_solutions(solutions[0], solutions[1])
 
 
 def solve(casefile: CasefileInput, options: SolveOptions | None = None) -> dict:
