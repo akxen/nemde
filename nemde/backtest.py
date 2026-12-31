@@ -356,26 +356,68 @@ class BacktestResult:
     period_comparison: pd.DataFrame
 
 
-def run_backtest(
+SCORECARD_METRICS = (
+    "region_max_err",
+    "energy_price_max_err",
+    "trader_max_err",
+    "interconnect_max_err",
+    "obj_rel_diff",
+    "solve_seconds",
+)
+
+SCORECARD_GATES = (
+    "region",
+    "energy_price",
+    "trader",
+    "interconnect",
+    "objective",
+)
+
+
+def strip_casefile_outputs(casefile: dict) -> dict:
+    """Return a deep copy of `casefile` with NemSpdOutputs removed.
+
+    Guarantees that `run_model()` cannot accidentally read published NEMDE
+    solutions (such as ConstraintSolution/@RHS) during backtesting.
+    """
+    stripped = json.loads(json.dumps(casefile))
+    stripped.get("NEMSPDCaseFile", {}).pop("NemSpdOutputs", None)
+    return stripped
+
+
+def load_cases_file(path: Path | str) -> list[str]:
+    """Read a newline-delimited manifest of casefile paths (ignoring blank lines and # comments)."""
+    manifest_path = Path(path)
+    cases: list[str] = []
+    for raw_line in manifest_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        cases.append(line)
+    return cases
+
+
+def evaluate_solution(
     casefile: dict,
+    solution: dict,
+    *,
     run_id: str | None = None,
     git_sha: str = "",
     tolerance: float = 0.1,
     obj_rel_tolerance: float = 0.05,
     energy_price_tolerance: float = 1.0,
     options: SolveOptions | None = None,
+    build_html: bool = True,
 ) -> BacktestResult:
-    """Solve `casefile` and compare it against NEMDE's own published solution.
+    """Compare an already-computed `solution` against `casefile`'s published NemSpdOutputs.
 
-    Pure: no filesystem, no git, no network. Callers that want artefacts on
-    disk pass the result to persist_backtest().
+    Pure evaluation step separated from solving so callers can score pre-solved
+    solutions with the same accuracy gates as `run_backtest()`.
     """
 
     run_id = run_id or str(ULID())
     data = json.loads(json.dumps(casefile))
     casefile_id = data["NEMSPDCaseFile"]["NemSpdInputs"]["Case"]["@CaseID"]
-
-    solution = run_model(casefile=data, options=options)
     solver_info = solution.get("SolverInfo", {})
 
     checks = {
@@ -410,9 +452,9 @@ def run_backtest(
         casefile=data, solution=solution, run_id=run_id, git_sha=git_sha
     )
 
-    actual_obj = objective_comparison["actual_objective"].iloc[0]
-    estimated_obj = objective_comparison["estimated_objective"].iloc[0]
-    obj_rel_diff = objective_comparison["rel_diff"].iloc[0]
+    actual_obj = float(objective_comparison["actual_objective"].iloc[0])
+    estimated_obj = float(objective_comparison["estimated_objective"].iloc[0])
+    obj_rel_diff = float(objective_comparison["rel_diff"].iloc[0])
 
     result = {
         "casefile_id": casefile_id,
@@ -443,17 +485,21 @@ def run_backtest(
         ),
     }
 
-    html_report = build_html_report(
-        result=result,
-        run_id=run_id,
-        git_sha=git_sha,
-        tolerance=tolerance,
-        obj_rel_tolerance=obj_rel_tolerance,
-        energy_price_tolerance=energy_price_tolerance,
-        region_comparison=region.comparison,
-        region_model_only=region.model_only,
-        trader_comparison=trader.comparison,
-        interconnector_comparison=interconnector.comparison,
+    html_report = (
+        build_html_report(
+            result=result,
+            run_id=run_id,
+            git_sha=git_sha,
+            tolerance=tolerance,
+            obj_rel_tolerance=obj_rel_tolerance,
+            energy_price_tolerance=energy_price_tolerance,
+            region_comparison=region.comparison,
+            region_model_only=region.model_only,
+            trader_comparison=trader.comparison,
+            interconnector_comparison=interconnector.comparison,
+        )
+        if build_html
+        else ""
     )
 
     # Machine-readable twin of the console output and the HTML report: the gate
@@ -500,6 +546,175 @@ def run_backtest(
         objective_comparison=objective_comparison,
         period_comparison=period_solution_comparison,
     )
+
+
+def run_backtest(
+    casefile: dict,
+    run_id: str | None = None,
+    git_sha: str = "",
+    tolerance: float = 0.1,
+    obj_rel_tolerance: float = 0.05,
+    energy_price_tolerance: float = 1.0,
+    options: SolveOptions | None = None,
+    strip_outputs: bool = False,
+) -> BacktestResult:
+    """Solve `casefile` and compare it against NEMDE's own published solution.
+
+    Pure: no filesystem, no git, no network. Callers that want artefacts on
+    disk pass the result to persist_backtest().
+    """
+
+    if strip_outputs and options and (options.pin_trader_targets or options.pin_fcas_targets):
+        raise ValueError("strip_outputs=True cannot be combined with target pinning options.")
+
+    solve_input = (
+        strip_casefile_outputs(casefile) if strip_outputs else json.loads(json.dumps(casefile))
+    )
+    solution = run_model(casefile=solve_input, options=options)
+
+    return evaluate_solution(
+        casefile=casefile,
+        solution=solution,
+        run_id=run_id,
+        git_sha=git_sha,
+        tolerance=tolerance,
+        obj_rel_tolerance=obj_rel_tolerance,
+        energy_price_tolerance=energy_price_tolerance,
+        options=options,
+    )
+
+
+def _metric_stats(values: list[float]) -> dict[str, float | None]:
+    if not values:
+        return {"p50": None, "p95": None, "max": None, "mean": None}
+    arr = np.asarray(values, dtype=float)
+    return {
+        "p50": round(float(np.percentile(arr, 50)), 6),
+        "p95": round(float(np.percentile(arr, 95)), 6),
+        "max": round(float(np.max(arr)), 6),
+        "mean": round(float(np.mean(arr)), 6),
+    }
+
+
+def _failure_rank(rec: dict) -> tuple[int, float, float, float, float]:
+    """Sort failing intervals first, then by largest energy-price / MW / objective error."""
+    return (
+        0 if not rec.get("passed") else 1,
+        -float(rec.get("energy_price_max_err") or 0.0),
+        -float(rec.get("trader_max_err") or 0.0),
+        -float(rec.get("region_max_err") or 0.0),
+        -float(rec.get("obj_rel_diff") or 0.0),
+    )
+
+
+def build_scorecard(
+    results: list[dict],
+    *,
+    git_sha: str = "",
+    label: str = "",
+    worst_n: int = 10,
+) -> dict:
+    """Aggregate per-casefile backtest results into a machine-readable scorecard."""
+    total = len(results)
+    passed = sum(1 for r in results if r.get("passed"))
+    failed = total - passed
+
+    gate_pass_counts = {
+        gate: sum(1 for r in results if r.get(gate)) for gate in SCORECARD_GATES
+    }
+    metrics = {
+        metric: _metric_stats(
+            [
+                float(r[metric])
+                for r in results
+                if r.get(metric) is not None and not np.isnan(r[metric])
+            ]
+        )
+        for metric in SCORECARD_METRICS
+    }
+
+    ranked = sorted(results, key=_failure_rank)
+    worst_cases = [
+        {
+            "casefile_id": r["casefile_id"],
+            "passed": bool(r.get("passed")),
+            "failed_gates": [g for g in SCORECARD_GATES if not r.get(g)],
+            "region_max_err": r.get("region_max_err"),
+            "energy_price_max_err": r.get("energy_price_max_err"),
+            "trader_max_err": r.get("trader_max_err"),
+            "interconnect_max_err": r.get("interconnect_max_err"),
+            "obj_rel_diff": r.get("obj_rel_diff"),
+            "error": r.get("error"),
+        }
+        for r in ranked[:worst_n]
+    ]
+
+    return {
+        "label": label,
+        "git_sha": git_sha,
+        "total": total,
+        "passed": passed,
+        "failed": failed,
+        "pass_rate": round(passed / total, 6) if total else 0.0,
+        "gate_pass_counts": gate_pass_counts,
+        "metrics": metrics,
+        "worst_cases": worst_cases,
+        "results": results,
+    }
+
+
+def compare_scorecards(baseline: dict, current: dict) -> dict:
+    """Diff two scorecards by casefile_id to highlight regressions and improvements."""
+    base_by_id = {r["casefile_id"]: r for r in baseline.get("results", [])}
+    curr_by_id = {r["casefile_id"]: r for r in current.get("results", [])}
+
+    shared_ids = sorted(set(base_by_id) & set(curr_by_id))
+    newly_passing = [
+        cid
+        for cid in shared_ids
+        if not base_by_id[cid].get("passed") and curr_by_id[cid].get("passed")
+    ]
+    newly_failing = [
+        cid
+        for cid in shared_ids
+        if base_by_id[cid].get("passed") and not curr_by_id[cid].get("passed")
+    ]
+    unchanged_pass = [
+        cid
+        for cid in shared_ids
+        if base_by_id[cid].get("passed") and curr_by_id[cid].get("passed")
+    ]
+    unchanged_fail = [
+        cid
+        for cid in shared_ids
+        if not base_by_id[cid].get("passed") and not curr_by_id[cid].get("passed")
+    ]
+
+    metric_deltas: dict[str, dict[str, float | None]] = {}
+    base_metrics = baseline.get("metrics", {})
+    curr_metrics = current.get("metrics", {})
+    for metric in SCORECARD_METRICS:
+        deltas: dict[str, float | None] = {}
+        for stat in ("p50", "p95", "max"):
+            bv = (base_metrics.get(metric) or {}).get(stat)
+            cv = (curr_metrics.get(metric) or {}).get(stat)
+            deltas[stat] = (
+                round(float(cv) - float(bv), 6) if bv is not None and cv is not None else None
+            )
+        metric_deltas[metric] = deltas
+
+    return {
+        "baseline_git_sha": baseline.get("git_sha", ""),
+        "current_git_sha": current.get("git_sha", ""),
+        "shared_cases": len(shared_ids),
+        "newly_passing": newly_passing,
+        "newly_failing": newly_failing,
+        "unchanged_pass": len(unchanged_pass),
+        "unchanged_fail": len(unchanged_fail),
+        "added_cases": sorted(set(curr_by_id) - set(base_by_id)),
+        "removed_cases": sorted(set(base_by_id) - set(curr_by_id)),
+        "metric_deltas": metric_deltas,
+    }
 
 
 def run_artefact_dir(casefile_id: str, run_id: str) -> str:

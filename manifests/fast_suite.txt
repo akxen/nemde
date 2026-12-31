@@ -1,0 +1,13 @@
+# Curated fast-loop backtest manifest (~20-30s with --workers 4).
+# Covers pre-BDU (2021) and modern BDU + 1s FCAS (2025) intervals across
+# overnight, morning ramp, solar trough, and evening peak.
+#
+# Run locally:
+#   uv run nemde-backtest --cases-file manifests/fast_suite.txt --workers 4 --scorecard data/baseline.json
+
+data/input/NemSpdOutputs_20210101_loaded/NEMSPDOutputs_2021010100100.loaded
+data/input/NemSpdOutputs_20210101_loaded/NEMSPDOutputs_2021010110400.loaded
+data/input/NemSpdOutputs_20210101_loaded/NEMSPDOutputs_2021010118600.loaded
+data/input/NemSpdOutputs_20251130_loaded/NEMSPDOutputs_2025113000100.loaded
+data/input/NemSpdOutputs_20251130_loaded/NEMSPDOutputs_2025113010400.loaded
+data/input/NemSpdOutputs_20251130_loaded/NEMSPDOutputs_2025113018600.loaded
