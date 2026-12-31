@@ -82,18 +82,31 @@ def compute_region_rhs_demand(
     interconnectors: list[Interconnector],
     case_parameters: CaseParameters,
     *,
+    traders: list[Trader] | None = None,
     use_what_if: bool | None = None,
 ) -> dict[str, float]:
     """Compute regional demand for ``SpdType='R'`` RHS terms without Pyomo.
 
-    Equals ``InitialDemand + ADE + DF - InitialAllocatedLoss - InitialMnspLoss``
-    (i.e. ``E_REGION_FIXED_DEMAND + E_REGION_INITIAL_SCHEDULED_LOAD`` in
-    ``nemde.model.core``), matching NEMDE's published RHS across both 2021
-    (with non-zero scheduled loads) and modern BDU casefiles.
+    Equals ``InitialDemand + ADE + DF + InitialWDR - InitialAllocatedLoss - InitialMnspLoss``,
+    matching NEMDE's published ``SpdType='R'`` RHS across 2021, 2024 (with active
+    WDR curtailment), and modern BDU casefiles. Scheduled loads are deliberately
+    not subtracted here.
     """
+    from nemde.types import TraderType
+
     is_what_if = (
         (case_parameters.intervention == "1") if use_what_if is None else use_what_if
     )
+
+    wdr_by_region: dict[str, float] = {}
+    if traders:
+        for t in traders:
+            if (
+                t.trader_type == TraderType.Wdr
+                and t.semi_dispatch == "0"
+                and t.initial_mw is not None
+            ):
+                wdr_by_region[t.region_id] = wdr_by_region.get(t.region_id, 0.0) + t.initial_mw
 
     rhs_demand: dict[str, float] = {}
     for region in regions:
@@ -134,6 +147,7 @@ def compute_region_rhs_demand(
             region.initial_demand
             + region.ade
             + region.df
+            + wdr_by_region.get(r, 0.0)
             - initial_allocated_loss
             - initial_mnsp_loss
         )
@@ -218,6 +232,7 @@ def build_rpn_context(
             regions=regions,
             interconnectors=interconnectors,
             case_parameters=case_parameters,
+            traders=traders,
             use_what_if=False,
         )
 
