@@ -373,7 +373,10 @@ def evaluate_rhs_terms(
             entries = context.scada.get(("T", sid))
             if entries:
                 return resolve_scada_value(entries, default)
-            return default
+            # Traders absent from TraderCollection, non-scheduled generation,
+            # and SCADA tables (e.g. retired/renamed DUIDs or pre-IESS split
+            # BESS units) contribute 0.0 rather than term.default.
+            return 0.0
         if st == "I":
             if sid in context.interconnector_initial_mw:
                 return context.interconnector_initial_mw[sid]

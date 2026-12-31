@@ -177,6 +177,24 @@ def test_scada_quality_fallback_and_switch_run_override():
     assert evaluate_rhs_terms((_t(1, "W", "SW", multiplier=1.0),), w_ctx) == pytest.approx(0.0)
 
 
+def test_absent_trader_term_evaluates_to_zero():
+    # Traders absent from TraderCollection, non-scheduled generation, and SCADA
+    # (e.g. retired/renamed DUIDs or pre-IESS split BESS units) resolve to 0.0
+    # rather than term.default; bad-quality SCADA entries still fall back to default.
+    ctx = RpnContext(
+        trader_initial_mw={"ACTIVE": 12.0},
+        scada={("T", "BAD_SCADA"): (ScadaEntry("BAD_SCADA", 5.0, 9.0, False, False, False),)},
+    )
+    terms = (
+        _t(1, "T", "ABSENT", multiplier=-0.293, default=53.0),
+        _t(2, "T", "ACTIVE", multiplier=1.0, default=50.0),
+    )
+    assert evaluate_rhs_terms(terms, ctx) == pytest.approx(12.0)
+
+    bad_scada_terms = (_t(1, "T", "BAD_SCADA", multiplier=1.0, default=53.0),)
+    assert evaluate_rhs_terms(bad_scada_terms, ctx) == pytest.approx(53.0)
+
+
 @pytest.mark.parametrize(
     "fixture_path",
     [FIXTURE_2021, FIXTURE_2024, FIXTURE_2025, FIXTURE_2025_011],
