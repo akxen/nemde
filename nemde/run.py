@@ -122,8 +122,9 @@ def solve_without_inflexibility_profile(model, options: SolveOptions) -> tuple[l
         i
         for i, j, k in model.S_TRADER_ENERGY_OFFERS
         if (i in model.S_TRADER_FAST_START)
+        and (i in model.P_TRADER_CURRENT_MODE.sparse_keys())
         and (model.E_TRADER_TARGET[i, j].expr() > model.P_FAST_START_THRESHOLD.value)
-        and (model.P_TRADER_CURRENT_MODE[i].value == 0)
+        and (pyo.value(model.P_TRADER_CURRENT_MODE[i], exception=False) == 0)
     ]
     return starting, info
 
@@ -161,7 +162,27 @@ def _solve_case(serialized_case: CaseData, options: SolveOptions) -> dict:
     model_1 = construct_model(data=serialized_case, options=options)
     units_starting, info_1 = solve_without_inflexibility_profile(model=model_1, options=options)
 
-    model_2 = construct_model(data=serialized_case, options=options)
+    # Propagate pass-1 fast-start commitments into CaseData *before* constructing
+    # model_2 (and any subsequent OCD rerun): C_TRADER_INFLEXIBILITY_PROFILE and
+    # C_TRADER_RAMP_UP_RATE bake P_TRADER_CURRENT_MODE / P_TRADER_CURRENT_MODE_TIME
+    # into their constraint expressions at construction time, so mutating the Pyomo
+    # Param after construct_model() leaves starting units locked at 0 MW (mode 0).
+    second_pass_case = (
+        replace(
+            serialized_case,
+            P_TRADER_CURRENT_MODE={
+                **serialized_case.P_TRADER_CURRENT_MODE,
+                **{u: 1 for u in units_starting},
+            },
+            P_TRADER_CURRENT_MODE_TIME={
+                **serialized_case.P_TRADER_CURRENT_MODE_TIME,
+                **{u: 0.0 for u in units_starting},
+            },
+        )
+        if units_starting
+        else serialized_case
+    )
+    model_2 = construct_model(data=second_pass_case, options=options)
     info_2 = solve_with_inflexibility_profile(
         model=model_2, starting=units_starting, options=options
     )
@@ -196,8 +217,8 @@ def _solve_case(serialized_case: CaseData, options: SolveOptions) -> dict:
         )
         if relaxed:
             ocd_case = replace(
-                serialized_case,
-                P_GC_RHS={**serialized_case.P_GC_RHS, **relaxed},
+                second_pass_case,
+                P_GC_RHS={**second_pass_case.P_GC_RHS, **relaxed},
             )
             model_ocd = construct_model(data=ocd_case, options=options)
             info_ocd = solve_with_inflexibility_profile(

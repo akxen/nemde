@@ -11,22 +11,33 @@ def define_fast_start_unit_inflexibility_constraints(m):
     def profile_constraint_rule(m, i):
         """Energy profile constraint"""
 
-        # CurrentMode and CurrentModeTime may be missing - skip constraint
-        if (m.P_TRADER_CURRENT_MODE[i].value is None) or (
-            m.P_TRADER_CURRENT_MODE_TIME[i].value is None
+        # CurrentMode and CurrentModeTime may be missing (e.g. fast-start WDR units
+        # without fast-start initial conditions) - check .keys() before indexing so
+        # Pyomo does not autovivify an uninitialized mutable _ParamData entry.
+        if (i not in m.P_TRADER_CURRENT_MODE.keys()) or (
+            i not in m.P_TRADER_CURRENT_MODE_TIME.keys()
         ):
+            return pyo.Constraint.Skip
+        current_mode = pyo.value(m.P_TRADER_CURRENT_MODE[i], exception=False)
+        current_mode_time = pyo.value(m.P_TRADER_CURRENT_MODE_TIME[i], exception=False)
+        if (current_mode is None) or (current_mode_time is None):
             return pyo.Constraint.Skip
 
         if m.P_TRADER_TYPE[i] == "GENERATOR":
             energy_offer = "ENOF"
         elif m.P_TRADER_TYPE[i] in ["LOAD", "NORMALLY_ON_LOAD"]:
             energy_offer = "LDOF"
+        elif m.P_TRADER_TYPE[i] == "WDR":
+            energy_offer = "DROF"
         else:
             raise Exception("Unexpected energy offer:", i)
 
+        if (i, energy_offer) not in m.S_TRADER_TOTAL_OFFERS:
+            return pyo.Constraint.Skip
+
         effective_mode = get_target_mode(
-            current_mode=m.P_TRADER_CURRENT_MODE[i].value,
-            current_mode_time=m.P_TRADER_CURRENT_MODE_TIME[i].value,
+            current_mode=current_mode,
+            current_mode_time=current_mode_time,
             t1=m.P_TRADER_T1[i],
             t2=m.P_TRADER_T2[i],
             t3=m.P_TRADER_T3[i],
@@ -34,8 +45,8 @@ def define_fast_start_unit_inflexibility_constraints(m):
         )
 
         effective_time = get_target_mode_time(
-            current_mode=m.P_TRADER_CURRENT_MODE[i].value,
-            current_mode_time=m.P_TRADER_CURRENT_MODE_TIME[i].value,
+            current_mode=current_mode,
+            current_mode_time=current_mode_time,
             t1=m.P_TRADER_T1[i],
             t2=m.P_TRADER_T2[i],
             t3=m.P_TRADER_T3[i],

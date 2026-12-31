@@ -2,6 +2,8 @@
 Serializer used to extract solution from Pyomo model and convert to JSON
 """
 
+import pyomo.environ as pyo
+
 from nemde.model.penalties import get_cv_penalty_breakdown
 from nemde.types import (
     FCAS_SOLUTION_PRICE_FIELDS,
@@ -247,9 +249,14 @@ def get_trader_solution(model, trader_id):
         ramp_rates = {}
 
     # Fast start mode information - not included for all traders
-    if trader_id in model.P_TRADER_CURRENT_MODE.keys():
+    fs_mode = (
+        pyo.value(model.P_TRADER_CURRENT_MODE[trader_id], exception=False)
+        if trader_id in model.P_TRADER_CURRENT_MODE.keys()
+        else None
+    )
+    if fs_mode is not None:
         fast_start = {
-            "@FSTargetMode": model.P_TRADER_CURRENT_MODE[trader_id].value,
+            "@FSTargetMode": fs_mode,
         }
     else:
         fast_start = {}

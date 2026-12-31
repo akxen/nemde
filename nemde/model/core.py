@@ -1250,32 +1250,42 @@ def define_unit_constraints(m):
 
         # Unit on fixed startup profile. T2 ramp rate applies while in T2, then
         # SCADA ramp rate for rest of interval
-        if (i in m.P_TRADER_CURRENT_MODE.keys()) and (m.P_TRADER_CURRENT_MODE[i].value == 1):
+        current_mode = (
+            pyo.value(m.P_TRADER_CURRENT_MODE[i], exception=False)
+            if i in m.P_TRADER_CURRENT_MODE.keys()
+            else None
+        )
+        current_mode_time = (
+            pyo.value(m.P_TRADER_CURRENT_MODE_TIME[i], exception=False)
+            if i in m.P_TRADER_CURRENT_MODE_TIME.keys()
+            else None
+        )
+        if (current_mode == 1) and (current_mode_time is not None):
             # Total ramp up capability when unit initially in mode 1
             ramp_up_capability = get_mode_one_ramping_capability(
                 t1=m.P_TRADER_T1[i],
                 t2=m.P_TRADER_T2[i],
                 min_loading=m.P_TRADER_MIN_LOADING_MW[i],
-                current_mode_time=m.P_TRADER_CURRENT_MODE_TIME[i].value,
+                current_mode_time=current_mode_time,
                 effective_ramp_rate=m.P_TRADER_EFFECTIVE_RAMP_UP_RATE[i],
             )
 
             # Note: InitialMW = 0 if CurrentMode is T1 (unit is synchronising)
             return m.E_TRADER_TARGET[i, j] <= ramp_up_capability + m.V_CV_TRADER_RAMP_UP[i]
 
-        elif (i in m.P_TRADER_CURRENT_MODE.keys()) and (m.P_TRADER_CURRENT_MODE[i].value == 2):
+        elif (current_mode == 2) and (current_mode_time is not None):
             # Initial MW and ramping capability if in mode 2
             initial_mw = get_mode_two_initial_mw(
                 t2=m.P_TRADER_T2[i],
                 min_loading=m.P_TRADER_MIN_LOADING_MW[i],
-                current_mode_time=m.P_TRADER_CURRENT_MODE_TIME[i].value,
+                current_mode_time=current_mode_time,
             )
 
             # Ramp up capability
             ramp_up_capability = get_mode_two_ramping_capability(
                 t2=m.P_TRADER_T2[i],
                 min_loading=m.P_TRADER_MIN_LOADING_MW[i],
-                current_mode_time=m.P_TRADER_CURRENT_MODE_TIME[i].value,
+                current_mode_time=current_mode_time,
                 effective_ramp_rate=m.P_TRADER_EFFECTIVE_RAMP_UP_RATE[i],
             )
 
