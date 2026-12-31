@@ -723,7 +723,7 @@ def define_aggregate_power_expressions(m):
         total = 0
         for i in m.S_TRADERS:
             if (
-                m.P_TRADER_TYPE[i] in ["LOAD", "NORMALLY_ON_LOAD", "WDR"]
+                m.P_TRADER_TYPE[i] in ["LOAD", "NORMALLY_ON_LOAD"]
                 and (r == m.P_TRADER_REGION[i])
                 and (m.P_TRADER_SEMI_DISPATCH_STATUS[i] == "0")
             ):
@@ -735,6 +735,26 @@ def define_aggregate_power_expressions(m):
     m.E_REGION_INITIAL_SCHEDULED_LOAD = pyo.Expression(
         m.S_REGIONS, rule=region_initial_scheduled_load
     )
+
+    def region_initial_wdr(m, r):
+        """Initial wholesale demand response (curtailment) in region.
+
+        InitialDemand already reflects metered operational load after WDR
+        curtailment, while WDR units are dispatched on the supply side (DROF),
+        so FixedDemand adds InitialWDR back to restore gross demand.
+        """
+        total = 0
+        for i in m.S_TRADERS:
+            if (
+                m.P_TRADER_TYPE[i] == "WDR"
+                and (r == m.P_TRADER_REGION[i])
+                and (m.P_TRADER_SEMI_DISPATCH_STATUS[i] == "0")
+            ):
+                total += m.P_TRADER_SCADA_INITIAL_MW[i]
+
+        return total
+
+    m.E_REGION_INITIAL_WDR = pyo.Expression(m.S_REGIONS, rule=region_initial_wdr)
 
     def region_initial_allocated_loss(m, r):
         """Losses allocated to region due to interconnector flow"""
@@ -949,6 +969,7 @@ def define_aggregate_power_expressions(m):
             + m.P_REGION_ADE[r]
             + m.P_REGION_DF[r]
             - m.E_REGION_INITIAL_SCHEDULED_LOAD[r]
+            + m.E_REGION_INITIAL_WDR[r]
             - m.E_REGION_INITIAL_ALLOCATED_LOSS[r]
             - m.E_REGION_INITIAL_MNSP_LOSS[r]
         )
