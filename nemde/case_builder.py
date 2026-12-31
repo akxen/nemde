@@ -27,6 +27,7 @@ from nemde.types import (
     ENERGY_TRADE_TYPES,
     FCAS_TRADE_TYPES,
     REGULATION_FCAS_TRADE_TYPES,
+    Bid,
     BidDirection,
     CaseData,
     CaseParameters,
@@ -490,6 +491,48 @@ def _build_fcas_index_sets(traders: list[Trader]) -> dict:
     }
 
 
+def _bdu_gen_regulation_lower_energy_bound(trader: Trader, gen_bid: Bid) -> float:
+    """Compute the net-energy lower bound for a BDU with an available GEN regulation bid.
+
+    - When the matching LOAD-side regulation bid also offers capacity (``load_bid.max_avail > 0``),
+      the GEN and LOAD bids form a combined regulation trapezium from
+      ``load_bid.scaled_fcas_trapezium.enablement_min`` up to
+      ``gen_bid.scaled_fcas_trapezium.enablement_max`` — including cases where AGC
+      ``LMW=0`` clips the LOAD side to ``0.0``, trapping net energy at ``>= 0.0``.
+    - When the LOAD-side regulation bid is absent or disabled (``max_avail == 0``) and
+      ``gen_bid.scaled_fcas_trapezium.enablement_min <= 0``, the unit is not offering
+      LOAD-side regulation and may still charge on the LOAD energy side down to its AGC
+      ``LMW`` limit (or its ``BDOF LOAD`` max availability if ``LMW`` is absent).
+    """
+    load_bid = next(
+        (
+            lb
+            for lb in trader.bids
+            if lb.direction == BidDirection.Load and lb.trade_type == gen_bid.trade_type
+        ),
+        None,
+    )
+    if load_bid is not None and load_bid.max_avail > 0:
+        return load_bid.scaled_fcas_trapezium.enablement_min
+
+    gen_emin = gen_bid.scaled_fcas_trapezium.enablement_min
+    if gen_emin > 0:
+        return gen_emin
+
+    if trader.lmw is not None:
+        return min(gen_emin, trader.lmw)
+
+    load_energy_bid = next(
+        (
+            b
+            for b in trader.bids
+            if b.trade_type == TradeType.BDOF and b.direction == BidDirection.Load
+        ),
+        None,
+    )
+    return -load_energy_bid.max_avail if load_energy_bid is not None else gen_emin
+
+
 def _build_trader_data(
     traders: list[Trader],
     raw_casefile: dict,
@@ -646,21 +689,7 @@ def _build_trader_data(
             if i.trade_type in FCAS_TRADE_TYPES
         },
         "P_TRADER_FCAS_BDU_GEN_REGULATION_LOWER_ENERGY_BOUND": {
-            (t.trader_id, b.trade_type): (
-                load_bid.scaled_fcas_trapezium.enablement_min
-                if (
-                    load_bid := next(
-                        (
-                            lb
-                            for lb in t.bids
-                            if lb.direction == BidDirection.Load and lb.trade_type == b.trade_type
-                        ),
-                        None,
-                    )
-                )
-                is not None
-                else b.scaled_fcas_trapezium.enablement_min
-            )
+            (t.trader_id, b.trade_type): _bdu_gen_regulation_lower_energy_bound(t, b)
             for t in traders
             for b in t.bids
             if t.trader_type == TraderType.Bidirectional
