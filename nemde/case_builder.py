@@ -841,6 +841,9 @@ def _build_generic_constraint_data(
         "P_GC_TYPE": {
             i.constraint_id: i.constraint_type for i in generic_constraints if i.intervention == "0"
         },
+        "P_GC_CATEGORY": {
+            i.constraint_id: i.category for i in generic_constraints if i.intervention == "0"
+        },
         "P_CVF_GC": {
             i.constraint_id: i.violation_price for i in generic_constraints if i.intervention == "0"
         },
@@ -871,6 +874,7 @@ def _build_penalty_and_case_params(case_parameters: CaseParameters) -> dict:
         "P_CASE_ID": case_parameters.case_id,
         "P_INTERVENTION_STATUS": case_parameters.intervention,
         "P_CVF_VOLL": case_parameters.voll,
+        "P_CVF_MPF": case_parameters.mpf,
         "P_CVF_ENERGY_DEFICIT_PRICE": case_parameters.energy_deficit_price,
         "P_CVF_ENERGY_SURPLUS_PRICE": case_parameters.energy_surplus_price,
         "P_CVF_UIGF_SURPLUS_PRICE": case_parameters.uigf_surplus_price,

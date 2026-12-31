@@ -824,6 +824,7 @@ def parse_generic_constraint(generic_constraint_data: dict) -> GenericConstraint
         rhs=parse_float(generic_constraint_data["@RHS"]),
         nemde_solution=nemde_solution,
         rhs_terms=parse_rhs_terms(generic_constraint_data.get("RHSTermCollection")),
+        category=str(generic_constraint_data.get("@Category", "1")),
     )
 
 

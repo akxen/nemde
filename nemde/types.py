@@ -382,6 +382,7 @@ class GenericConstraint(NamedTuple):
     rhs: float
     nemde_solution: NEMDEConstraintSolution | None
     rhs_terms: tuple[RHSTerm, ...] = ()
+    category: str = "1"
 
 
 class CaseParameters(NamedTuple):
@@ -557,11 +558,13 @@ class CaseData:
     # Generic constraint parameters and LHS factor tables
     P_GC_RHS: dict[str, float]
     P_GC_TYPE: dict[str, str]
+    P_GC_CATEGORY: dict[str, str]
     P_CVF_GC: dict[str, float]
     generic_constraint_lhs_terms: dict[str, dict[str, dict[Any, float]]]
 
     # Constraint violation penalty factors and global thresholds
     P_CVF_VOLL: float
+    P_CVF_MPF: float
     P_CVF_ENERGY_DEFICIT_PRICE: float
     P_CVF_ENERGY_SURPLUS_PRICE: float
     P_CVF_UIGF_SURPLUS_PRICE: float

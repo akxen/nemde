@@ -1,6 +1,7 @@
-"""Library module: fast-start two-pass solve orchestration."""
+"""Library module: fast-start two-pass solve orchestration with OCD pricing rerun."""
 
 import time
+from dataclasses import replace
 
 import pyomo.environ as pyo
 from pyomo.opt import SolverStatus, TerminationCondition
@@ -9,6 +10,12 @@ from nemde.case_builder import construct_case
 from nemde.io import CasefileInput, normalize_casefile
 from nemde.model import construct_model
 from nemde.model_options import SolveOptions
+from nemde.ocd import (
+    RELAXABLE_CONSTRAINT_CATEGORY,
+    compute_relaxed_rhs,
+    is_ocd_condition,
+    merge_ocd_pricing_solution,
+)
 from nemde.solution import (
     get_nonzero_constraint_violations,
     get_objective_breakdown,
@@ -181,13 +188,50 @@ def run_model(casefile, options: SolveOptions | None = None):
     solution = get_solution(model=model_2)
     solution["ObjectiveBreakdown"] = get_objective_breakdown(model_2)
     solution["ConstraintViolations"] = get_nonzero_constraint_violations(model_2)
-    solution["SolverInfo"] = {
+
+    solver_info = {
         "first_pass": info_1,
         "second_pass": info_2,
         "fast_start_units_starting": sorted(units_starting),
         "solve_seconds": round(info_1["solve_seconds"] + info_2["solve_seconds"], 3),
         "termination_condition": info_2["termination_condition"],
     }
+
+    relaxable_ids = {
+        cid
+        for cid, category in serialized_case.P_GC_CATEGORY.items()
+        if category == RELAXABLE_CONSTRAINT_CATEGORY
+    }
+    if not (options.pin_trader_targets or options.pin_fcas_targets) and is_ocd_condition(
+        solution,
+        mpc=serialized_case.P_CVF_VOLL,
+        mfp=serialized_case.P_CVF_MPF,
+        relaxable_ids=relaxable_ids,
+    ):
+        relaxed = compute_relaxed_rhs(
+            model=model_2,
+            original_rhs=serialized_case.P_GC_RHS,
+            categories=serialized_case.P_GC_CATEGORY,
+        )
+        if relaxed:
+            ocd_case = replace(
+                serialized_case,
+                P_GC_RHS={**serialized_case.P_GC_RHS, **relaxed},
+            )
+            model_ocd = construct_model(data=ocd_case, options=options)
+            info_ocd = solve_with_inflexibility_profile(
+                model=model_ocd, starting=units_starting, options=options
+            )
+            ocd_sol = get_solution(model=model_ocd)
+            solution = merge_ocd_pricing_solution(solution, ocd_sol, relaxed)
+            solver_info["ocd_pass"] = info_ocd
+            solver_info["ocd_status"] = "OCD"
+            solver_info["ocd_relaxed_constraints"] = sorted(relaxed)
+            solver_info["solve_seconds"] = round(
+                solver_info["solve_seconds"] + info_ocd["solve_seconds"], 3
+            )
+
+    solution["SolverInfo"] = solver_info
 
     return solution
 
