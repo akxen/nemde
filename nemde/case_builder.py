@@ -1,6 +1,7 @@
 """Assemble typed CaseData from a normalised NEMDE casefile dict."""
 
 import logging
+from typing import Literal
 
 from nemde.fcas import (
     fcas_is_available_and_has_energy_offer,
@@ -41,19 +42,73 @@ from nemde.types import (
 logger = logging.getLogger(__name__)
 
 
+def _effective_traders(traders: list[Trader], use_what_if: bool) -> list[Trader]:
+    """Return traders with WhatIf initial conditions applied for pricing runs."""
+    if not use_what_if:
+        return traders
+    return [
+        t._replace(
+            initial_mw=(
+                t.what_if_initial_mw if t.what_if_initial_mw is not None else t.initial_mw
+            ),
+            initial_energy_storage=(
+                t.what_if_initial_energy_storage
+                if t.what_if_initial_energy_storage is not None
+                else t.initial_energy_storage
+            ),
+            current_mode=(
+                t.what_if_current_mode if t.what_if_current_mode is not None else t.current_mode
+            ),
+            current_mode_time=(
+                t.what_if_current_mode_time
+                if t.what_if_current_mode_time is not None
+                else t.current_mode_time
+            ),
+        )
+        for t in traders
+    ]
+
+
+def _effective_interconnectors(
+    interconnectors: list[Interconnector], use_what_if: bool
+) -> list[Interconnector]:
+    """Return interconnectors with WhatIfInitialMW applied for pricing runs."""
+    if not use_what_if:
+        return interconnectors
+    return [
+        ic._replace(
+            initial_mw=(
+                ic.what_if_initial_mw if ic.what_if_initial_mw is not None else ic.initial_mw
+            )
+        )
+        for ic in interconnectors
+    ]
+
+
 def _resolve_generic_constraint_rhs(
     generic_constraints: list[GenericConstraint],
-    rpn_context: RpnContext,
+    rpn_context_scada: RpnContext,
+    rpn_context_whatif: RpnContext | None = None,
 ) -> dict[str, float]:
-    """Evaluate non-intervention generic constraint RHS values from NemSpdInputs."""
-    eq_cache: dict[str, float] = {}
-    return {
-        gc.constraint_id: evaluate_generic_constraint_rhs(
-            gc, rpn_context, equation_cache=eq_cache
-        )
-        for gc in generic_constraints
-        if gc.intervention == "0"
-    }
+    """Evaluate generic constraint RHS values from NemSpdInputs.
+
+    During an intervention pricing (what-if) run, constraints flagged with
+    ``@Force_SCADA="True"`` evaluate against SCADA ``InitialMW`` while all
+    others evaluate against ``WhatIfInitialMW``.
+    """
+    scada_cache: dict[str, float] = {}
+    whatif_cache: dict[str, float] = {}
+    resolved: dict[str, float] = {}
+    for gc in generic_constraints:
+        if rpn_context_whatif is not None and not gc.force_scada:
+            resolved[gc.constraint_id] = evaluate_generic_constraint_rhs(
+                gc, rpn_context_whatif, equation_cache=whatif_cache
+            )
+        else:
+            resolved[gc.constraint_id] = evaluate_generic_constraint_rhs(
+                gc, rpn_context_scada, equation_cache=scada_cache
+            )
+    return resolved
 
 
 def _build_fcas_index_sets(traders: list[Trader]) -> dict:
@@ -438,10 +493,12 @@ def _build_fcas_index_sets(traders: list[Trader]) -> dict:
 
 def _build_trader_data(
     traders: list[Trader],
-    case_parameters: CaseParameters,
     raw_casefile: dict,
+    run_intervention: str = "0",
+    scada_traders: list[Trader] | None = None,
 ) -> dict:
     """Build trader sets, offer parameters, fast-start/FCAS attributes, and target map."""
+    scada_by_id = {t.trader_id: t for t in (scada_traders or traders)}
     return {
         "S_TRADERS": [trader.trader_id for trader in traders],
         "S_TRADERS_SEMI_DISPATCH": [
@@ -573,13 +630,9 @@ def _build_trader_data(
             for i in t.bids
             if i.scaled_fcas_trapezium is not None
         },
-        # Only considering pricing scenario. If intervention use what-if initial MW
-        # TODO: handle physical targets scenario
-        "P_TRADER_EFFECTIVE_INITIAL_MW": {
-            t.trader_id: (
-                t.what_if_initial_mw if case_parameters.intervention == "1" else t.initial_mw
-            )
-            for t in traders
+        "P_TRADER_EFFECTIVE_INITIAL_MW": {t.trader_id: t.initial_mw for t in traders},
+        "P_TRADER_SCADA_INITIAL_MW": {
+            t.trader_id: scada_by_id[t.trader_id].initial_mw for t in traders
         },
         "P_TRADER_FCAS_EFFECTIVE_MAX_AVAIL": {
             (t.trader_id, i.trade_type, i.direction): i.scaled_fcas_trapezium.max_avail
@@ -632,7 +685,9 @@ def _build_trader_data(
         },
         # NEMDE solution outputs. Used for backtesting and development
         "P_TRADER_TARGET": {
-            k: v for t in [get_trader_target(trader=i) for i in traders] for k, v in t.items()
+            k: v
+            for t in [get_trader_target(trader=i, intervention=run_intervention) for i in traders]
+            for k, v in t.items()
         },
     }
 
@@ -640,9 +695,12 @@ def _build_trader_data(
 def _build_interconnector_and_mnsp_data(
     interconnectors: list[Interconnector],
     regions: list[Region],
-    case_parameters: CaseParameters,
+    scada_interconnectors: list[Interconnector] | None = None,
 ) -> dict:
     """Build interconnector, SOS2 loss-model breakpoint, and MNSP sets/parameters."""
+    loss_ic_by_id = {
+        i.interconnector_id: i for i in (scada_interconnectors or interconnectors)
+    }
     return {
         "S_INTERCONNECTORS": [
             interconnector.interconnector_id for interconnector in interconnectors
@@ -677,20 +735,19 @@ def _build_interconnector_and_mnsp_data(
             i.interconnector_id: i.mnsp_status for i in interconnectors
         },
         "P_INTERCONNECTOR_LOSS_SHARE": {i.interconnector_id: i.loss_share for i in interconnectors},
-        # Only considering pricing scenario. If intervention use what-if initial MW
-        # TODO: handle physical targets scenario
         "P_INTERCONNECTOR_EFFECTIVE_INITIAL_MW": {
-            i.interconnector_id: (
-                i.what_if_initial_mw if case_parameters.intervention == "1" else i.initial_mw
-            )
+            i.interconnector_id: i.initial_mw for i in interconnectors
+        },
+        "P_INTERCONNECTOR_SCADA_INITIAL_MW": {
+            i.interconnector_id: loss_ic_by_id[i.interconnector_id].initial_mw
             for i in interconnectors
         },
+        # Regional fixed demand matches SCADA InitialMW across both pricing ("0")
+        # and physical ("1") runs in NEMDE intervention intervals.
         "P_INTERCONNECTOR_INITIAL_LOSS_ESTIMATE": {
             i.interconnector_id: get_interconnector_loss_estimate(
                 interconnector=i,
-                flow=(
-                    i.what_if_initial_mw if case_parameters.intervention == "1" else i.initial_mw
-                ),
+                flow=loss_ic_by_id[i.interconnector_id].initial_mw,
             )
             for i in interconnectors
         },
@@ -781,9 +838,9 @@ def _build_interconnector_and_mnsp_data(
         },
         "P_MNSP_REGION_LOSS_INDICATOR": {
             (i.interconnector_id, region.region_id): get_mnsp_region_loss_indicator(
-                interconnector=i,
+                interconnector=loss_ic_by_id[i.interconnector_id],
                 region_id=region.region_id,
-                intervention=case_parameters.intervention,
+                use_what_if=False,
             )
             for i in interconnectors
             for region in regions
@@ -804,21 +861,22 @@ def _build_region_data(regions: list[Region]) -> dict:
 
 def _build_generic_constraint_data(
     generic_constraints: list[GenericConstraint],
-    rpn_context: RpnContext,
+    rpn_context_scada: RpnContext,
+    rpn_context_whatif: RpnContext | None = None,
 ) -> dict:
-    """Build non-intervention generic constraint sets, RHS/type/CVF params, and LHS tables."""
-    # TODO: Only handles the non-intervention scenario; needs updating to
-    # handle the intervention scenario.
+    """Build generic constraint sets, RHS/type/category/CVF params, and LHS tables.
+
+    Expects ``generic_constraints`` to already be filtered to the active
+    scenario (``intervention == "0"`` for pricing runs, ``"0"`` and ``"1"`` for
+    physical intervention runs).
+    """
     return {
-        "S_GENERIC_CONSTRAINTS": [
-            gc.constraint_id for gc in generic_constraints if gc.intervention == "0"
-        ],
+        "S_GENERIC_CONSTRAINTS": [gc.constraint_id for gc in generic_constraints],
         "S_GC_TRADER_VARS": list(
             set(
                 (trader.trader_id, trader.trade_type)
                 for gc in generic_constraints
                 for trader in gc.lhs_factor_collection.trader_factors
-                if gc.intervention == "0"
             )
         ),
         "S_GC_INTERCONNECTOR_VARS": list(
@@ -826,7 +884,6 @@ def _build_generic_constraint_data(
                 interconnector.interconnector_id
                 for gc in generic_constraints
                 for interconnector in gc.lhs_factor_collection.interconnector_factors
-                if gc.intervention == "0"
             )
         ),
         "S_GC_REGION_VARS": list(
@@ -834,19 +891,16 @@ def _build_generic_constraint_data(
                 (region.region_id, region.trade_type)
                 for gc in generic_constraints
                 for region in gc.lhs_factor_collection.region_factors
-                if gc.intervention == "0"
             )
         ),
-        "P_GC_RHS": _resolve_generic_constraint_rhs(generic_constraints, rpn_context),
-        "P_GC_TYPE": {
-            i.constraint_id: i.constraint_type for i in generic_constraints if i.intervention == "0"
-        },
-        "P_GC_CATEGORY": {
-            i.constraint_id: i.category for i in generic_constraints if i.intervention == "0"
-        },
-        "P_CVF_GC": {
-            i.constraint_id: i.violation_price for i in generic_constraints if i.intervention == "0"
-        },
+        "P_GC_RHS": _resolve_generic_constraint_rhs(
+            generic_constraints,
+            rpn_context_scada,
+            rpn_context_whatif=rpn_context_whatif,
+        ),
+        "P_GC_TYPE": {i.constraint_id: i.constraint_type for i in generic_constraints},
+        "P_GC_CATEGORY": {i.constraint_id: i.category for i in generic_constraints},
+        "P_CVF_GC": {i.constraint_id: i.violation_price for i in generic_constraints},
         "generic_constraint_lhs_terms": {
             c.constraint_id: {
                 "traders": {
@@ -863,16 +917,18 @@ def _build_generic_constraint_data(
                 },
             }
             for c in generic_constraints
-            if c.intervention == "0"
         },
     }
 
 
-def _build_penalty_and_case_params(case_parameters: CaseParameters) -> dict:
+def _build_penalty_and_case_params(
+    case_parameters: CaseParameters,
+    run_intervention: str = "0",
+) -> dict:
     """Build case metadata, constraint violation penalty factors, and global thresholds."""
     return {
         "P_CASE_ID": case_parameters.case_id,
-        "P_INTERVENTION_STATUS": case_parameters.intervention,
+        "P_INTERVENTION_STATUS": run_intervention,
         "P_CVF_VOLL": case_parameters.voll,
         "P_CVF_MPF": case_parameters.mpf,
         "P_CVF_ENERGY_DEFICIT_PRICE": case_parameters.energy_deficit_price,
@@ -894,42 +950,98 @@ def _build_penalty_and_case_params(case_parameters: CaseParameters) -> dict:
     }
 
 
-def construct_case(data, mode="pricing") -> CaseData:  # noqa: ARG001 -- `mode` is reserved
+def construct_case(data, mode: Literal["pricing", "physical"] = "pricing") -> CaseData:
     """Assemble the typed CaseData contract from a NEMDE casefile.
 
     Parameters
     ----------
     data : dict
         NEMDE casefile, xmltodict-shaped (see nemde.io.normalize_casefile).
-    mode : str
-        Reserved for intervention handling. Only the non-intervention pricing
-        scenario is built today -- every comprehension filters on
-        `intervention == "0"` -- so this argument is currently unused.
+    mode : {"pricing", "physical"}, default "pricing"
+        Which NEMDE run to assemble. On non-intervention casefiles
+        (``Case/@Intervention="False"``), both modes produce the standard
+        ``@Intervention="0"`` run. On intervention casefiles
+        (``Case/@Intervention="True"``):
+
+        - ``"pricing"`` builds the what-if pricing run (``@Intervention="0"``):
+          uses ``WhatIfInitialMW`` / ``WhatIfCurrentMode``, excludes
+          ``@Intervention="1"`` generic constraints, and evaluates dynamic
+          (non-``@Force_SCADA``) RHS expressions with ``WhatIfInitialMW``.
+        - ``"physical"`` builds the outturn dispatch run (``@Intervention="1"``):
+          uses SCADA ``InitialMW`` / ``CurrentMode``, includes both ``"0"`` and
+          ``"1"`` generic constraints, and evaluates all RHS expressions with
+          SCADA ``InitialMW``.
 
     Returns
     -------
     CaseData
         Typed case data consumed by model.construct_model().
     """
+    if mode not in ("pricing", "physical"):
+        raise ValueError(f"Unsupported mode {mode!r}; expected 'pricing' or 'physical'.")
+
     case_parameters = get_case_parameters(casefile=data)
     regions = get_region_objects(casefile=data)
     traders = get_trader_objects(casefile=data)
     interconnectors = get_interconnector_objects(casefile=data)
     generic_constraints = get_generic_constraint_objects(casefile=data)
 
-    rpn_context = build_rpn_context(
+    is_intervention_period = case_parameters.intervention == "1"
+    run_intervention = "1" if (is_intervention_period and mode == "physical") else "0"
+    use_what_if = is_intervention_period and mode == "pricing"
+
+    effective_traders = _effective_traders(traders, use_what_if=use_what_if)
+    effective_interconnectors = _effective_interconnectors(
+        interconnectors, use_what_if=use_what_if
+    )
+
+    if run_intervention == "1":
+        active_constraints = [
+            gc for gc in generic_constraints if gc.intervention in ("0", "1")
+        ]
+    else:
+        active_constraints = [gc for gc in generic_constraints if gc.intervention == "0"]
+
+    rpn_context_scada = build_rpn_context(
         casefile=data,
         regions=regions,
         traders=traders,
         interconnectors=interconnectors,
         case_parameters=case_parameters,
+        use_what_if=False,
+    )
+    rpn_context_whatif = (
+        build_rpn_context(
+            casefile=data,
+            regions=regions,
+            traders=traders,
+            interconnectors=interconnectors,
+            case_parameters=case_parameters,
+            region_rhs_demand=rpn_context_scada.region_fixed_demand,
+            use_what_if=True,
+        )
+        if use_what_if
+        else None
     )
 
     return CaseData(
         **_build_region_data(regions),
-        **_build_trader_data(traders, case_parameters, data),
-        **_build_fcas_index_sets(traders),
-        **_build_interconnector_and_mnsp_data(interconnectors, regions, case_parameters),
-        **_build_generic_constraint_data(generic_constraints, rpn_context),
-        **_build_penalty_and_case_params(case_parameters),
+        **_build_trader_data(
+            effective_traders,
+            data,
+            run_intervention=run_intervention,
+            scada_traders=traders,
+        ),
+        **_build_fcas_index_sets(effective_traders),
+        **_build_interconnector_and_mnsp_data(
+            effective_interconnectors,
+            regions,
+            scada_interconnectors=interconnectors,
+        ),
+        **_build_generic_constraint_data(
+            active_constraints,
+            rpn_context_scada,
+            rpn_context_whatif=rpn_context_whatif,
+        ),
+        **_build_penalty_and_case_params(case_parameters, run_intervention=run_intervention),
     )

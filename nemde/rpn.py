@@ -81,6 +81,8 @@ def compute_region_rhs_demand(
     regions: list[Region],
     interconnectors: list[Interconnector],
     case_parameters: CaseParameters,
+    *,
+    use_what_if: bool | None = None,
 ) -> dict[str, float]:
     """Compute regional demand for ``SpdType='R'`` RHS terms without Pyomo.
 
@@ -89,7 +91,9 @@ def compute_region_rhs_demand(
     ``nemde.model.core``), matching NEMDE's published RHS across both 2021
     (with non-zero scheduled loads) and modern BDU casefiles.
     """
-    is_intervention = case_parameters.intervention == "1"
+    is_what_if = (
+        (case_parameters.intervention == "1") if use_what_if is None else use_what_if
+    )
 
     rhs_demand: dict[str, float] = {}
     for region in regions:
@@ -101,7 +105,7 @@ def compute_region_rhs_demand(
                 continue
             initial_mw = (
                 ic.what_if_initial_mw
-                if is_intervention and ic.what_if_initial_mw is not None
+                if is_what_if and ic.what_if_initial_mw is not None
                 else ic.initial_mw
             )
             loss = get_interconnector_loss_estimate(interconnector=ic, flow=initial_mw)
@@ -188,6 +192,7 @@ def build_rpn_context(
     case_parameters: CaseParameters | None = None,
     region_rhs_demand: dict[str, float] | None = None,
     switch_run_override: float | None = None,
+    use_what_if: bool | None = None,
 ) -> RpnContext:
     """Build an ``RpnContext`` strictly from ``NemSpdInputs``."""
     inputs = casefile["NEMSPDCaseFile"]["NemSpdInputs"]
@@ -202,13 +207,18 @@ def build_rpn_context(
     if interconnectors is None:
         interconnectors = get_interconnector_objects(casefile)
 
-    is_intervention = case_parameters.intervention == "1"
+    is_what_if = (
+        (case_parameters.intervention == "1") if use_what_if is None else use_what_if
+    )
 
     if region_rhs_demand is None:
+        # In intervention pricing runs, RegionSolution/@FixedDemand matches the
+        # physical run (SCADA InitialMW), so default SpdType='R' to use_what_if=False.
         region_rhs_demand = compute_region_rhs_demand(
             regions=regions,
             interconnectors=interconnectors,
             case_parameters=case_parameters,
+            use_what_if=False,
         )
 
     scada = _parse_scada_tables(inputs)
@@ -230,17 +240,22 @@ def build_rpn_context(
     trader_initial_mw = {
         t.trader_id: (
             t.what_if_initial_mw
-            if is_intervention and t.what_if_initial_mw is not None
+            if is_what_if and t.what_if_initial_mw is not None
             else t.initial_mw
         )
         for t in traders
-        if (t.what_if_initial_mw if is_intervention else t.initial_mw) is not None
+        if (
+            t.what_if_initial_mw
+            if is_what_if and t.what_if_initial_mw is not None
+            else t.initial_mw
+        )
+        is not None
     }
 
     interconnector_initial_mw = {
         ic.interconnector_id: (
             ic.what_if_initial_mw
-            if is_intervention and ic.what_if_initial_mw is not None
+            if is_what_if and ic.what_if_initial_mw is not None
             else ic.initial_mw
         )
         for ic in interconnectors

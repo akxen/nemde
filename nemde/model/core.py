@@ -255,6 +255,9 @@ def define_parameters(m, data):
     m.P_TRADER_EFFECTIVE_INITIAL_MW = pyo.Param(
         m.S_TRADERS, initialize=data.P_TRADER_EFFECTIVE_INITIAL_MW
     )
+    m.P_TRADER_SCADA_INITIAL_MW = pyo.Param(
+        m.S_TRADERS, initialize=data.P_TRADER_SCADA_INITIAL_MW
+    )
 
     # UIGF for semi-dispatchable plant
     m.P_TRADER_UIGF = pyo.Param(m.S_TRADERS_SEMI_DISPATCH, initialize=data.P_TRADER_UIGF)
@@ -369,6 +372,9 @@ def define_parameters(m, data):
     # Interconnector initial MW (WhatIfMW used if pricing run for intervention period)
     m.P_INTERCONNECTOR_EFFECTIVE_INITIAL_MW = pyo.Param(
         m.S_INTERCONNECTORS, initialize=data.P_INTERCONNECTOR_EFFECTIVE_INITIAL_MW
+    )
+    m.P_INTERCONNECTOR_SCADA_INITIAL_MW = pyo.Param(
+        m.S_INTERCONNECTORS, initialize=data.P_INTERCONNECTOR_SCADA_INITIAL_MW
     )
 
     # Interconnector 'to' and 'from' regions
@@ -721,7 +727,7 @@ def define_aggregate_power_expressions(m):
                 and (r == m.P_TRADER_REGION[i])
                 and (m.P_TRADER_SEMI_DISPATCH_STATUS[i] == "0")
             ):
-                total += m.P_TRADER_EFFECTIVE_INITIAL_MW[i]
+                total += m.P_TRADER_SCADA_INITIAL_MW[i]
 
         return total
 
@@ -747,7 +753,7 @@ def define_aggregate_power_expressions(m):
             # Initial loss estimate over interconnector
             loss = m.P_INTERCONNECTOR_INITIAL_LOSS_ESTIMATE[i]
             loss_share = m.P_INTERCONNECTOR_LOSS_SHARE[i]
-            initial_mw = m.P_INTERCONNECTOR_EFFECTIVE_INITIAL_MW[i]
+            initial_mw = m.P_INTERCONNECTOR_SCADA_INITIAL_MW[i]
 
             # Loss applied to sending end
             if (r == from_region) and (mnsp_status == "1") and (initial_mw >= 0):
@@ -859,7 +865,7 @@ def define_aggregate_power_expressions(m):
                 continue
 
             # Initial MW and solution flow
-            initial_mw = m.P_INTERCONNECTOR_EFFECTIVE_INITIAL_MW[i]
+            initial_mw = m.P_INTERCONNECTOR_SCADA_INITIAL_MW[i]
 
             to_lf_export = m.P_MNSP_TO_REGION_LF_EXPORT[i]
             to_lf_import = m.P_MNSP_TO_REGION_LF_IMPORT[i]

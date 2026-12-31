@@ -301,8 +301,10 @@ def check_period_solution(
         "@TotalUnitMWCapacityDeficitViolation",
     ]
 
+    actual_ps = casefile["NEMSPDCaseFile"]["NemSpdOutputs"]["PeriodSolution"]
+    actual_rows = actual_ps if isinstance(actual_ps, list) else [actual_ps]
     actual = (
-        pd.DataFrame([casefile["NEMSPDCaseFile"]["NemSpdOutputs"]["PeriodSolution"]])
+        pd.DataFrame(actual_rows)
         .set_index("@Intervention")
         .stack(future_stack=True)
         .to_frame("actual")
@@ -313,8 +315,10 @@ def check_period_solution(
         .astype(float)
     )
 
+    estimated_ps = solution["PeriodSolution"]
+    estimated_rows = estimated_ps if isinstance(estimated_ps, list) else [estimated_ps]
     estimated = (
-        pd.DataFrame([solution["PeriodSolution"]])
+        pd.DataFrame(estimated_rows)
         .set_index("@Intervention")
         .stack(future_stack=True)
         .to_frame("estimated")

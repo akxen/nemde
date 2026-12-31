@@ -97,6 +97,8 @@ def make_trader(**overrides):
         "t3": None,
         "t4": None,
         "nemde_solution": None,
+        "what_if_current_mode": None,
+        "what_if_current_mode_time": None,
     }
     unknown = set(overrides) - set(Trader._fields)
     if unknown:

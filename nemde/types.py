@@ -278,6 +278,8 @@ class Trader(NamedTuple):
     t4: float | None
     # Used for backtesting and development (e.g. pinning solutions)
     nemde_solution: list[NEMDETraderSolution] | None
+    what_if_current_mode: int | None = None
+    what_if_current_mode_time: float | None = None
 
 
 class Region(NamedTuple):
@@ -383,6 +385,7 @@ class GenericConstraint(NamedTuple):
     nemde_solution: NEMDEConstraintSolution | None
     rhs_terms: tuple[RHSTerm, ...] = ()
     category: str = "1"
+    force_scada: bool = False
 
 
 class CaseParameters(NamedTuple):
@@ -520,6 +523,7 @@ class CaseData:
     P_TRADER_ENABLEMENT_MAX: dict[tuple[str, str, str | None], float]
     P_TRADER_EFFECTIVE_ENABLEMENT_MAX: dict[tuple[str, str, str | None], float]
     P_TRADER_EFFECTIVE_INITIAL_MW: dict[str, float | None]
+    P_TRADER_SCADA_INITIAL_MW: dict[str, float | None]
     P_TRADER_FCAS_EFFECTIVE_MAX_AVAIL: dict[tuple[str, str, str | None], float]
     P_TRADER_FCAS_AVAILABILITY_STATUS: dict[tuple[str, str, str | None], bool]
     P_TRADER_FCAS_BDU_GEN_REGULATION_LOWER_ENERGY_BOUND: dict[tuple[str, str], float]
@@ -534,6 +538,7 @@ class CaseData:
     P_INTERCONNECTOR_MNSP_STATUS: dict[str, str]
     P_INTERCONNECTOR_LOSS_SHARE: dict[str, float]
     P_INTERCONNECTOR_EFFECTIVE_INITIAL_MW: dict[str, float]
+    P_INTERCONNECTOR_SCADA_INITIAL_MW: dict[str, float]
     P_INTERCONNECTOR_INITIAL_LOSS_ESTIMATE: dict[str, float]
     P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_Y: dict[tuple[str, int], float]
     P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_X: dict[tuple[str, int], float]
