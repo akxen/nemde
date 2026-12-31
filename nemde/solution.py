@@ -26,16 +26,20 @@ def get_region_total_dispatch(m, region_id, trade_type):
 
 
 def get_region_fcas_price(model, region_id, trade_type) -> float:
-    """Extract regional FCAS shadow price from the region variable link constraint dual.
+    """Return the regional FCAS clearing price ($/MW).
 
-    By stationarity of V_GC_REGION[r, tt], dual[C_REGION_VARIABLE_LINK[r, tt]] equals
-    the factor-weighted sum of binding C_GENERIC_CONSTRAINT duals touching (r, tt).
-    Regions/services absent from S_GC_REGION_VARS have no generic constraint coupling
-    and therefore clear at 0.0 $/MW.
+    Reads the dual of C_REGION_VARIABLE_LINK[region_id, trade_type], which
+    equals the total shadow price of all binding FCAS/generic constraints
+    affecting this region and service (weighted by each constraint's factor).
+    It acts as the FCAS equivalent of C_POWER_BALANCE for energy.
+
+    If (region_id, trade_type) has no link constraint (absent from
+    S_GC_REGION_VARS), no generic constraint applies to it and it clears at 0.0.
     """
 
     if (region_id, trade_type) in model.C_REGION_VARIABLE_LINK:
         price = float(model.dual[model.C_REGION_VARIABLE_LINK[region_id, trade_type]])
+        # Normalize IEEE-754 -0.0 from the solver to 0.0
         return 0.0 if price == 0.0 else price
     return 0.0
 
