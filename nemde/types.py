@@ -162,6 +162,19 @@ FCAS_SOLUTION_TARGET_FIELDS: dict[TradeType, str] = {
     TradeType.L5RE: "@L5RegTarget",
 }
 
+FCAS_SOLUTION_PRICE_FIELDS: dict[TradeType, str] = {
+    TradeType.R1SE: "@R1Price",
+    TradeType.R6SE: "@R6Price",
+    TradeType.R60S: "@R60Price",
+    TradeType.R5MI: "@R5Price",
+    TradeType.R5RE: "@R5RegPrice",
+    TradeType.L1SE: "@L1Price",
+    TradeType.L6SE: "@L6Price",
+    TradeType.L60S: "@L60Price",
+    TradeType.L5MI: "@L5Price",
+    TradeType.L5RE: "@L5RegPrice",
+}
+
 TRADER_TARGET_KEYS: list[str] = [
     "ENERGY_TARGET",
     TradeType.R1SE.value,

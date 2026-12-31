@@ -11,6 +11,9 @@ from nemde.file_service import FileService
 from nemde.model_options import SolveOptions
 from nemde.report import build_html_report
 from nemde.run import run_model
+from nemde.types import FCAS_SOLUTION_PRICE_FIELDS
+
+FCAS_PRICE_FIELDS = tuple(FCAS_SOLUTION_PRICE_FIELDS.values())
 
 # pandas 2.2.2 false-positive: assign() on join() results triggers this despite
 # operating on a local copy with no intent to mutate the original. Fixed in 2.2.3.
@@ -117,6 +120,7 @@ CHECKS = {
             "@R60Dispatch",
             "@R6Dispatch",
             "@EnergyPrice",
+            *FCAS_PRICE_FIELDS,
         ),
         model_only_fields=(
             "@ClearedDemand",
@@ -359,6 +363,7 @@ class BacktestResult:
 SCORECARD_METRICS = (
     "region_max_err",
     "energy_price_max_err",
+    "fcas_price_max_err",
     "trader_max_err",
     "interconnect_max_err",
     "obj_rel_diff",
@@ -368,6 +373,7 @@ SCORECARD_METRICS = (
 SCORECARD_GATES = (
     "region",
     "energy_price",
+    "fcas_price",
     "trader",
     "interconnect",
     "objective",
@@ -406,6 +412,7 @@ def evaluate_solution(
     tolerance: float = 0.1,
     obj_rel_tolerance: float = 0.05,
     energy_price_tolerance: float = 1.0,
+    fcas_price_tolerance: float = 1.0,
     options: SolveOptions | None = None,
     build_html: bool = True,
 ) -> BacktestResult:
@@ -448,6 +455,12 @@ def evaluate_solution(
     )
     energy_price_within_tolerance = energy_price_max_err < energy_price_tolerance
 
+    fcas_price_diffs = region.comparison.loc[
+        lambda df_: df_["name"].isin(FCAS_PRICE_FIELDS), "actual_minus_estimated"
+    ].dropna()
+    fcas_price_max_err = float(fcas_price_diffs.abs().max()) if not fcas_price_diffs.empty else 0.0
+    fcas_price_within_tolerance = fcas_price_max_err < fcas_price_tolerance
+
     period_solution_comparison = check_period_solution(
         casefile=data, solution=solution, run_id=run_id, git_sha=git_sha
     )
@@ -468,6 +481,8 @@ def evaluate_solution(
         "region_max_err": region.max_err,
         "energy_price": energy_price_within_tolerance,
         "energy_price_max_err": energy_price_max_err,
+        "fcas_price": fcas_price_within_tolerance,
+        "fcas_price_max_err": fcas_price_max_err,
         "trader": trader.within_tolerance,
         "trader_max_err": trader.max_err,
         "interconnect": interconnector.within_tolerance,
@@ -479,6 +494,7 @@ def evaluate_solution(
         "passed": (
             region.within_tolerance
             and energy_price_within_tolerance
+            and fcas_price_within_tolerance
             and trader.within_tolerance
             and interconnector.within_tolerance
             and objective_within_tolerance
@@ -493,6 +509,7 @@ def evaluate_solution(
             tolerance=tolerance,
             obj_rel_tolerance=obj_rel_tolerance,
             energy_price_tolerance=energy_price_tolerance,
+            fcas_price_tolerance=fcas_price_tolerance,
             region_comparison=region.comparison,
             region_model_only=region.model_only,
             trader_comparison=trader.comparison,
@@ -513,6 +530,7 @@ def evaluate_solution(
             "mw": tolerance,
             "objective_rel": obj_rel_tolerance,
             "energy_price": energy_price_tolerance,
+            "fcas_price": fcas_price_tolerance,
         },
         "solver": solver_info,
         "gates": {
@@ -555,6 +573,7 @@ def run_backtest(
     tolerance: float = 0.1,
     obj_rel_tolerance: float = 0.05,
     energy_price_tolerance: float = 1.0,
+    fcas_price_tolerance: float = 1.0,
     options: SolveOptions | None = None,
     strip_outputs: bool = False,
 ) -> BacktestResult:
@@ -580,6 +599,7 @@ def run_backtest(
         tolerance=tolerance,
         obj_rel_tolerance=obj_rel_tolerance,
         energy_price_tolerance=energy_price_tolerance,
+        fcas_price_tolerance=fcas_price_tolerance,
         options=options,
     )
 
@@ -596,11 +616,12 @@ def _metric_stats(values: list[float]) -> dict[str, float | None]:
     }
 
 
-def _failure_rank(rec: dict) -> tuple[int, float, float, float, float]:
-    """Sort failing intervals first, then by largest energy-price / MW / objective error."""
+def _failure_rank(rec: dict) -> tuple[int, float, float, float, float, float]:
+    """Sort failing intervals first, then by largest price / MW / objective error."""
     return (
         0 if not rec.get("passed") else 1,
         -float(rec.get("energy_price_max_err") or 0.0),
+        -float(rec.get("fcas_price_max_err") or 0.0),
         -float(rec.get("trader_max_err") or 0.0),
         -float(rec.get("region_max_err") or 0.0),
         -float(rec.get("obj_rel_diff") or 0.0),
@@ -641,6 +662,7 @@ def build_scorecard(
             "failed_gates": [g for g in SCORECARD_GATES if not r.get(g)],
             "region_max_err": r.get("region_max_err"),
             "energy_price_max_err": r.get("energy_price_max_err"),
+            "fcas_price_max_err": r.get("fcas_price_max_err"),
             "trader_max_err": r.get("trader_max_err"),
             "interconnect_max_err": r.get("interconnect_max_err"),
             "obj_rel_diff": r.get("obj_rel_diff"),

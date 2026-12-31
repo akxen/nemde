@@ -36,6 +36,16 @@ def _synthetic_casefile_and_solution() -> tuple[dict, dict]:
         "@L60Dispatch": "15.0",
         "@L5Dispatch": "25.0",
         "@L5RegDispatch": "35.0",
+        "@R1Price": "0.25",
+        "@R6Price": "0.30",
+        "@R60Price": "0.15",
+        "@R5Price": "0.10",
+        "@R5RegPrice": "9.20",
+        "@L1Price": "0.05",
+        "@L6Price": "0.10",
+        "@L60Price": "0.28",
+        "@L5Price": "0.09",
+        "@L5RegPrice": "0.18",
     }
     ic_out = {
         "@InterconnectorID": "NSW1-QLD1",
@@ -121,7 +131,7 @@ def test_run_backtest_rejects_strip_outputs_with_target_pinning():
         )
 
 
-def test_evaluate_solution_computes_gates_without_html():
+def test_evaluate_solution_computes_gates_and_fcas_html_report():
     casefile, solution = _synthetic_casefile_and_solution()
     bt = evaluate_solution(casefile=casefile, solution=solution, git_sha="abc1234", build_html=False)
 
@@ -129,14 +139,43 @@ def test_evaluate_solution_computes_gates_without_html():
     assert bt.result["passed"] is True
     assert bt.result["casefile_id"] == "20251130001"
     assert bt.result["energy_price_max_err"] == 0.0
+    assert bt.result["fcas_price"] is True
+    assert bt.result["fcas_price_max_err"] == 0.0
     assert bt.result["obj_rel_diff"] == 0.0
 
     # Introduce an energy price error above tolerance
-    solution["RegionSolution"][0]["@EnergyPrice"] = "55.0"
-    bt_fail = evaluate_solution(casefile=casefile, solution=solution, build_html=False)
+    solution_energy = json.loads(json.dumps(solution))
+    solution_energy["RegionSolution"][0]["@EnergyPrice"] = "55.0"
+    bt_fail = evaluate_solution(casefile=casefile, solution=solution_energy, build_html=False)
     assert bt_fail.result["passed"] is False
     assert bt_fail.result["energy_price"] is False
     assert bt_fail.result["energy_price_max_err"] == 5.0
+
+    # Introduce an FCAS price error above tolerance and verify HTML report renders dedicated section
+    solution_fcas = json.loads(json.dumps(solution))
+    solution_fcas["RegionSolution"][0]["@R5RegPrice"] = "12.20"
+    bt_fcas = evaluate_solution(
+        casefile=casefile, solution=solution_fcas, fcas_price_tolerance=1.0, build_html=True
+    )
+    assert bt_fcas.result["passed"] is False
+    assert bt_fcas.result["fcas_price"] is False
+    assert bt_fcas.result["fcas_price_max_err"] == pytest.approx(3.0)
+    assert "<h2>FCAS prices</h2>" in bt_fcas.html_report
+    assert "FCAS price" in bt_fcas.html_report
+    assert "fcas-price-plot" in bt_fcas.html_report
+    assert "fcas-price-table" in bt_fcas.html_report
+
+
+def test_evaluate_solution_handles_missing_fcas_price_columns_in_older_casefiles():
+    casefile, solution = _synthetic_casefile_and_solution()
+    # 2021 casefiles do not publish @R1Price / @L1Price in NemSpdOutputs
+    del casefile["NEMSPDCaseFile"]["NemSpdOutputs"]["RegionSolution"][0]["@R1Price"]
+    del casefile["NEMSPDCaseFile"]["NemSpdOutputs"]["RegionSolution"][0]["@L1Price"]
+
+    bt = evaluate_solution(casefile=casefile, solution=solution, build_html=False)
+    assert bt.result["passed"] is True
+    assert bt.result["fcas_price"] is True
+    assert bt.result["fcas_price_max_err"] == 0.0
 
 
 def test_build_and_compare_scorecards():
@@ -146,11 +185,13 @@ def test_build_and_compare_scorecards():
             "passed": True,
             "region": True,
             "energy_price": True,
+            "fcas_price": True,
             "trader": True,
             "interconnect": True,
             "objective": True,
             "region_max_err": 0.01,
             "energy_price_max_err": 0.02,
+            "fcas_price_max_err": 0.05,
             "trader_max_err": 0.03,
             "interconnect_max_err": 0.01,
             "obj_rel_diff": 0.001,
@@ -161,11 +202,13 @@ def test_build_and_compare_scorecards():
             "passed": False,
             "region": True,
             "energy_price": False,
+            "fcas_price": False,
             "trader": True,
             "interconnect": True,
             "objective": True,
             "region_max_err": 0.02,
             "energy_price_max_err": 12.5,
+            "fcas_price_max_err": 4.2,
             "trader_max_err": 0.05,
             "interconnect_max_err": 0.02,
             "obj_rel_diff": 0.004,
@@ -173,8 +216,20 @@ def test_build_and_compare_scorecards():
         },
     ]
     curr_results = [
-        {**base_results[0], "passed": False, "energy_price": False, "energy_price_max_err": 4.0},
-        {**base_results[1], "passed": True, "energy_price": True, "energy_price_max_err": 0.1},
+        {
+            **base_results[0],
+            "passed": False,
+            "energy_price": False,
+            "energy_price_max_err": 4.0,
+        },
+        {
+            **base_results[1],
+            "passed": True,
+            "energy_price": True,
+            "fcas_price": True,
+            "energy_price_max_err": 0.1,
+            "fcas_price_max_err": 0.2,
+        },
     ]
 
     baseline = build_scorecard(base_results, git_sha="base111")
@@ -183,14 +238,16 @@ def test_build_and_compare_scorecards():
     assert baseline["total"] == 2
     assert baseline["passed"] == 1
     assert baseline["pass_rate"] == 0.5
+    assert baseline["gate_pass_counts"]["fcas_price"] == 1
     assert baseline["worst_cases"][0]["casefile_id"] == "20251130002"
-    assert baseline["worst_cases"][0]["failed_gates"] == ["energy_price"]
+    assert baseline["worst_cases"][0]["failed_gates"] == ["energy_price", "fcas_price"]
 
     diff = compare_scorecards(baseline, current)
     assert diff["shared_cases"] == 2
     assert diff["newly_passing"] == ["20251130002"]
     assert diff["newly_failing"] == ["20251130001"]
     assert diff["metric_deltas"]["energy_price_max_err"]["max"] == pytest.approx(-8.5)
+    assert diff["metric_deltas"]["fcas_price_max_err"]["max"] == pytest.approx(-4.0)
 
 
 def test_load_cases_file_and_resolve_paths(tmp_path):

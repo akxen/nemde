@@ -78,6 +78,7 @@ def _run_one_backtest(args: tuple) -> tuple[str, dict, list[dict]]:
         tolerance,
         obj_tolerance,
         energy_price_tolerance,
+        fcas_price_tolerance,
         options,
         strip_outputs,
     ) = args
@@ -91,6 +92,7 @@ def _run_one_backtest(args: tuple) -> tuple[str, dict, list[dict]]:
         tolerance=tolerance,
         obj_rel_tolerance=obj_tolerance,
         energy_price_tolerance=energy_price_tolerance,
+        fcas_price_tolerance=fcas_price_tolerance,
         options=options,
         strip_outputs=strip_outputs,
     )
@@ -133,6 +135,12 @@ def _run_one_backtest(args: tuple) -> tuple[str, dict, list[dict]]:
     default=1.0,
     show_default=True,
     help="Max allowed absolute error for energy price ($/MWh).",
+)
+@click.option(
+    "--fcas-price-tolerance",
+    default=1.0,
+    show_default=True,
+    help="Max allowed absolute error for regional FCAS prices ($/MW).",
 )
 @click.option(
     "--output-dir", default="data", show_default=True, help="Root directory for artefacts."
@@ -211,6 +219,7 @@ def main(
     tolerance: float,
     obj_tolerance: float,
     energy_price_tolerance: float,
+    fcas_price_tolerance: float,
     output_dir: str,
     strip_outputs: bool,
     scorecard_path: str | None,
@@ -251,7 +260,8 @@ def main(
         click.echo(
             f"\nRunning {len(casefile_paths)} casefile(s)  git={git_sha[:7] or 'unknown'}  "
             f"workers={workers}  strip_outputs={strip_outputs}  tolerance={tolerance}  "
-            f"obj_tolerance={obj_tolerance:.0%}  energy_price_tolerance={energy_price_tolerance}\n"
+            f"obj_tolerance={obj_tolerance:.0%}  energy_price_tolerance={energy_price_tolerance}  "
+            f"fcas_price_tolerance={fcas_price_tolerance}\n"
         )
 
     def sym(ok: bool) -> str:
@@ -265,6 +275,7 @@ def main(
             tolerance,
             obj_tolerance,
             energy_price_tolerance,
+            fcas_price_tolerance,
             options,
             strip_outputs,
         )
@@ -294,6 +305,10 @@ def main(
         click.echo(
             f"  Energy Price: {sym(result['energy_price'])} "
             f"{result['energy_price_max_err']:.4f} $/MWh"
+        )
+        click.echo(
+            f"  FCAS Price:   {sym(result['fcas_price'])} "
+            f"{result['fcas_price_max_err']:.4f} $/MW"
         )
         click.echo(f"  Trader:       {sym(result['trader'])} {result['trader_max_err']:.4f} MW")
         click.echo(

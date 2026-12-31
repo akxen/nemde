@@ -143,3 +143,22 @@ def test_public_package_exports():
         assert hasattr(nemde, symbol), f"Missing public export nemde.{symbol}"
 
 
+def test_get_region_fcas_price_extracts_dual_and_defaults_to_zero():
+    """get_region_fcas_price reads C_REGION_VARIABLE_LINK dual and returns 0.0 when absent."""
+    from types import SimpleNamespace
+
+    from nemde.solution import get_region_fcas_price
+
+    c_r6 = object()
+    c_l6 = object()
+    fake_model = SimpleNamespace(
+        C_REGION_VARIABLE_LINK={("NSW1", "R6SE"): c_r6, ("NSW1", "L6SE"): c_l6},
+        dual={c_r6: 1.49, c_l6: -0.0},
+    )
+
+    assert get_region_fcas_price(fake_model, "NSW1", "R6SE") == pytest.approx(1.49)
+    assert get_region_fcas_price(fake_model, "NSW1", "L6SE") == 0.0
+    assert get_region_fcas_price(fake_model, "TAS1", "R1SE") == 0.0
+
+
+
