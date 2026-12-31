@@ -1116,23 +1116,52 @@ def define_offer_constraints(m):
     # Bounds on quantity band variables for traders
     m.C_TRADER_OFFER = pyo.Constraint(m.S_TRADER_OFFERS, m.S_BANDS, rule=trader_offer_rule)
 
+    # Pre-IESS casefiles (e.g. 2021) populate @MaxAvail=0 on every semi-scheduled
+    # ENOF offer and cap semi-scheduled output solely via UIGF. Once semi-scheduled
+    # MaxAvail caps are active (2024/2025+, where semi-scheduled units submit
+    # positive MaxAvail), NEMDE enforces both MaxAvail and UIGF independently.
+    enforce_semi_dispatch_max_avail = any(
+        float(m.P_TRADER_MAX_AVAILABLE[i, "ENOF", None]) > 0.0
+        for i in m.S_TRADERS_SEMI_DISPATCH
+        if (i, "ENOF", None) in m.S_TRADER_OFFERS
+    )
+
     def trader_capacity_rule(m, i, j, k):
         """Constrain max available output"""
 
-        # UIGF constrains max output for semi-dispatchable plant
-        if (i in m.S_TRADERS_SEMI_DISPATCH) and (j == "ENOF"):
+        if (
+            not enforce_semi_dispatch_max_avail
+            and (i in m.S_TRADERS_SEMI_DISPATCH)
+            and (j == "ENOF")
+        ):
             return (
                 m.E_TRADER_TOTAL_OFFER[i, j, k]
                 <= m.P_TRADER_UIGF[i] + m.V_CV_TRADER_UIGF_SURPLUS[i, j]
             )
-        else:
-            return (
-                m.E_TRADER_TOTAL_OFFER[i, j, k]
-                <= m.P_TRADER_MAX_AVAILABLE[i, j, k] + m.V_CV_TRADER_CAPACITY[i, j, k]
-            )
+        return (
+            m.E_TRADER_TOTAL_OFFER[i, j, k]
+            <= m.P_TRADER_MAX_AVAILABLE[i, j, k] + m.V_CV_TRADER_CAPACITY[i, j, k]
+        )
 
     # Ensure dispatch is constrained by max available offer amount
     m.C_TRADER_MAX_AVAIL = pyo.Constraint(m.S_TRADER_OFFERS, rule=trader_capacity_rule)
+
+    def trader_uigf_rule(m, i, j, k):
+        """Constrain semi-scheduled generator energy output by UIGF in addition to MaxAvail."""
+
+        if (
+            enforce_semi_dispatch_max_avail
+            and (i in m.S_TRADERS_SEMI_DISPATCH)
+            and (j == "ENOF")
+            and (i in m.P_TRADER_UIGF.keys())
+        ):
+            return (
+                m.E_TRADER_TOTAL_OFFER[i, j, k]
+                <= m.P_TRADER_UIGF[i] + m.V_CV_TRADER_UIGF_SURPLUS[i, j]
+            )
+        return pyo.Constraint.Skip
+
+    m.C_TRADER_UIGF = pyo.Constraint(m.S_TRADER_OFFERS, rule=trader_uigf_rule)
 
     def mnsp_total_offer_rule(m, i, j):
         """Link quantity band offers to total offer made by MNSP for each offer type"""
