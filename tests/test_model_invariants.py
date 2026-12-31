@@ -161,4 +161,81 @@ def test_get_region_fcas_price_extracts_dual_and_defaults_to_zero():
     assert get_region_fcas_price(fake_model, "TAS1", "R1SE") == 0.0
 
 
+def test_fast_start_wdr_without_current_mode_skips_inflexibility_profile():
+    """Fast-start WDR units missing CurrentMode/CurrentModeTime (e.g. DRXNAD01 in
+    20251130241) must skip C_TRADER_INFLEXIBILITY_PROFILE cleanly without crashing."""
+    fs = LocalFileService(params={"output_dir": str(DATA_DIR)})
+    fixture_2024 = Path("input/NemSpdOutputs_20240701_loaded/NEMSPDOutputs_2024070100100.loaded")
+    case = construct_case(data=fs.load_artefact(fixture_2024))
+
+    wdr_id = next(t for t in case.S_TRADERS if case.P_TRADER_TYPE[t] == "WDR")
+    if wdr_id not in case.S_TRADER_FAST_START:
+        case.S_TRADER_FAST_START.append(wdr_id)
+    case.P_TRADER_MIN_LOADING_MW[wdr_id] = 0.0
+    case.P_TRADER_T1[wdr_id] = 0.0
+    case.P_TRADER_T2[wdr_id] = 0.0
+    case.P_TRADER_T3[wdr_id] = 0.0
+    case.P_TRADER_T4[wdr_id] = 0.0
+    case.P_TRADER_CURRENT_MODE.pop(wdr_id, None)
+    case.P_TRADER_CURRENT_MODE_TIME.pop(wdr_id, None)
+
+    m = construct_model(data=case)
+    assert wdr_id not in m.C_TRADER_INFLEXIBILITY_PROFILE
+    assert wdr_id not in m.P_TRADER_CURRENT_MODE.sparse_keys()
+
+    from nemde.solution import get_trader_solution
+
+    for v in m.component_objects(pyo.Var, active=True):
+        for vd in v.values():
+            vd.set_value(0.0)
+    sol = get_trader_solution(model=m, trader_id=wdr_id)
+    assert "@FSTargetMode" not in sol
+
+
+def test_solve_case_propagates_starting_fast_start_units_into_second_pass_model(monkeypatch):
+    """_solve_case must propagate pass-1 starting fast-start units into CaseData before
+    constructing model_2 so C_TRADER_INFLEXIBILITY_PROFILE bakes in mode=1 rather than 0."""
+    import nemde.run as run_mod
+    from nemde.model_options import SolveOptions
+
+    cf = LocalFileService(params={"output_dir": str(DATA_DIR)}).load_artefact(FIXTURE_2021)
+    case = construct_case(data=cf)
+
+    fs_unit = case.S_TRADER_FAST_START[0]
+    case.P_TRADER_CURRENT_MODE[fs_unit] = 0
+    case.P_TRADER_CURRENT_MODE_TIME[fs_unit] = 0.0
+    case.P_TRADER_T1[fs_unit] = 2.0
+    case.P_TRADER_T2[fs_unit] = 10.0
+    case.P_TRADER_MIN_LOADING_MW[fs_unit] = 40.0
+
+    captured = {}
+    fake_info = {"termination_condition": "optimal", "solver_status": "ok", "solve_seconds": 0.1}
+
+    monkeypatch.setattr(
+        run_mod,
+        "solve_without_inflexibility_profile",
+        lambda **_kwargs: ([fs_unit], fake_info),
+    )
+
+    def _capture_pass2(model, starting, **_kwargs):
+        captured["model_2"] = model
+        captured["starting"] = starting
+        for v in model.component_objects(pyo.Var, active=True):
+            for vd in v.values():
+                vd.set_value(0.0)
+        for c in model.component_data_objects(pyo.Constraint, active=True):
+            model.dual[c] = 0.0
+        return fake_info
+
+    monkeypatch.setattr(run_mod, "solve_with_inflexibility_profile", _capture_pass2)
+
+    run_mod._solve_case(serialized_case=case, options=SolveOptions(tie_breaking=False))
+    m2 = captured["model_2"]
+    row = m2.C_TRADER_INFLEXIBILITY_PROFILE[fs_unit]
+    assert row.equality
+    # Mode 1, time 0 -> 3 min into T2=10 at MinLoading=40 -> 12 MW startup profile (not 0 MW).
+    assert abs(float(pyo.value(row.body))) == pytest.approx(12.0)
+
+
+
 
