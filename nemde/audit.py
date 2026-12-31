@@ -15,12 +15,14 @@ import click
 
 from nemde.case_builder import construct_case
 from nemde.file_service import LocalFileService
+from nemde.io import get_generic_constraint_objects
 from nemde.model import (
     construct_model,
     get_lower_slope_coefficient,
     get_upper_slope_coefficient,
 )
 from nemde.model_options import SolveOptions
+from nemde.rpn import build_rpn_context, evaluate_generic_constraint_rhs
 from nemde.run import SolveFailure, make_solver, solve_pass
 from nemde.solution import get_nonzero_constraint_violations
 from nemde.types import FCAS_SOLUTION_TARGET_FIELDS, CaseData, TradeType
@@ -193,12 +195,48 @@ def check_fcas_at_nemde_targets(
     return {"passed": not violations, "count": len(violations), "violations": violations}
 
 
+def check_rpn_rhs(casefile: dict, tol: float = 1e-3) -> dict:
+    """Compare RPN-evaluated generic constraint RHS values against ConstraintSolution/@RHS."""
+    rpn_context = build_rpn_context(casefile)
+    generic_constraints = get_generic_constraint_objects(casefile)
+    eq_cache: dict[str, float] = {}
+    checked = 0
+    max_err = 0.0
+    mismatches = []
+    for gc in generic_constraints:
+        if gc.intervention != "0" or gc.nemde_solution is None:
+            continue
+        estimated = evaluate_generic_constraint_rhs(gc, rpn_context, equation_cache=eq_cache)
+        actual = gc.nemde_solution.rhs_solution
+        err = abs(estimated - actual)
+        checked += 1
+        max_err = max(max_err, err)
+        if err > tol:
+            mismatches.append(
+                {
+                    "constraint_id": gc.constraint_id,
+                    "actual": round(actual, 5),
+                    "estimated": round(estimated, 5),
+                    "diff": round(estimated - actual, 5),
+                }
+            )
+    return {
+        "passed": not mismatches,
+        "checked": checked,
+        "mismatch_count": len(mismatches),
+        "max_err": round(max_err, 6),
+        "mismatches": mismatches,
+    }
+
+
 def audit_casefile(
     casefile: dict,
     pin: bool = False,
     solver_time_limit: int = 60,
     fixed_demand_tol: float = 0.01,
     fcas_tol: float = 0.05,
+    check_rpn: bool = False,
+    rpn_tol: float = 1e-3,
 ) -> dict:
     """Run fast algebraic checks (and optional pinned-target LP solve) on one casefile."""
     case_id = casefile["NEMSPDCaseFile"]["NemSpdInputs"]["Case"]["@CaseID"]
@@ -226,6 +264,11 @@ def audit_casefile(
         "passed": fd_check["passed"] and fcas_check["passed"],
     }
 
+    if check_rpn:
+        rpn_check = check_rpn_rhs(casefile, tol=rpn_tol)
+        report["rpn_rhs"] = rpn_check
+        report["passed"] = report["passed"] and rpn_check["passed"]
+
     if pin:
         opt, solver_options = make_solver(solver_time_limit)
         solver_options["loglevel"] = 0
@@ -249,6 +292,18 @@ def audit_casefile(
 @click.option("--max", "max_casefiles", default=10, show_default=True)
 @click.option("--output-dir", default="data", show_default=True)
 @click.option(
+    "--check-rpn",
+    is_flag=True,
+    help="Compare RPN-evaluated generic constraint RHS values against ConstraintSolution/@RHS.",
+)
+@click.option(
+    "--rpn-tol",
+    default=1e-3,
+    show_default=True,
+    type=float,
+    help="Max allowed absolute RHS error for --check-rpn.",
+)
+@click.option(
     "--pin",
     is_flag=True,
     help="Also run a single-pass LP solve with energy + FCAS targets pinned to NEMDE's "
@@ -260,6 +315,8 @@ def main(
     pattern: str,
     max_casefiles: int,
     output_dir: str,
+    check_rpn: bool,
+    rpn_tol: float,
     pin: bool,
     solver_time_limit: int,
     as_json: bool,
@@ -276,17 +333,37 @@ def main(
     reports = []
     for relative_path in relative_paths:
         casefile = file_service.load_artefact(relative_path=relative_path)
-        rep = audit_casefile(casefile, pin=pin, solver_time_limit=solver_time_limit)
+        rep = audit_casefile(
+            casefile,
+            pin=pin,
+            solver_time_limit=solver_time_limit,
+            check_rpn=check_rpn,
+            rpn_tol=rpn_tol,
+        )
         reports.append(rep)
         if not as_json:
             status = (
                 click.style("PASS", fg="green") if rep["passed"] else click.style("FAIL", fg="red")
             )
+            rpn_part = ""
+            if check_rpn and "rpn_rhs" in rep:
+                rc = rep["rpn_rhs"]
+                rpn_part = (
+                    f"  rpn_rhs={rc['checked'] - rc['mismatch_count']}/{rc['checked']}"
+                    f" (max_err={rc['max_err']:.5f})"
+                )
             click.echo(
                 f"{rep['casefile_id']}  {status}  "
                 f"fixed_demand_max_err={rep['fixed_demand']['max_err']:.4f} MW  "
                 f"fcas_viols={rep['fcas_algebraic']['count']}"
+                f"{rpn_part}"
             )
+            if check_rpn and "rpn_rhs" in rep and rep["rpn_rhs"]["mismatches"]:
+                for mm in rep["rpn_rhs"]["mismatches"][:10]:
+                    click.echo(
+                        f"    RHS {mm['constraint_id']}: est={mm['estimated']} "
+                        f"act={mm['actual']} diff={mm['diff']}"
+                    )
             if pin and "pinned_solve" in rep:
                 ps = rep["pinned_solve"]
                 if ps["status"] == "optimal":

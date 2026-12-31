@@ -363,6 +363,16 @@ class NEMDEConstraintSolution(NamedTuple):
     rhs_solution: float
 
 
+class RHSTerm(NamedTuple):
+    term_id: int
+    spd_id: str
+    spd_type: str
+    multiplier: float
+    default: float
+    operation: str | None = None
+    group_term: int | None = None
+
+
 class GenericConstraint(NamedTuple):
     constraint_id: str
     intervention: str
@@ -371,6 +381,7 @@ class GenericConstraint(NamedTuple):
     lhs_factor_collection: LHSFactorCollection
     rhs: float
     nemde_solution: NEMDEConstraintSolution | None
+    rhs_terms: tuple[RHSTerm, ...] = ()
 
 
 class CaseParameters(NamedTuple):

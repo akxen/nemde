@@ -168,7 +168,9 @@ class TestStrictScalarParsing:
 
 
 class TestWithoutNemSpdOutputs:
-    def test_construct_case_without_outputs_warns_and_falls_back(self, case_file, caplog):
+    def test_construct_case_without_outputs_evaluates_rpn_rhs_without_warning(
+        self, case_file, caplog
+    ):
         import copy
         import logging
 
@@ -180,7 +182,9 @@ class TestWithoutNemSpdOutputs:
 
         assert result.P_TRADER_TARGET == {}
         assert result.P_GC_RHS
-        assert any("GenericConstraintPeriod/@RHS" in rec.message for rec in caplog.records)
+        assert not caplog.records
+        with_outputs = construct_case(data=case_file, mode="pricing")
+        assert result.P_GC_RHS == with_outputs.P_GC_RHS
 
     def test_pinning_without_outputs_raises_clear_error(self, case_file):
         import copy
