@@ -651,84 +651,84 @@
    "@ConstraintID": "DATASNAP_DFS_LS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10056.297134
+   "@RHS": 10056.297134399414
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_NCAN",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10334.266632
+   "@RHS": 10334.266632080078
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_NCWEST",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10468.520325
+   "@RHS": 10468.520324707031
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_NNTH",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10521.794189
+   "@RHS": 10521.794189453125
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_NSYD",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 14149.588379
+   "@RHS": 14149.58837890625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_QCEN",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10997.766235
+   "@RHS": 10997.766235351562
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_QCIND",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10866.48877
+   "@RHS": 10866.48876953125
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_QFNQ",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10224.301956
+   "@RHS": 10224.301956176758
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_QNTH",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10806.161682
+   "@RHS": 10806.161682128906
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_QROSS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10460.962753
+   "@RHS": 10460.962753295898
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_QSTHE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12438.646484
+   "@RHS": 12438.646484375
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_QSTHW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11778.779297
+   "@RHS": 11778.779296875
   },
   {
    "@CaseID": "20251130226",
@@ -777,70 +777,70 @@
    "@ConstraintID": "DATASNAP_DFS_Q_TAMR",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10312.101563
+   "@RHS": 10312.1015625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_Q_TAMR2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10312.101563
+   "@RHS": 10312.1015625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_SADL",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10649.21283
+   "@RHS": 10649.212829589844
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_SNTH",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10222.544601
+   "@RHS": 10222.54460144043
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_SRIV",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10036.973812
+   "@RHS": 10036.973812103271
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_SSE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10088.154907
+   "@RHS": 10088.154907226562
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_SWNSW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10377.158478
+   "@RHS": 10377.158477783203
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_TNTH",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10112.907028
+   "@RHS": 10112.907028198242
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_TNWEST",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10129.048386
+   "@RHS": 10129.048385620117
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_TWCST",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10063.728371
+   "@RHS": 10063.728370666504
   },
   {
    "@CaseID": "20251130226",
@@ -875,7 +875,7 @@
    "@ConstraintID": "DATASNAP_DFS_T_PMHA3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10150.085938
+   "@RHS": 10150.0859375
   },
   {
    "@CaseID": "20251130226",
@@ -889,63 +889,63 @@
    "@ConstraintID": "DATASNAP_DFS_T_SHPM",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10384.601563
+   "@RHS": 10384.6015625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_T_TATU",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10123.972656
+   "@RHS": 10123.97265625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_T_WALE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10135.824219
+   "@RHS": 10135.82421875
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_VIC_SG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10687.859314
+   "@RHS": 10687.859313964844
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_VMEL",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 13048.016357
+   "@RHS": 13048.01635742188
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_DFS_V_BABE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10429.445313
+   "@RHS": 10429.4453125
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_N_AR_LS_TE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10265.44392
+   "@RHS": 10265.44391960907
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_N_MUSW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10152.803848
+   "@RHS": 10152.803848266602
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DATASNAP_N_TAM",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10074.069676
+   "@RHS": 10074.069676399231
   },
   {
    "@CaseID": "20251130226",
@@ -1015,7 +1015,7 @@
    "@ConstraintID": "DATASNAP_TE_967_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10022.200001
+   "@RHS": 10022.20000076294
   },
   {
    "@CaseID": "20251130226",
@@ -1218,7 +1218,7 @@
    "@ConstraintID": "DSNAP_DFS_V_BABE_5M",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10427.792175
+   "@RHS": 10427.792175292969
   },
   {
    "@CaseID": "20251130226",
@@ -1232,7 +1232,7 @@
    "@ConstraintID": "DSNAP_DFS_V_BAML_5M",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10599.264221
+   "@RHS": 10599.264221191406
   },
   {
    "@CaseID": "20251130226",
@@ -1288,21 +1288,21 @@
    "@ConstraintID": "DSNAP_INFO_NSW_INER",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 36875.521851
+   "@RHS": 36875.521850585894
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_INFO_QLD_INER",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 37883.200073
+   "@RHS": 37883.2000732422
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_INFO_SA_INER",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 15331.999969
+   "@RHS": 15331.99996948242
   },
   {
    "@CaseID": "20251130226",
@@ -1316,56 +1316,56 @@
    "@ConstraintID": "DSNAP_INFO_TAS_INER",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 16382.150269
+   "@RHS": 16382.150268554691
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_INFO_TNTH_INER",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 13585.94017
+   "@RHS": 13585.94017028809
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_INFO_VIC_INER",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 22673.200989
+   "@RHS": 22673.200988769502
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_N::N_NIL_LTWG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10750.223765
+   "@RHS": 10750.223764964223
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_N>>NIL_85_86_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11815.819817
+   "@RHS": 11815.819817244064
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_N>>NIL_86_85_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11733.437621
+   "@RHS": 11733.437621417725
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_Q>>MITUM",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12468.937216
+   "@RHS": 12468.937215878153
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_Q>WOGP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12147.528855
+   "@RHS": 12147.528855448143
   },
   {
    "@CaseID": "20251130226",
@@ -1379,14 +1379,14 @@
    "@ConstraintID": "DSNAP_RACOMIL_GEN",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10007.538169
+   "@RHS": 10007.538168907166
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_SA_ROCOF",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 9997.414151
+   "@RHS": 9997.41415149671
   },
   {
    "@CaseID": "20251130226",
@@ -1400,14 +1400,14 @@
    "@ConstraintID": "DSNAP_TABMILL2_GEN",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10016.200001
+   "@RHS": 10016.20000076294
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_T_TV_BL_DYN",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10499.899994
+   "@RHS": 10499.899993896484
   },
   {
    "@CaseID": "20251130226",
@@ -1421,63 +1421,63 @@
    "@ConstraintID": "DSNAP_V^^_NIL_SWVIC1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12334.97892
+   "@RHS": 12334.978919855399
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_V^^_NIL_SWVIC2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12349.440086
+   "@RHS": 12349.440086110046
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_V^^_NIL_SWVIC3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12454.699326
+   "@RHS": 12454.69932614649
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "DSNAP_V^^_NIL_SWVIC4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12460.802411
+   "@RHS": 12460.80241062056
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "D_I+BIP_ML2_L1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9993.81259
+   "@RHS": -9993.81259021954
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "D_I+NIL_MG2_R1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9667.352242
+   "@RHS": -9667.352242126553
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "D_T+NIL_BB_TG_R1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9991.043826
+   "@RHS": -9991.043826262681
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "D_T+NIL_MG_R1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9965.704829
+   "@RHS": -9965.704829368753
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "D_T+NIL_MG_RECL_R1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9961.972447
+   "@RHS": -9961.972447248143
   },
   {
    "@CaseID": "20251130226",
@@ -1491,14 +1491,14 @@
    "@ConstraintID": "D_T+NIL_ML_RECL_L1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9993.164042
+   "@RHS": -9993.16404204066
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "D_T+NIL_TL_L1_DS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -19951.96944
+   "@RHS": -19951.969440033492
   },
   {
    "@CaseID": "20251130226",
@@ -1512,42 +1512,42 @@
    "@ConstraintID": "D_V_HEYWOOD_OFGS_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10654.272918
+   "@RHS": 10654.272917837576
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "D_V_HEYWOOD_OFGS_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10653.810868
+   "@RHS": 10653.8108676
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+BIP_ML_L1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 54.166876
+   "@RHS": 54.166876346093396
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+BIP_ML_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 373.211923
+   "@RHS": 373.21192252416785
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+BIP_ML_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 304.508043
+   "@RHS": 304.50804305891234
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+BIP_ML_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 304.508043
+   "@RHS": 304.50804305891234
   },
   {
    "@CaseID": "20251130226",
@@ -1561,21 +1561,21 @@
    "@ConstraintID": "F_I+GFT_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 32.336621
+   "@RHS": 32.336621163083855
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+GFT_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -134.509849
+   "@RHS": -134.50984854599363
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+GFT_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -36.367258
+   "@RHS": -36.367258302171635
   },
   {
    "@CaseID": "20251130226",
@@ -1596,21 +1596,21 @@
    "@ConstraintID": "F_I+MREH_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -29.443107
+   "@RHS": -29.443106772707146
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+MREH_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -196.289576
+   "@RHS": -196.28957648178465
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+MREH_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -98.146986
+   "@RHS": -98.14698623796264
   },
   {
    "@CaseID": "20251130226",
@@ -1624,21 +1624,21 @@
    "@ConstraintID": "F_I+NIL_APD_TL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 506.656884
+   "@RHS": 506.65688407201986
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+NIL_APD_TL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 339.810414
+   "@RHS": 339.81041436294237
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+NIL_APD_TL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 437.953005
+   "@RHS": 437.95300460676435
   },
   {
    "@CaseID": "20251130226",
@@ -1652,49 +1652,49 @@
    "@ConstraintID": "F_I+NIL_ERB_TL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -29.443107
+   "@RHS": -29.443106772707146
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+NIL_ERB_TL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -196.289576
+   "@RHS": -196.28957648178465
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+NIL_ERB_TL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -98.146986
+   "@RHS": -98.14698623796264
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+NIL_MG_R1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 406.448355
+   "@RHS": 406.44835510515185
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+NIL_MG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 690.160773
+   "@RHS": 690.1607732272928
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+NIL_MG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 621.456894
+   "@RHS": 621.4568937620373
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+NIL_MG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 621.456894
+   "@RHS": 621.4568937620373
   },
   {
    "@CaseID": "20251130226",
@@ -1708,21 +1708,21 @@
    "@ConstraintID": "F_I+NIL_MREH_TL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -29.443107
+   "@RHS": -29.443106772707146
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+NIL_MREH_TL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -196.289576
+   "@RHS": -196.28957648178465
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+NIL_MREH_TL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -98.146986
+   "@RHS": -98.14698623796264
   },
   {
    "@CaseID": "20251130226",
@@ -1743,21 +1743,21 @@
    "@ConstraintID": "F_I+TTS_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -29.443107
+   "@RHS": -29.443106772707146
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+TTS_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -196.289576
+   "@RHS": -196.28957648178465
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_I+TTS_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -98.146986
+   "@RHS": -98.14698623796264
   },
   {
    "@CaseID": "20251130226",
@@ -1771,49 +1771,49 @@
    "@ConstraintID": "F_MAIN++APD_TL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 47.107214
+   "@RHS": 47.107213771580405
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++APD_TL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -119.73519
+   "@RHS": -119.73518964291702
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++APD_TL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -21.592599
+   "@RHS": -21.592599399095008
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++BIP_ML_L1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -380.132198
+   "@RHS": -380.13219788147336
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++BIP_ML_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -86.337748
+   "@RHS": -86.33774777627161
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++BIP_ML_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -155.037561
+   "@RHS": -155.03756094694705
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++BIP_ML_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -155.037561
+   "@RHS": -155.03756094694705
   },
   {
    "@CaseID": "20251130226",
@@ -1827,21 +1827,21 @@
    "@ConstraintID": "F_MAIN++ERB_TL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -488.992777
+   "@RHS": -488.9927770731466
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++ERB_TL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -655.83518
+   "@RHS": -655.835180487644
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++ERB_TL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -557.69259
+   "@RHS": -557.692590243822
   },
   {
    "@CaseID": "20251130226",
@@ -1855,21 +1855,21 @@
    "@ConstraintID": "F_MAIN++GFT_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 82.336951
+   "@RHS": 82.3369508626444
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++GFT_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -84.505453
+   "@RHS": -84.50545255185301
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++GFT_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 13.637138
+   "@RHS": 13.637137691968988
   },
   {
    "@CaseID": "20251130226",
@@ -1890,21 +1890,21 @@
    "@ConstraintID": "F_MAIN++MREH_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 20.557223
+   "@RHS": 20.5572229268534
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++MREH_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -146.28518
+   "@RHS": -146.28518048764403
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++MREH_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -48.14259
+   "@RHS": -48.14259024382201
   },
   {
    "@CaseID": "20251130226",
@@ -1918,91 +1918,91 @@
    "@ConstraintID": "F_MAIN++MREH_TL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -488.992777
+   "@RHS": -488.9927770731466
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++MREH_TL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -655.83518
+   "@RHS": -655.835180487644
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++MREH_TL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -557.69259
+   "@RHS": -557.692590243822
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++NIL_BL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -159.442777
+   "@RHS": -159.4427770731466
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++NIL_BL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -196.28518
+   "@RHS": -196.28518048764403
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++NIL_BL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -98.14259
+   "@RHS": -98.14259024382201
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++NIL_BL_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10159.442777
+   "@RHS": -10159.442777073147
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++NIL_BL_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10196.28518
+   "@RHS": -10196.285180487645
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++NIL_BL_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10098.14259
+   "@RHS": -10098.142590243822
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++NIL_MG_R1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 495.289969
+   "@RHS": 495.2899690543548
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++NIL_MG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 740.161103
+   "@RHS": 740.1611029268533
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++NIL_MG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 671.46129
+   "@RHS": 671.461289756178
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++NIL_MG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 671.46129
+   "@RHS": 671.461289756178
   },
   {
    "@CaseID": "20251130226",
@@ -2023,21 +2023,21 @@
    "@ConstraintID": "F_MAIN++TTS_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 20.557223
+   "@RHS": 20.5572229268534
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++TTS_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -146.28518
+   "@RHS": -146.28518048764403
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN++TTS_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -48.14259
+   "@RHS": -48.14259024382201
   },
   {
    "@CaseID": "20251130226",
@@ -2051,49 +2051,49 @@
    "@ConstraintID": "F_MAIN+APD_TL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9493.342786
+   "@RHS": -9493.342786228419
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+APD_TL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9660.18519
+   "@RHS": -9660.185189642916
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+APD_TL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9562.042599
+   "@RHS": -9562.042599399096
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+BIP_ML_L1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9920.582198
+   "@RHS": -9920.582197881473
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+BIP_ML_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9626.787748
+   "@RHS": -9626.787747776272
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+BIP_ML_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9695.487561
+   "@RHS": -9695.487560946947
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+BIP_ML_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9695.487561
+   "@RHS": -9695.487560946947
   },
   {
    "@CaseID": "20251130226",
@@ -2107,21 +2107,21 @@
    "@ConstraintID": "F_MAIN+ERB_TL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10029.442777
+   "@RHS": -10029.442777073147
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+ERB_TL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10196.28518
+   "@RHS": -10196.285180487645
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+ERB_TL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10098.14259
+   "@RHS": -10098.142590243822
   },
   {
    "@CaseID": "20251130226",
@@ -2135,21 +2135,21 @@
    "@ConstraintID": "F_MAIN+GFT_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9967.663049
+   "@RHS": -9967.663049137356
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+GFT_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10134.505453
+   "@RHS": -10134.505452551854
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+GFT_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10036.362862
+   "@RHS": -10036.362862308031
   },
   {
    "@CaseID": "20251130226",
@@ -2170,21 +2170,21 @@
    "@ConstraintID": "F_MAIN+MREH_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10029.442777
+   "@RHS": -10029.442777073147
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+MREH_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10196.28518
+   "@RHS": -10196.285180487645
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+MREH_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10098.14259
+   "@RHS": -10098.142590243822
   },
   {
    "@CaseID": "20251130226",
@@ -2198,21 +2198,21 @@
    "@ConstraintID": "F_MAIN+MREH_TL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10029.442777
+   "@RHS": -10029.442777073147
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+MREH_TL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10196.28518
+   "@RHS": -10196.285180487645
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+MREH_TL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10098.14259
+   "@RHS": -10098.142590243822
   },
   {
    "@CaseID": "20251130226",
@@ -2233,28 +2233,28 @@
    "@ConstraintID": "F_MAIN+NIL_MG_R1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9554.710031
+   "@RHS": -9554.710030945645
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+NIL_MG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9309.838897
+   "@RHS": -9309.838897073147
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+NIL_MG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9378.53871
+   "@RHS": -9378.538710243822
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+NIL_MG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9378.53871
+   "@RHS": -9378.538710243822
   },
   {
    "@CaseID": "20251130226",
@@ -2275,273 +2275,273 @@
    "@ConstraintID": "F_MAIN+TTS_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10029.442777
+   "@RHS": -10029.442777073147
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+TTS_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10196.28518
+   "@RHS": -10196.285180487645
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_MAIN+TTS_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10098.14259
+   "@RHS": -10098.142590243822
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++GTTE_TL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1.28023
+   "@RHS": 1.2802303170715348
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++GTTE_TL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 51.276164
+   "@RHS": 51.27616402249146
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++GTTE_TL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 51.276164
+   "@RHS": 51.27616402249146
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_BB_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -509.55033
+   "@RHS": -509.55032969956056
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_BB_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -459.554396
+   "@RHS": -459.55439599414063
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_BB_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -459.554396
+   "@RHS": -459.55439599414063
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_BLSPS_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -20050.00043
+   "@RHS": -20050.00042969956
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_BLSPS_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -20000.004496
+   "@RHS": -20000.00449599414
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_BLSPS_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -20000.004496
+   "@RHS": -20000.00449599414
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_BLSPS_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10050.00043
+   "@RHS": -10050.00042969956
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_BLSPS_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10000.004496
+   "@RHS": -10000.00449599414
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_BLSPS_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10000.004496
+   "@RHS": -10000.00449599414
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_CHWF_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -459.554396
+   "@RHS": -459.55439599414063
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_GHWF_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -459.554396
+   "@RHS": -459.55439599414063
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_MG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -367.080771
+   "@RHS": -367.08077098374054
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_MG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -317.084837
+   "@RHS": -317.0848372783206
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_MG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -317.084837
+   "@RHS": -317.0848372783206
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_MG_RECL_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -364.406928
+   "@RHS": -364.4069275999516
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_MG_RECL_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -314.410994
+   "@RHS": -314.41099389453166
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_MG_RECL_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -314.410994
+   "@RHS": -314.41099389453166
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_ML_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 119.262175
+   "@RHS": 119.26217487807645
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_ML_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 169.258109
+   "@RHS": 169.25810858349638
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_ML_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 169.258109
+   "@RHS": 169.25810858349638
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_ML_RECL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 139.600699
+   "@RHS": 139.60069874282246
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_ML_RECL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 189.596632
+   "@RHS": 189.5966324482424
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_ML_RECL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 189.596632
+   "@RHS": 189.5966324482424
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_MRWF_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -459.554396
+   "@RHS": -459.55439599414063
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_TL_L5_DS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9825.400324
+   "@RHS": -9825.400323596044
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_TL_L60_DS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9775.40439
+   "@RHS": -9775.404389890624
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_TL_L6_DS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9775.40439
+   "@RHS": -9775.404389890624
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_WF_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -490.912959
+   "@RHS": -490.91295863632814
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_WF_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -440.917025
+   "@RHS": -440.9170249309082
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T++NIL_WNWF_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -446.754397
+   "@RHS": -446.75439675708014
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+GTTE_TL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10048.71977
+   "@RHS": -10048.719769682928
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+GTTE_TL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9998.723836
+   "@RHS": -9998.72383597751
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+GTTE_TL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9998.723836
+   "@RHS": -9998.72383597751
   },
   {
    "@CaseID": "20251130226",
@@ -2555,189 +2555,189 @@
    "@ConstraintID": "F_T+NIL_BB_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10050.00033
+   "@RHS": -10050.00032969956
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_BB_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10000.004396
+   "@RHS": -10000.004395994141
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_BB_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10000.004396
+   "@RHS": -10000.004395994141
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_CHWF_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10000.004396
+   "@RHS": -10000.004395994141
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_FCSPS_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -15.00033
+   "@RHS": -15.000329699560545
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_FCSPS_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 34.995604
+   "@RHS": 34.99560400585938
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_FCSPS_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 34.995604
+   "@RHS": 34.99560400585938
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_GHWF_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10000.004396
+   "@RHS": -10000.004395994141
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_MG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9907.530771
+   "@RHS": -9907.53077098374
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_MG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9857.534837
+   "@RHS": -9857.534837278321
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_MG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9857.534837
+   "@RHS": -9857.534837278321
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_MG_RECL_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9904.856928
+   "@RHS": -9904.85692759995
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_MG_RECL_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9854.860994
+   "@RHS": -9854.860993894532
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_MG_RECL_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9854.860994
+   "@RHS": -9854.860993894532
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_ML_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9930.737825
+   "@RHS": -9930.737825121923
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_ML_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9880.741891
+   "@RHS": -9880.741891416503
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_ML_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9880.741891
+   "@RHS": -9880.741891416503
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_ML_RECL_L5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9910.399301
+   "@RHS": -9910.399301257177
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_ML_RECL_L6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9860.403368
+   "@RHS": -9860.403367551758
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_ML_RECL_L60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9860.403368
+   "@RHS": -9860.403367551758
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_MRWF_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10000.004396
+   "@RHS": -10000.004395994141
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_TL_L5_DS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -19875.400324
+   "@RHS": -19875.400323596044
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_TL_L60_DS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -19825.40439
+   "@RHS": -19825.404389890624
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_TL_L6_DS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -19825.40439
+   "@RHS": -19825.404389890624
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_WF_TG_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10031.362959
+   "@RHS": -10031.362958636328
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_WF_TG_R60",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9981.367025
+   "@RHS": -9981.367024930909
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "F_T+NIL_WNWF_TG_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -9987.204397
+   "@RHS": -9987.20439675708
   },
   {
    "@CaseID": "20251130226",
@@ -2765,7 +2765,7 @@
    "@ConstraintID": "F_T_AUFLS2_R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 66.177994
+   "@RHS": 66.1779943237305
   },
   {
    "@CaseID": "20251130226",
@@ -2877,1029 +2877,1029 @@
    "@ConstraintID": "I_6F_NS_150",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 404.667763
+   "@RHS": 404.66776258368117
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "I_6F_SN_150",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1053.348295
+   "@RHS": 1053.3482954690526
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N::N_NIL_63",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1138.114196
+   "@RHS": 1138.114196030962
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N::Q_NIL_KC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1568.966136
+   "@RHS": 1568.9661357061336
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N::Q_NIL_LDMU",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 992.370893
+   "@RHS": 992.3708934288585
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N::Q_NIL_LDTW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 926.803864
+   "@RHS": 926.8038635178968
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N::Q_NIL_TNT",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1547.119836
+   "@RHS": 1547.1198359742277
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N::V_NIL_BWSW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1429.680865
+   "@RHS": 1429.680864686584
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N::V_NIL_MSDD",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1899.177957
+   "@RHS": 1899.1779570391088
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N::V_NIL_UTMS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1511.569657
+   "@RHS": 1511.5696565900437
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N:V_NIL_BWRG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1344.342537
+   "@RHS": 1344.3425368233875
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N:V_NIL_BYYS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1421.009848
+   "@RHS": 1421.0098478275977
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>12_13_37",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1712.341617
+   "@RHS": 1712.3416171623096
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>12_39_14",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 5859.165947
+   "@RHS": 5859.16594677207
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>16_70_71",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4394.272568
+   "@RHS": 4394.272568421809
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>16_8_18",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4445.826016
+   "@RHS": 4445.826016406535
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>16_8_39",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3771.777411
+   "@RHS": 3771.7774110231776
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_01_62",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3969.247343
+   "@RHS": 3969.247343395967
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_060",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1729.272647
+   "@RHS": 1729.2726474923124
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_060_051",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1306.723058
+   "@RHS": 1306.7230584193528
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_07",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3554.248064
+   "@RHS": 3554.248063805115
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3448.582927
+   "@RHS": 3448.5829273123536
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_16_18",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 7067.98857
+   "@RHS": 7067.988569585277
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_16_39",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 5805.613084
+   "@RHS": 5805.613083631716
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_16_3W",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 7065.763046
+   "@RHS": 7065.7630464581425
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_16_76",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 7172.531753
+   "@RHS": 7172.531753398517
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_16_8",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4807.989526
+   "@RHS": 4807.989525614415
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_18_16",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1388.669576
+   "@RHS": 1388.6695764579274
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_18_4_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1473.938763
+   "@RHS": 1473.9387627196872
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_18_4_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1166.889743
+   "@RHS": 1166.8897434973524
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_18_5_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1474.946451
+   "@RHS": 1474.9464506680235
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_18_5_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1166.368563
+   "@RHS": 1166.368563340764
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_18_61",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1158.664956
+   "@RHS": 1158.6649559405716
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_18_8",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1455.556323
+   "@RHS": 1455.556322889492
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_1_3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3492.369014
+   "@RHS": 3492.369014079089
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_1_3_LSC1_ON",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 13757.045179
+   "@RHS": 13757.045179268216
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_1_6X",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3040.049113
+   "@RHS": 3040.049112781487
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_1_6X_LSC1_ON",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 13201.225244
+   "@RHS": 13201.22524416094
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_1_7",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3180.198969
+   "@RHS": 3180.198968587743
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_1_7_LSC1_ON",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 13397.726317
+   "@RHS": 13397.726316518658
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_23_22",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4216.093355
+   "@RHS": 4216.093355192369
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_23_25",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4010.066969
+   "@RHS": 4010.066968800936
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3596.489107
+   "@RHS": 3596.4891066263667
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_33_34",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1197.271394
+   "@RHS": 1197.2713944661677
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_39",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 5419.600245
+   "@RHS": 5419.600245233693
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_39_11",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 5764.141177
+   "@RHS": 5764.1411768322405
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_39_17",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 5657.970937
+   "@RHS": 5657.9709368198655
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_3G",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1785.97746
+   "@RHS": 1785.9774600323426
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_3L",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2514.63257
+   "@RHS": 2514.6325699260624
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_3L_18_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3163.805667
+   "@RHS": 3163.8056674551826
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_3L_3J_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3592.901147
+   "@RHS": 3592.901146588571
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_3L_3P_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3553.908084
+   "@RHS": 3553.9080841543714
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_3L_3W",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3164.613501
+   "@RHS": 3164.6135009061322
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_3L_5_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3558.321619
+   "@RHS": 3558.3216188745687
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_3_7",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3316.831023
+   "@RHS": 3316.831022700707
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_3_7_LSC1_ON",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 23342.48449
+   "@RHS": 23342.48449044625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_3_7_LSC2_ON",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 13396.047922
+   "@RHS": 13396.047922376465
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2073.811928
+   "@RHS": 2073.8119283296783
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_4_18_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1610.689841
+   "@RHS": 1610.689840691699
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_4_5_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2383.620186
+   "@RHS": 2383.620186471388
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_4_5_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1436.672412
+   "@RHS": 1436.672412294531
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_4_61_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2373.73876
+   "@RHS": 2373.7387600231636
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_4_61_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1427.640195
+   "@RHS": 1427.6401953916318
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_4_6_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1590.656989
+   "@RHS": 1590.656988505847
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_5_18_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4639.377299
+   "@RHS": 4639.377299341852
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_5_18_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3185.944968
+   "@RHS": 3185.9449682753934
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_5_3J_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4337.597952
+   "@RHS": 4337.597951816113
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_5_3L_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4250.866899
+   "@RHS": 4250.866899459482
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_5_3P_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4077.729564
+   "@RHS": 4077.729564177592
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_5_3W",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4639.82336
+   "@RHS": 4639.823360135274
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_5_4_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2494.805569
+   "@RHS": 2494.8055689066646
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_5_61_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4071.322326
+   "@RHS": 4071.322326448864
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_5_61_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2532.223686
+   "@RHS": 2532.223685953724
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_5_6_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3150.271305
+   "@RHS": 3150.2713052124154
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_61_18",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2012.989514
+   "@RHS": 2012.9895139589335
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_61_3L",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2057.996532
+   "@RHS": 2057.9965322008566
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_61_3W",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2013.075718
+   "@RHS": 2013.0757184746533
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_61_4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2058.478589
+   "@RHS": 2058.478588750742
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_61_5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2059.576153
+   "@RHS": 2059.5761528714447
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_64_65",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2543.046898
+   "@RHS": 2543.0468980022592
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_64_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2767.763615
+   "@RHS": 2767.7636154882666
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_6M_66",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2463.118842
+   "@RHS": 2463.1188420882795
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_6M_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2424.512132
+   "@RHS": 2424.512132116103
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_6X",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3826.468831
+   "@RHS": 3826.4688310568854
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_6X_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3259.873808
+   "@RHS": 3259.8738084805836
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_6X_3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3510.336026
+   "@RHS": 3510.336025782346
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_6X_9",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3559.085985
+   "@RHS": 3559.0859852320195
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_70_71",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4351.179945
+   "@RHS": 4351.179944732209
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_76_77",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 5682.488832
+   "@RHS": 5682.488832400797
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_77_76",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 5677.789228
+   "@RHS": 5677.789228195809
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_7_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3590.157522
+   "@RHS": 3590.157521567092
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_7_1_LSC1_ON",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 13617.025464
+   "@RHS": 13617.025463718826
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_7_3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3236.600012
+   "@RHS": 3236.60001180368
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_7_3_LSC1_ON",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 23260.865932
+   "@RHS": 23260.865931696586
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_7_3_LSC2_ON",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 13324.155598
+   "@RHS": 13324.15559780275
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_81",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 6262.271615
+   "@RHS": 6262.271615389965
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_81_31",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 6442.194934
+   "@RHS": 6442.194934170982
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_81_82_CLOSE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 15620.72242
+   "@RHS": 15620.722420156326
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_81_82_OPEN",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 5321.536672
+   "@RHS": 5321.536672271024
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_82",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 7302.650026
+   "@RHS": 7302.650026333656
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_82_81_CLOSE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 16226.835309
+   "@RHS": 16226.835308588386
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_82_81_OPEN",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 5865.109997
+   "@RHS": 5865.109996587857
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_83_84_CLOSE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10981.323167
+   "@RHS": 10981.323167360468
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_83_84_OPEN",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 951.157346
+   "@RHS": 951.1573457708304
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_84_83_CLOSE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11500.422548
+   "@RHS": 11500.42254763794
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_84_83_OPEN",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1237.687271
+   "@RHS": 1237.6872706755366
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_84_88_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2225.353838
+   "@RHS": 2225.353837763184
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_85_86_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1850.948796
+   "@RHS": 1850.9487955340644
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_86_85_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1086.262427
+   "@RHS": 1086.2624265263366
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_86_85_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1769.029291
+   "@RHS": 1769.029291417725
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_86_8U_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1759.006361
+   "@RHS": 1759.00636089737
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_86_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1934.138177
+   "@RHS": 1934.1381767285152
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_86_NIL_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2596.684223
+   "@RHS": 2596.684223173828
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_88_84_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1071.072775
+   "@RHS": 1071.0727752399355
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_88_84_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1955.348695
+   "@RHS": 1955.3486951958437
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_8E_8C_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1487.824594
+   "@RHS": 1487.8245943404538
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_8U_86_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1600.292675
+   "@RHS": 1600.2926753947452
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_8_16",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4669.161602
+   "@RHS": 4669.161602445274
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_8_18",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 5746.781318
+   "@RHS": 5746.781318245105
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_8_3W",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 5743.760614
+   "@RHS": 5743.7606141525575
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_964_84_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1397.940125
+   "@RHS": 1397.9401247672001
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_964_88_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1388.914014
+   "@RHS": 1388.9140135298992
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_966/1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 141.360353
+   "@RHS": 141.36035311889646
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_966/1_87_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 181.896365
+   "@RHS": 181.89636518497315
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_967_89_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 302.532219
+   "@RHS": 302.53221921440456
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_990",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1545.565025
+   "@RHS": 1545.5650248311163
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_991",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1457.890631
+   "@RHS": 1457.8906314827002
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_994",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 433.4291
+   "@RHS": 433.429100009324
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_996_3G",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 677.755837
+   "@RHS": 677.7558371100725
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_996_62",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 658.72233
+   "@RHS": 658.7223298093722
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_998",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 200.405083
+   "@RHS": 200.40508250390238
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_998_18",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 228.453157
+   "@RHS": 228.45315702721126
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_9W2_9W8",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1141.658875
+   "@RHS": 1141.6588754203535
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_9_18_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2249.341451
+   "@RHS": 2249.3414507335324
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_9_18_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1351.551636
+   "@RHS": 1351.551635682404
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_9_6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1320.656588
+   "@RHS": 1320.6565877510343
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_DPTX_HV",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 599.723236
+   "@RHS": 599.7232357012924
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_DPTX_LV",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 528.970042
+   "@RHS": 528.9700415148927
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_X3_060",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 996.685177
+   "@RHS": 996.6851767156794
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>NIL_YSTX_LV",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 626.947696
+   "@RHS": 626.9476963141086
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>V_NIL_65",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1107.018128
+   "@RHS": 1107.0181282118133
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>V_NIL_65_66",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1038.80957
+   "@RHS": 1038.809570294346
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>V_NIL_65_LTWG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1291.703146
+   "@RHS": 1291.7031456144532
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>V_NIL_66",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1679.524086
+   "@RHS": 1679.5240864538857
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>V_NIL_66_65",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1087.482105
+   "@RHS": 1087.4821053672654
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>>V_NIL_66_LTWG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1897.856353
+   "@RHS": 1897.8563534429695
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>N-NIL_JUTX_LV",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 31.388271
+   "@RHS": 31.38827085494995
   },
   {
    "@CaseID": "20251130226",
@@ -3913,364 +3913,364 @@
    "@ConstraintID": "N>NIL_051",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1563.063596
+   "@RHS": 1563.0635955268847
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_8J_8C",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1481.663397
+   "@RHS": 1481.6633965854496
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_901",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 129.340258
+   "@RHS": 129.340258026123
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_947_94T",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 449.900044
+   "@RHS": 449.9000441859375
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_94B",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 196.192583
+   "@RHS": 196.19258269987156
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_94B_94M",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 192.983164
+   "@RHS": 192.983163916626
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_94B_9ML",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 200.468756
+   "@RHS": 200.4687562631226
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_94K_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 182.364932
+   "@RHS": 182.36493243681443
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_94M",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 453.632459
+   "@RHS": 453.6324585807257
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_94T",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 181.737874
+   "@RHS": 181.737873539875
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_94T_75",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 237.053978
+   "@RHS": 237.0539778439935
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_94T_79",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 244.305385
+   "@RHS": 244.30538525349266
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_94T_947",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 236.341547
+   "@RHS": 236.3415467026572
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_967_89",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10139.767822
+   "@RHS": 10139.767821537238
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_969",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 130.492323
+   "@RHS": 130.49232310427857
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_96C_87",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10336.934008
+   "@RHS": 10336.934008374272
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_973",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 426.510894
+   "@RHS": 426.51089447708097
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_977_976",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 69.488713
+   "@RHS": 69.48871283657839
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_983_987",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 786.608414
+   "@RHS": 786.6084144420623
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_993",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 136.219909
+   "@RHS": 136.21990899900564
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_997/1_3G",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 458.40202
+   "@RHS": 458.40201952656236
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_997/2_3G",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 396.470319
+   "@RHS": 396.47031919628887
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_997/2_99A",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 211.883921
+   "@RHS": 211.88392069443327
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_997_99A",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 251.123553
+   "@RHS": 251.1235533726937
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_999",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 194.860352
+   "@RHS": 194.8603517889117
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_999_9GL",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 211.118063
+   "@RHS": 211.1180628739734
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_999_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 472.734165
+   "@RHS": 472.73416490247433
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_99F",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 389.102869
+   "@RHS": 389.10286945582334
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_99U",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 207.36279
+   "@RHS": 207.3627895069122
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9GL",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 184.489351
+   "@RHS": 184.48935086389733
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9GM",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 153.013058
+   "@RHS": 153.01305792131595
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9J5/1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 189.213068
+   "@RHS": 189.2130677413941
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9J5/2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 302.082081
+   "@RHS": 302.0820814132691
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9J6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 257.483623
+   "@RHS": 257.48362335205076
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9ML",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 238.573927
+   "@RHS": 238.57392690953122
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9R1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1134.971577
+   "@RHS": 1134.9715768555807
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9R4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 306.481536
+   "@RHS": 306.4815357067444
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9R4_62",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 367.45772
+   "@RHS": 367.4577196434082
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9R4_99A",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 197.252287
+   "@RHS": 197.25228674096823
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9R4_9R3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 217.174111
+   "@RHS": 217.17411088105038
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 414.981803
+   "@RHS": 414.9818033329376
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9R5_9R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 251.758744
+   "@RHS": 251.75874402392577
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9R5_9R6_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 57.651511
+   "@RHS": 57.65151097833255
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9R6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 333.39461
+   "@RHS": 333.39461015625005
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9R6_991",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 301.141765
+   "@RHS": 301.14176518269466
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9R6_9R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 249.652862
+   "@RHS": 249.652861734375
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9R6_9R5_N",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 58.352353
+   "@RHS": 58.35235300598148
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9U3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 191.684757
+   "@RHS": 191.68475701655578
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_9U9_9U8",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 200.798899
+   "@RHS": 200.7988991482545
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_BHTX_HV",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 52.484396
+   "@RHS": 52.484396373901355
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_BHTX_LV",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 97.438903
+   "@RHS": 97.43890331787118
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_CLDP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 267.353277
+   "@RHS": 267.3532768302734
   },
   {
    "@CaseID": "20251130226",
@@ -4284,42 +4284,42 @@
    "@ConstraintID": "N>NIL_LSDU",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 66.124404
+   "@RHS": 66.1244036254883
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_MBDU",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 180.232986
+   "@RHS": 180.2329859902344
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_PKTX_LV",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 118.417446
+   "@RHS": 118.41744596984873
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>NIL_X2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 406.752271
+   "@RHS": 406.752271391602
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N>Q-NIL_757_758",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 86.299234
+   "@RHS": 86.2992343902588
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "NQTE_ROC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 122.499512
+   "@RHS": 122.49951171875
   },
   {
    "@CaseID": "20251130226",
@@ -4340,7 +4340,7 @@
    "@ConstraintID": "NRM_NSW1_QLD1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10547.894043
+   "@RHS": 10547.89404296875
   },
   {
    "@CaseID": "20251130226",
@@ -4361,14 +4361,14 @@
    "@ConstraintID": "NRM_SA1_VIC1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10707.509766
+   "@RHS": 10707.509765625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "NRM_VIC1_NSW1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11268.494141
+   "@RHS": 11268.494140625
   },
   {
    "@CaseID": "20251130226",
@@ -4389,84 +4389,84 @@
    "@ConstraintID": "N^^N_NIL_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2492.712251
+   "@RHS": 2492.712250671995
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N^^N_NIL_X5_BEKG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 443.460801
+   "@RHS": 443.46080060754383
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N^^N_NIL_X5_BESH",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 491.868801
+   "@RHS": 491.8688006075438
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N^^Q_NIL_CPP_3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1346.571869
+   "@RHS": 1346.5718685125582
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N^^Q_NIL_CPP_4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1346.571869
+   "@RHS": 1346.5718685125582
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N^^Q_NIL_KPP_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1346.571869
+   "@RHS": 1346.5718685125582
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N^^Q_NIL_MAXGEN",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1007.593398
+   "@RHS": 1007.5933978595583
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N^^Q_NIL_MPP_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1346.571869
+   "@RHS": 1346.5718685125582
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N^^Q_NIL_MPP_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1346.571869
+   "@RHS": 1346.5718685125582
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N^^Q_NIL_TNPS1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1346.571869
+   "@RHS": 1346.5718685125582
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N^^V_NIL_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 487.896286
+   "@RHS": 487.89628589856363
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N^^V_NIL_ARWBBA",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 745.73421
+   "@RHS": 745.7342100724843
   },
   {
    "@CaseID": "20251130226",
@@ -4487,14 +4487,14 @@
    "@ConstraintID": "N_NIL_TE_A",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 157.799999
+   "@RHS": 157.7999992370605
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "N_NIL_TE_B",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 202.200001
+   "@RHS": 202.2000007629395
   },
   {
    "@CaseID": "20251130226",
@@ -4515,112 +4515,112 @@
    "@ConstraintID": "Q:NIL_CS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4814.168622
+   "@RHS": 4814.168621865235
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_BCCP_BCRG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3115.920896
+   "@RHS": 3115.9208961241247
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_BCCP_LCCP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1316.678397
+   "@RHS": 1316.6783970216256
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_BCCP_RGLC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2951.524008
+   "@RHS": 2951.5240082281034
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_BCRG_CLWU",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3250.596222
+   "@RHS": 3250.5962223078595
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_CLWU_BCCP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3917.874101
+   "@RHS": 3917.874101261562
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_CLWU_BCRG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3257.638611
+   "@RHS": 3257.638610612627
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_CLWU_LCCP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1138.617267
+   "@RHS": 1138.6172668658758
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_CLWU_RGLC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3059.611228
+   "@RHS": 3059.611227745779
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_CPWU_CLWU",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2940.454605
+   "@RHS": 2940.454604860605
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_LCCP_BCCP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3086.392859
+   "@RHS": 3086.3928593211754
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_MRGB_MRTX1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11569.641719
+   "@RHS": 11569.64171883125
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_MRTX5_MRTX4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3099.605771
+   "@RHS": 3099.605770788884
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_WOSP_PWSP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4112.053225
+   "@RHS": 4112.053224628665
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>>NIL_WOSP_WOPW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3726.19665
+   "@RHS": 3726.196649608914
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>N-NIL_8L_8M",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1410.738281
+   "@RHS": 1410.73828125
   },
   {
    "@CaseID": "20251130226",
@@ -4634,28 +4634,28 @@
    "@ConstraintID": "Q>NIL_BCST_BCST",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1672.112784
+   "@RHS": 1672.1127840917816
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>NIL_BI_FB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 712.948581
+   "@RHS": 712.948581188
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>NIL_CLBTX_CLBTX",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 851.877432
+   "@RHS": 851.8774316480064
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>NIL_DRLCLB_NIL",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 194.602816
+   "@RHS": 194.6028160913086
   },
   {
    "@CaseID": "20251130226",
@@ -4669,7 +4669,7 @@
    "@ConstraintID": "Q>NIL_EMCM_6056",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 84.481816
+   "@RHS": 84.48181579303753
   },
   {
    "@CaseID": "20251130226",
@@ -4697,7 +4697,7 @@
    "@ConstraintID": "Q>NIL_MRTA_C",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 393.972361
+   "@RHS": 393.97236097925986
   },
   {
    "@CaseID": "20251130226",
@@ -4725,28 +4725,28 @@
    "@ConstraintID": "Q>NIL_SRMB_M020/1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 13424.799076
+   "@RHS": 13424.799076185225
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>NIL_SRTQY_M020/2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10022.36961
+   "@RHS": 10022.36960981903
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>NIL_TV66",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 437.863167
+   "@RHS": 437.86316680908203
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q>NIL_YLMR",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 100.07539
+   "@RHS": 100.07539044189451
   },
   {
    "@CaseID": "20251130226",
@@ -4767,7 +4767,7 @@
    "@ConstraintID": "QNTE_ROC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 37.500488
+   "@RHS": 37.50048828125
   },
   {
    "@CaseID": "20251130226",
@@ -4788,77 +4788,77 @@
    "@ConstraintID": "Q^CN_FDR-060",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -327.688987
+   "@RHS": -327.6889872070311
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q^CN_GT-090",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -464.402387
+   "@RHS": -464.402387207031
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q^FNQ_8905_-130",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -196.145508
+   "@RHS": -196.1455078154019
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q^NIL_CN_FDR",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -387.688887
+   "@RHS": -387.68888720703114
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q^NIL_CN_GT",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -554.402287
+   "@RHS": -554.402287207031
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q^NIL_FNQ_8905",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -326.144508
+   "@RHS": -326.14450781540194
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q^NIL_GC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": -10287.390061
+   "@RHS": -10287.390061353568
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q^^NIL_CS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3312.735449
+   "@RHS": 3312.7354490864404
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q^^NIL_TR_CLHA",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4915.788375
+   "@RHS": 4915.788375166437
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q^^NIL_TR_TRBK",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 5935.3787
+   "@RHS": 5935.378699568498
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "Q^^N_NIL_SRAR",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1207.502504
+   "@RHS": 1207.5025035476683
   },
   {
    "@CaseID": "20251130226",
@@ -5138,7 +5138,7 @@
    "@ConstraintID": "S::V_NIL_TBSE_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 830.363165
+   "@RHS": 830.3631645202637
   },
   {
    "@CaseID": "20251130226",
@@ -5166,14 +5166,14 @@
    "@ConstraintID": "S:VS_700_OSC_AUTO",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10749.135387
+   "@RHS": 10749.135387420654
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S:VS_800",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 849.135387
+   "@RHS": 849.1353874206543
   },
   {
    "@CaseID": "20251130226",
@@ -5208,14 +5208,14 @@
    "@ConstraintID": "S:V_550_OSC_AUTO",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 13681.065001
+   "@RHS": 13681.065001404573
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S:V_650",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 741.765001
+   "@RHS": 741.7650014045753
   },
   {
    "@CaseID": "20251130226",
@@ -5236,84 +5236,84 @@
    "@ConstraintID": "S>>NIL_BGBW_BRTW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1495.975418
+   "@RHS": 1495.9754175139683
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_BRTW_MW4RB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 249.304778
+   "@RHS": 249.30477763448306
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_BRTW_WTTP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 725.905132
+   "@RHS": 725.9051318687502
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_BRTX_MW4RB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 255.388902
+   "@RHS": 255.38890228627628
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_BRTX_WTTP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 623.968374
+   "@RHS": 623.9683735220067
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_BWMP_BRTW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1478.224662
+   "@RHS": 1478.2246621463123
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_BWMP_MW4RB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 249.87542
+   "@RHS": 249.87542012548408
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_BWMP_RBTU",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2000.125638
+   "@RHS": 2000.1256377012496
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_BWMP_TPRS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 640.748971
+   "@RHS": 640.7489713437501
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_BWMP_TWPA",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 992.602871
+   "@RHS": 992.6028711897499
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_BWMP_WTTP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 748.892251
+   "@RHS": 748.8922508493749
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_CNRB_MW4RB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 226.110504
+   "@RHS": 226.1105039768903
   },
   {
    "@CaseID": "20251130226",
@@ -5327,7 +5327,7 @@
    "@ConstraintID": "S>>NIL_HUBG-T_WEWT2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 286.54723
+   "@RHS": 286.5472304888671
   },
   {
    "@CaseID": "20251130226",
@@ -5341,14 +5341,14 @@
    "@ConstraintID": "S>>NIL_LKDV_WEWT",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 216.620736
+   "@RHS": 216.62073583862502
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_MKRB_MW4RB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 222.703778
+   "@RHS": 222.70377823850947
   },
   {
    "@CaseID": "20251130226",
@@ -5369,63 +5369,63 @@
    "@ConstraintID": "S>>NIL_RBTU_BRTW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1657.6602
+   "@RHS": 1657.6601998106253
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_RBTU_RBTU",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1346.720567
+   "@RHS": 1346.7205668351562
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_RBTU_TWPA",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 954.277377
+   "@RHS": 954.27737668075
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_RBTU_WEWT",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 249.390431
+   "@RHS": 249.39043066937512
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_RBTU_WTTP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 721.356485
+   "@RHS": 721.3564851423436
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_RBTX1_WTWE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 331.427184
+   "@RHS": 331.42718413367425
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_RBTX_RBTX_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 176.360615
+   "@RHS": 176.36061487733403
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_RBTX_RBTX_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 352.991409
+   "@RHS": 352.9914090529027
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_SETB_SETB_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1222.253863
+   "@RHS": 1222.2538626793753
   },
   {
    "@CaseID": "20251130226",
@@ -5439,238 +5439,238 @@
    "@ConstraintID": "S>>NIL_TBSE_TBSE_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 887.496146
+   "@RHS": 887.4961464925001
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_TBTU_TBMO_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 420.954954
+   "@RHS": 420.95495401915156
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_TBTU_TBTU_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1258.738981
+   "@RHS": 1258.738981265313
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_TBTX4_TBMO_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 259.126546
+   "@RHS": 259.12654555507953
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_TPWTX_TPDR",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 113.691348
+   "@RHS": 113.69134772491459
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_TUTB_MOTB_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 497.884509
+   "@RHS": 497.88450871204685
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_TUTB_TUTB_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 678.396106
+   "@RHS": 678.3961055237501
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_TWPA_BWMP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 976.393838
+   "@RHS": 976.3938382378125
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_TWPA_MW4RB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 267.059213
+   "@RHS": 267.0592133989068
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>NIL_TWPA_TPRS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 535.733554
+   "@RHS": 535.7335539509376
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>PARS_BRTX_WEMWP4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 266.607008
+   "@RHS": 266.6070079621617
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>PARS_BWPA_TWPA",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 867.909539
+   "@RHS": 867.909539481875
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>PARS_MKRB_WEMWP4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 232.038818
+   "@RHS": 232.0388181605182
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>PARS_NIL_WEMWP4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 359.642355
+   "@RHS": 359.6423550518751
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>PARS_RBTU_TWPA",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 832.033569
+   "@RHS": 832.0335689178124
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>PARS_TPWTX_WTTP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 92.861949
+   "@RHS": 92.86194874382024
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>PARS_TWPA_WEMWP4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 327.019695
+   "@RHS": 327.01969541364804
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>PARS_TWPA_WTWE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 538.646661
+   "@RHS": 538.646661200625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>TPRS_MOMA_PAT8",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 113.406993
+   "@RHS": 113.40699317932129
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>TPRS_PAT8_MOMA",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 127.819292
+   "@RHS": 127.8192916469574
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>V_NIL_DVBG_STBG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 223.071244
+   "@RHS": 223.07124418079295
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>V_NIL_NIL_HUWT",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 213.980561
+   "@RHS": 213.98056148937502
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>V_NIL_NIL_MNWT",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 308.602172
+   "@RHS": 308.602172326543
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>V_NIL_NIL_MW1NWB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 305.926138
+   "@RHS": 305.9261376342771
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>V_NIL_NIL_RBMW3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 164.433263
+   "@RHS": 164.43326328125
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>V_NIL_NIL_RBNW1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 240.522688
+   "@RHS": 240.52268750000002
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>V_NIL_RBTX_MW4RB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 297.104782
+   "@RHS": 297.10478216804495
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>>V_NIL_WTTP_MW4RB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 236.180245
+   "@RHS": 236.18024482197325
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_BRTW_MNWT",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 353.406407
+   "@RHS": 353.406406648631
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_BWMP_CNRB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1089.854482
+   "@RHS": 1089.8544818526566
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_BWMP_HUWT",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 223.069425
+   "@RHS": 223.06942504687504
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_BWMP_RHBR-T",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 291.753273
+   "@RHS": 291.7532732460938
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_DVBG_BRTW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1899.463118
+   "@RHS": 1899.4631177365618
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_DVTX_DVTX",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10189.510971
+   "@RHS": 10189.510971082687
   },
   {
    "@CaseID": "20251130226",
@@ -5684,7 +5684,7 @@
    "@ConstraintID": "S>NIL_HUWT_STBG2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 152.311745
+   "@RHS": 152.31174453124999
   },
   {
    "@CaseID": "20251130226",
@@ -5698,70 +5698,70 @@
    "@ConstraintID": "S>NIL_LKDV_CNRB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 658.52875
+   "@RHS": 658.5287500000001
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_MHNW1_MHNW2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 204.751029
+   "@RHS": 204.7510291015625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_NIL_DLAW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 118.876897
+   "@RHS": 118.8768970874023
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_NIL_MHNW2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 348.772914
+   "@RHS": 348.77291406250004
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_NIL_MYSG-T",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 279.773771
+   "@RHS": 279.773771357422
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_NIL_NWMH2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 252.841227
+   "@RHS": 252.8412265625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_NIL_SETX12",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 358.449412
+   "@RHS": 358.44941190203133
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_NIL_SGBN",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 364.637474
+   "@RHS": 364.63747362125
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_NIL_SGMYSE-T2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 405.476382
+   "@RHS": 405.4763822516216
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_NIL_STST-T",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 120.65
+   "@RHS": 120.64999999999999
   },
   {
    "@CaseID": "20251130226",
@@ -5775,14 +5775,14 @@
    "@ConstraintID": "S>NIL_NWRB1_MWP3RB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 257.499762
+   "@RHS": 257.4997623046875
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_NWRB2_NWRB1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 218.402348
+   "@RHS": 218.40234765624973
   },
   {
    "@CaseID": "20251130226",
@@ -5796,7 +5796,7 @@
    "@ConstraintID": "S>NIL_SGBN_SGSE-T",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 276.3969
+   "@RHS": 276.3968996401078
   },
   {
    "@CaseID": "20251130226",
@@ -5810,35 +5810,35 @@
    "@ConstraintID": "S>NIL_TINO3_TINO4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 357.781827
+   "@RHS": 357.7818274553272
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_WEMW4_WTTP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 446.184739
+   "@RHS": 446.1847391964062
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>NIL_WERB_WEWT",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 146.926975
+   "@RHS": 146.926974609375
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>V_NIL_SEHY",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 937.942046
+   "@RHS": 937.9420456230318
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S>V_NIL_SETX_SETX",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 254.915797
+   "@RHS": 254.9157972024708
   },
   {
    "@CaseID": "20251130226",
@@ -5852,7 +5852,7 @@
    "@ConstraintID": "SVML^NIL_MH-CAP_ON",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 157.312099
+   "@RHS": 157.3120987247467
   },
   {
    "@CaseID": "20251130226",
@@ -5873,7 +5873,7 @@
    "@ConstraintID": "SV_550_TEST",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 643.740001
+   "@RHS": 643.7400014045753
   },
   {
    "@CaseID": "20251130226",
@@ -5901,595 +5901,595 @@
    "@ConstraintID": "S_V_NIL_ROCOF",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 639.839996
+   "@RHS": 639.8399963378904
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "S_WATERLWF_RB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 130.800003
+   "@RHS": 130.800003051758
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T::T_NIL_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 352.565062
+   "@RHS": 352.56506212768534
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T::T_NIL_3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 581.725006
+   "@RHS": 581.7250064410958
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>>T_NIL_BL_EXP_3F",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 21135.186707
+   "@RHS": 21135.186706509565
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>>T_NIL_BL_EXP_3G",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 21328.400236
+   "@RHS": 21328.40023583316
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>>T_NIL_BL_EXP_3H",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 21653.00875
+   "@RHS": 21653.008750175122
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>>T_NIL_BL_EXP_4E",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 20446.372657
+   "@RHS": 20446.372656718002
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>>T_NIL_BL_EXP_4F",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 20381.158669
+   "@RHS": 20381.15866888467
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>>T_NIL_BL_EXP_5F",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 21024.561714
+   "@RHS": 21024.56171437979
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>>T_NIL_BL_EXP_5G",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 21238.207784
+   "@RHS": 21238.207783882906
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>>T_NIL_BL_EXP_5H",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 21440.639696
+   "@RHS": 21440.6396964757
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>>T_NIL_BL_EXP_6E",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 21004.397317
+   "@RHS": 21004.39731738162
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>>T_NIL_BL_EXP_6F",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 21092.752237
+   "@RHS": 21092.75223723814
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>>T_NIL_BL_EXP_7C",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 20570.46688
+   "@RHS": 20570.466880493164
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_110_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 179.56539
+   "@RHS": 179.56539039611815
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_110_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10144.905022
+   "@RHS": 10144.905022415162
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_110_4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 263.42409
+   "@RHS": 263.4240903514892
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_110_5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 330.46568
+   "@RHS": 330.46568008242184
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_110_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 169.159584
+   "@RHS": 169.1595844113711
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_110_25",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 80.983789
+   "@RHS": 80.9837890625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_110_3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 297.488429
+   "@RHS": 297.48842873402936
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_110_4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 240.878752
+   "@RHS": 240.87875220437496
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_110_5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 296.243722
+   "@RHS": 296.2437224758135
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_110_8_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 362.87149
+   "@RHS": 362.8714895284417
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_110_9",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 550.155689
+   "@RHS": 550.1556888661426
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_220_6B",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 923.898227
+   "@RHS": 923.8982269851562
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_220_6C",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1492.74073
+   "@RHS": 1492.740729841094
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_220_6D",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1391.048247
+   "@RHS": 1391.0482469965625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_3A",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1649.866299
+   "@RHS": 1649.8662989509999
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_3B",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1648.871646
+   "@RHS": 1648.871646201
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_3C",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11182.246967
+   "@RHS": 11182.246966679562
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_3D",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11375.994553
+   "@RHS": 11375.99455279316
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_3E",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11700.191025
+   "@RHS": 11700.191024743122
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_4A",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 652.291081
+   "@RHS": 652.291081398125
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_4B",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 651.844972
+   "@RHS": 651.8449724039843
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_4C",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10842.600352
+   "@RHS": 10842.600352073268
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_4D",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10796.789838
+   "@RHS": 10796.7898380919
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_5A",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1402.156333
+   "@RHS": 1402.1563329600003
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_5B",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1402.310863
+   "@RHS": 1402.3108629600001
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_5C",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11070.056512
+   "@RHS": 11070.05651151979
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_5D",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11288.217784
+   "@RHS": 11288.217783882905
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_5E",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11487.058308
+   "@RHS": 11487.0583083417
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_6A",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1428.517973
+   "@RHS": 1428.517972950625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_6B",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1427.833733
+   "@RHS": 1427.833732919375
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_6C",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11054.409778
+   "@RHS": 11054.409777873621
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_6D",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11142.762237
+   "@RHS": 11142.76223723814
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_1B",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 429.388279
+   "@RHS": 429.38827875000004
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_2B",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 829.929849
+   "@RHS": 829.9298493196375
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_3F",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1214.401895
+   "@RHS": 1214.4018952665776
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_3FF",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1213.878649
+   "@RHS": 1213.8786489402105
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_3G",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1418.227327
+   "@RHS": 1418.22732746
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_3H",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1746.971702
+   "@RHS": 1746.971701829531
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_4E",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 502.137037
+   "@RHS": 502.13703696013675
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_4EE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 502.09374
+   "@RHS": 502.093740285332
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_4F",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 440.816123
+   "@RHS": 440.8161233488896
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_5F",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1080.251016
+   "@RHS": 1080.2510157068753
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_5FF",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1080.355041
+   "@RHS": 1080.3550408042386
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_5G",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1318.883029
+   "@RHS": 1318.8830285937497
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_5H",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1508.045782
+   "@RHS": 1508.045782488438
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_6E",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1064.254164
+   "@RHS": 1064.2541642053125
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_6EE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1064.219345
+   "@RHS": 1064.219345318203
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_6F",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1149.934911
+   "@RHS": 1149.9349114062502
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_7C",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 632.635878
+   "@RHS": 632.6358778125
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_7CC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 632.829159
+   "@RHS": 632.8291590624999
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_8B",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 930.515184
+   "@RHS": 930.5151835767978
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_BL_IMP_8C",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 203.601598
+   "@RHS": 203.6015977949307
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_NCSPS5_1B",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 440.391281
+   "@RHS": 440.39128054138195
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_NCSPS5_3F",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11173.3847
+   "@RHS": 11173.384700036526
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_NCSPS5_3FF",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11173.326642
+   "@RHS": 11173.326641991407
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_NCSPS5_3G",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11365.926772
+   "@RHS": 11365.926771558634
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_NCSPS5_3H",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11680.409559
+   "@RHS": 11680.409559156913
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_NCSPS5_7C",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10665.113722
+   "@RHS": 10665.1137215625
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_TOV_5F",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11346.596593
+   "@RHS": 11346.59659339168
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T>T_NIL_TOV_5FF",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11346.595451
+   "@RHS": 11346.595450520294
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "TVBL_ROC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 107.300781
+   "@RHS": 107.30078125
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T^T_NIL_BL_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12109.648168
+   "@RHS": 12109.64816756713
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T^T_NIL_BL_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 3260.02162
+   "@RHS": 3260.0216199602364
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T^T_NIL_BL_4",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2481.665686
+   "@RHS": 2481.6656855233637
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T^T_NIL_BL_5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1059.427914
+   "@RHS": 1059.4279140917108
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T^T_NIL_BL_6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 226.600927
+   "@RHS": 226.60092655325474
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T^T_NIL_BL_7",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1367.615621
+   "@RHS": 1367.6156208247805
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T^V_NIL_10",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 669.93914
+   "@RHS": 669.9391403198229
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T^V_NIL_11",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 628.484631
+   "@RHS": 628.4846313039689
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T^V_NIL_8",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 379.828433
+   "@RHS": 379.82843278531726
   },
   {
    "@CaseID": "20251130226",
@@ -6503,7 +6503,7 @@
    "@ConstraintID": "T^V_NIL_BL_6",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 464.602391
+   "@RHS": 464.602390753862
   },
   {
    "@CaseID": "20251130226",
@@ -6622,35 +6622,35 @@
    "@ConstraintID": "T_ROCOF_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 979.675249
+   "@RHS": 979.6752490495606
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T_ROCOF_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10654.520432
+   "@RHS": 10654.520432496853
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T_ROCOF_3_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 890.529372
+   "@RHS": 890.5293718331714
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T_ROCOF_3_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 797.350793
+   "@RHS": 797.3507927776901
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "T_ROCOF_3_3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 741.571054
+   "@RHS": 741.5710542678246
   },
   {
    "@CaseID": "20251130226",
@@ -6678,42 +6678,42 @@
    "@ConstraintID": "T_V_NIL_FCSPS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 558.395967
+   "@RHS": 558.395967128906
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V::N_NIL_O1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10433.83992
+   "@RHS": 10433.83991974562
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V::N_NIL_O2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 433.83992
+   "@RHS": 433.8399197456193
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V::N_NIL_V1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10281.359918
+   "@RHS": 10281.359917728741
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V::N_NIL_V2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 281.359918
+   "@RHS": 281.35991772874115
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V::S_NIL_MAXG_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 923.714553
+   "@RHS": 923.7145529719239
   },
   {
    "@CaseID": "20251130226",
@@ -6734,7 +6734,7 @@
    "@ConstraintID": "V::S_NIL_TBSE_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 856.899504
+   "@RHS": 856.8995039367676
   },
   {
    "@CaseID": "20251130226",
@@ -6748,14 +6748,14 @@
    "@ConstraintID": "V::S_TBCP1_MAXG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 902.594553
+   "@RHS": 902.5945529719239
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V::S_TBCP1_SETB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 836.609504
+   "@RHS": 836.6095039367676
   },
   {
    "@CaseID": "20251130226",
@@ -6790,14 +6790,14 @@
    "@ConstraintID": "V:SS_790_OSC_AUTO",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10740.864613
+   "@RHS": 10740.864612579346
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V:SS_920",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 870.864613
+   "@RHS": 870.8646125793457
   },
   {
    "@CaseID": "20251130226",
@@ -6832,14 +6832,14 @@
    "@ConstraintID": "V:S_570_OSC_AUTO",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 13685.142639
+   "@RHS": 13685.142639385247
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V:S_700",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 864.012639
+   "@RHS": 864.0126393852499
   },
   {
    "@CaseID": "20251130226",
@@ -6860,427 +6860,427 @@
    "@ConstraintID": "V:T_NIL_BL_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 855.30879
+   "@RHS": 855.3087899999999
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>KM_BABE_KMRC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10574.26858
+   "@RHS": 10574.268580258007
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>KM_BABE_KMRC_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 20574.26858
+   "@RHS": 20574.26858025801
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_ARTSTL_ARCW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10004.066986
+   "@RHS": 10004.066986271666
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_ARWB_KGBE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1171.862507
+   "@RHS": 1171.862507409414
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_ARWB_RCWEKG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1148.410769
+   "@RHS": 1148.41076897875
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_BABE_HOMRKM",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 568.042633
+   "@RHS": 568.0426330210937
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_BABE_KMRC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 574.26858
+   "@RHS": 574.2685802580078
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_BABE_KMRC_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10574.26858
+   "@RHS": 10574.268580258007
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_BABE_RCWEKO",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 422.337569
+   "@RHS": 422.3375694916876
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_BABE_SHBE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 326.639078
+   "@RHS": 326.63907814000004
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_BABE_SHBE_5M",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 323.830398
+   "@RHS": 323.83039802525434
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_BANBGR_ARCW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10053.618517
+   "@RHS": 10053.618516590079
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_BEKG_HOMRKM",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 516.096823
+   "@RHS": 516.0968225667967
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_BGRART_ARCW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10045.092706
+   "@RHS": 10045.092706187184
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_CWAR_KGBE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1326.76321
+   "@RHS": 1326.763209762304
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_DDSM_DDSM",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2377.930246
+   "@RHS": 2377.930246052375
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_DDSM_DDSM_SIP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12377.930246
+   "@RHS": 12377.930246052376
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_DDTX1_NIL",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1456.890463
+   "@RHS": 1456.890463198577
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_DDTX2_NIL",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1374.326936
+   "@RHS": 1374.3269355176078
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_DDTX3_NIL",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 867.882504
+   "@RHS": 867.8825043156733
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_ELML_BAML2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1396.114319
+   "@RHS": 1396.1143192437503
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_EPTT_DDSM_SIP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11207.306917
+   "@RHS": 11207.306917207687
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_HYSE_HYSE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1378.426781
+   "@RHS": 1378.4267807657814
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_KGWE_HOMRKM",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 677.92177
+   "@RHS": 677.9217695031249
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_MBDD_MBDD",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 752.220402
+   "@RHS": 752.220401802875
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_MLGT_MLGT_R2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12726.05191
+   "@RHS": 12726.05190966578
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_MLGT_MLGT_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2759.40716
+   "@RHS": 2759.4071596657814
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_MLSY_MLSY",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4465.74813
+   "@RHS": 4465.748129754626
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_MSDD1_MSDD2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1913.240817
+   "@RHS": 1913.2408168500606
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_MSDD1_MSDD2_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11913.240817
+   "@RHS": 11913.24081685006
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_MSDD2_MSDD1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1917.175627
+   "@RHS": 1917.175626701886
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_MSDD2_MSDD1_S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11917.175627
+   "@RHS": 11917.175626701886
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_RCWE_BUBD",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1013.238222
+   "@RHS": 1013.2382216957576
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_RCWE_HOBUCW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1036.443634
+   "@RHS": 1036.4436342886563
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_RCWE_HOMRKM",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1061.91756
+   "@RHS": 1061.9175604292502
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_SMDD_SMDD",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1760.006513
+   "@RHS": 1760.0065131336873
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_SMTX_SMTX_R2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 14657.882266
+   "@RHS": 14657.882265651264
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_SMTX_SMTX_R5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 4798.238516
+   "@RHS": 4798.238515651265
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_WBBA_KGBE",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 976.58481
+   "@RHS": 976.5848104350977
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_WBBA_RCWEKG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 953.198703
+   "@RHS": 953.1987025982813
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_WEKG_HOBUCW",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1521.591559
+   "@RHS": 1521.5915592474375
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_WEKG_HOMRKM",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1459.009877
+   "@RHS": 1459.0098773071952
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NIL_WERC_HOMRKM",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 787.79723
+   "@RHS": 787.79722981782
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NSWRB_BEKG_X3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 613.95928
+   "@RHS": 613.9592800114009
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NSWRB_BEKG_X5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 602.01212
+   "@RHS": 602.0121196761421
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NSWRB_KGWE_X3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 782.116985
+   "@RHS": 782.1169845607691
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NSWRB_KGWE_X5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 769.677355
+   "@RHS": 769.6773546106573
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NSWRB_WERC_X3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 873.409742
+   "@RHS": 873.4097420914932
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>NSWRB_WERC_X5",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 858.567911
+   "@RHS": 858.5679112642222
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>N_NIL_65",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1425.833065
+   "@RHS": 1425.8330651991373
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>N_NIL_65_051",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1971.584154
+   "@RHS": 1971.5841543153167
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>N_NIL_65_66",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1296.052728
+   "@RHS": 1296.0527279972857
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>N_NIL_66",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1812.663647
+   "@RHS": 1812.6636467268056
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>N_NIL_66_051",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2533.649744
+   "@RHS": 2533.649743638458
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>N_NIL_66_65",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1333.671041
+   "@RHS": 1333.6710405748838
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>>S_NIL_DVBG_DVBR",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1523.905666
+   "@RHS": 1523.9056661757108
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>KM_WBBA_KMRC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10640.298666
+   "@RHS": 10640.298665754219
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>KM_WBBA_KMRC_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 20640.298666
+   "@RHS": 20640.29866575422
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>NIL_GNTX_GNTX",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10219.120624
+   "@RHS": 10219.120624328818
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>NIL_GNTX_GNTX_TEMP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 253.311124
+   "@RHS": 253.31112432881878
   },
   {
    "@CaseID": "20251130226",
@@ -7301,119 +7301,119 @@
    "@ConstraintID": "V>NIL_TGTX_NIL",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 387.911682
+   "@RHS": 387.91168202767545
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>NIL_TGTX_TGTX_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 236.986413
+   "@RHS": 236.98641303747934
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>NIL_TGTX_TGTX_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10236.986413
+   "@RHS": 10236.986413037479
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>NIL_TGTX_TGTX_20S",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 259.489413
+   "@RHS": 259.4894130374793
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>NIL_WBBA_CWBUHO",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 581.311279
+   "@RHS": 581.3112792664432
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>NIL_WBBA_HOMRKM",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 630.863679
+   "@RHS": 630.863678748486
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>NIL_WBBA_KMRC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 640.298666
+   "@RHS": 640.2986657542186
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>NIL_WBBA_KMRC_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10640.298666
+   "@RHS": 10640.298665754219
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>NIL_WETX_NIL",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 141.264338
+   "@RHS": 141.26433753967285
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>NIL_YPRO7_YPHW1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 2084.571524
+   "@RHS": 2084.5715238105468
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>NIL_YPRO7_YPRO8",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12590.488715
+   "@RHS": 12590.488714907227
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>S_NIL_SETX_SETX",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 202.693056
+   "@RHS": 202.69305602444575
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>V_NIL_ROYP78_R2_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 11700.749614
+   "@RHS": 11700.749613766211
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>V_NIL_ROYP78_R2_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12293.974473
+   "@RHS": 12293.974472532422
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>V_NIL_ROYP78_R2_3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 12652.975338
+   "@RHS": 12652.975337726562
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>V_NIL_ROYP78_R5_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1370.499614
+   "@RHS": 1370.4996137662108
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V>V_NIL_ROYP78_R5_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1963.724473
+   "@RHS": 1963.724472532422
   },
   {
    "@CaseID": "20251130226",
@@ -7441,21 +7441,21 @@
    "@ConstraintID": "VS_600_TEST",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 755.68388
+   "@RHS": 755.6838804607502
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "VTBL_ROC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 292.699219
+   "@RHS": 292.69921875
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V^S_HYCP",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 762.912879
+   "@RHS": 762.9128790222179
   },
   {
    "@CaseID": "20251130226",
@@ -7469,28 +7469,28 @@
    "@ConstraintID": "V^^N_NIL_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1128.536815
+   "@RHS": 1128.5368151655841
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V^^SML_NIL_3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 224.412619
+   "@RHS": 224.4126193365753
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V^^SML_NSWRB_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 232.002702
+   "@RHS": 232.00270193075517
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V^^S_NIL_MAXG_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 789.869062
+   "@RHS": 789.8690617492676
   },
   {
    "@CaseID": "20251130226",
@@ -7511,7 +7511,7 @@
    "@ConstraintID": "V^^S_NIL_TBSE_1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 917.267708
+   "@RHS": 917.2677077570801
   },
   {
    "@CaseID": "20251130226",
@@ -7525,7 +7525,7 @@
    "@ConstraintID": "V^^S_TBCP1_MAXG",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 749.819062
+   "@RHS": 749.8190617492677
   },
   {
    "@CaseID": "20251130226",
@@ -7539,7 +7539,7 @@
    "@ConstraintID": "V^^S_TBCP1_SETB",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 886.797708
+   "@RHS": 886.79770775708
   },
   {
    "@CaseID": "20251130226",
@@ -7553,21 +7553,21 @@
    "@ConstraintID": "V^^V_NIL_KGTS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10794.711104
+   "@RHS": 10794.711104241123
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V^^V_NIL_KGTS_2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 674.201104
+   "@RHS": 674.2011042411237
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V^^V_NIL_SWVIC",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 1535.647536
+   "@RHS": 1535.647536413702
   },
   {
    "@CaseID": "20251130226",
@@ -7581,21 +7581,21 @@
    "@ConstraintID": "V_BANSF_BBD_S1",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10062.84
+   "@RHS": 10062.840000152588
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V_BANSF_BBD_S2",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 69.68
+   "@RHS": 69.68000030517578
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V_BANSF_BBD_S3",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 10077.84
+   "@RHS": 10077.840000152588
   },
   {
    "@CaseID": "20251130226",
@@ -7672,7 +7672,7 @@
    "@ConstraintID": "V_NWVIC_GFT1_750",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 688.220272
+   "@RHS": 688.220272064209
   },
   {
    "@CaseID": "20251130226",
@@ -7714,14 +7714,14 @@
    "@ConstraintID": "V_S_HEYWOOD_UFLS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 582.505145
+   "@RHS": 582.5051447755335
   },
   {
    "@CaseID": "20251130226",
    "@ConstraintID": "V_S_NIL_ROCOF",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 426.559998
+   "@RHS": 426.55999755859364
   },
   {
    "@CaseID": "20251130226",
@@ -7742,7 +7742,7 @@
    "@ConstraintID": "V_T_NIL_FCSPS",
    "@Deficit": 0.0,
    "@Intervention": "0",
-   "@RHS": 481.449007
+   "@RHS": 481.449006679687
   },
   {
    "@CaseID": "20251130226",
@@ -7811,7 +7811,7 @@
   "@TotalMNSPCapacityViolation": 0.0,
   "@TotalMNSPOfferViolation": 0.0,
   "@TotalMNSPRampRateViolation": 0.0,
-  "@TotalObjective": -8564009.70455152,
+  "@TotalObjective": -8563998.93908796,
   "@TotalRampRateViolation": 0.41593751,
   "@TotalUIGFViolation": 0.0,
   "@TotalUnitMWCapacityViolation": 0.0
@@ -7825,17 +7825,27 @@
    "@EnergyPrice": 79.95,
    "@FixedDemand": 6946.23560575595,
    "@Intervention": "0",
-   "@L1Dispatch": 27.0,
+   "@L1Dispatch": 25.0,
+   "@L1Price": 0.0,
    "@L5Dispatch": 20.0,
+   "@L5Price": 0.09,
    "@L5RegDispatch": 0.0,
+   "@L5RegPrice": 0.09,
    "@L60Dispatch": 107.0,
+   "@L60Price": 0.1,
    "@L6Dispatch": 99.0,
+   "@L6Price": 0.0,
    "@NetExport": -602.0988601380001,
    "@R1Dispatch": 78.0,
+   "@R1Price": 0.25,
    "@R5Dispatch": 144.0,
+   "@R5Price": 0.1,
    "@R5RegDispatch": 92.0,
+   "@R5RegPrice": 3.47,
    "@R60Dispatch": 136.0,
+   "@R60Price": 0.1,
    "@R6Dispatch": 117.0,
+   "@R6Price": 0.29,
    "@RegionID": "NSW1",
    "@SurplusGeneration": 0.0
   },
@@ -7848,16 +7858,26 @@
    "@FixedDemand": 7067.974696314743,
    "@Intervention": "0",
    "@L1Dispatch": 0.0,
+   "@L1Price": 0.0,
    "@L5Dispatch": 113.656884,
+   "@L5Price": 0.09,
    "@L5RegDispatch": 50.0,
+   "@L5RegPrice": 0.09,
    "@L60Dispatch": 46.0,
-   "@L6Dispatch": 46.0,
+   "@L60Price": 0.1,
+   "@L6Dispatch": 44.213782,
+   "@L6Price": 0.0,
    "@NetExport": -429.941185362,
-   "@R1Dispatch": 76.44835499999999,
+   "@R1Dispatch": 76.4483551,
+   "@R1Price": 0.25,
    "@R5Dispatch": 136.0,
+   "@R5Price": 0.1,
    "@R5RegDispatch": 15.0,
+   "@R5RegPrice": 3.47,
    "@R60Dispatch": 132.0,
+   "@R60Price": 0.1,
    "@R6Dispatch": 156.46129,
+   "@R6Price": 0.29,
    "@RegionID": "QLD1",
    "@SurplusGeneration": 0.0
   },
@@ -7869,17 +7889,27 @@
    "@EnergyPrice": -3.1582403,
    "@FixedDemand": 1378.2021608299951,
    "@Intervention": "0",
-   "@L1Dispatch": 24.166876000000002,
+   "@L1Dispatch": 28.1668763,
+   "@L1Price": 0.0,
    "@L5Dispatch": 47.0,
+   "@L5Price": 0.09,
    "@L5RegDispatch": 10.0,
+   "@L5RegPrice": 0.09,
    "@L60Dispatch": 58.0,
+   "@L60Price": 0.1,
    "@L6Dispatch": 39.0,
+   "@L6Price": 0.0,
    "@NetExport": 698.06820801,
    "@R1Dispatch": 92.0,
+   "@R1Price": 0.25,
    "@R5Dispatch": 47.0,
+   "@R5Price": 0.1,
    "@R5RegDispatch": 42.0,
+   "@R5RegPrice": 3.47,
    "@R60Dispatch": 44.0,
+   "@R60Price": 0.1,
    "@R6Dispatch": 53.0,
+   "@R6Price": 0.29,
    "@RegionID": "SA1",
    "@SurplusGeneration": 0.0
   },
@@ -7892,38 +7922,58 @@
    "@FixedDemand": 996.8281071186091,
    "@Intervention": "0",
    "@L1Dispatch": 0.0,
+   "@L1Price": 0.0,
    "@L5Dispatch": 0.0,
+   "@L5Price": 0.09,
    "@L5RegDispatch": 50.0,
+   "@L5RegPrice": 1.15,
    "@L60Dispatch": 89.596632,
+   "@L60Price": 0.38,
    "@L6Dispatch": 89.59663198,
+   "@L6Price": 0.38,
    "@NetExport": -100.0,
    "@R1Dispatch": 0.0,
+   "@R1Price": 0.25,
    "@R5Dispatch": 0.0,
+   "@R5Price": 0.0,
    "@R5RegDispatch": 50.0,
+   "@R5RegPrice": 7.26,
    "@R60Dispatch": 34.995604,
+   "@R60Price": 0.36,
    "@R6Dispatch": 34.995604,
+   "@R6Price": 0.36,
    "@RegionID": "TAS1",
    "@SurplusGeneration": 0.0
   },
   {
    "@CaseID": "20251130226",
    "@ClearedDemand": 4422.245534681716,
-   "@DispatchedGeneration": 4944.512196,
+   "@DispatchedGeneration": 4944.512194,
    "@DispatchedLoad": 21.0,
    "@EnergyPrice": -3.7,
    "@FixedDemand": 4236.1055858637155,
    "@Intervention": "0",
-   "@L1Dispatch": 3.0,
+   "@L1Dispatch": 1.0,
+   "@L1Price": 0.0,
    "@L5Dispatch": 66.0,
+   "@L5Price": 0.09,
    "@L5RegDispatch": 150.0,
-   "@L60Dispatch": 137.356373,
-   "@L6Dispatch": 66.213782,
+   "@L5RegPrice": 0.09,
+   "@L60Dispatch": 137.3563722,
+   "@L60Price": 0.1,
+   "@L6Dispatch": 68.0,
+   "@L6Price": 0.0,
    "@NetExport": 687.406568818,
    "@R1Dispatch": 160.0,
+   "@R1Price": 0.25,
    "@R5Dispatch": 143.161103,
+   "@R5Price": 0.1,
    "@R5RegDispatch": 21.0,
+   "@R5RegPrice": 3.47,
    "@R60Dispatch": 274.46129,
+   "@R60Price": 0.1,
    "@R6Dispatch": 260.0,
+   "@R6Price": 0.29,
    "@RegionID": "VIC1",
    "@SurplusGeneration": 0.0
   }
@@ -8453,7 +8503,7 @@
    "@CaseID": "20251130226",
    "@EnergyTarget": 0.0,
    "@Intervention": "0",
-   "@L1Target": 1.0,
+   "@L1Target": 0.0,
    "@L5RegTarget": 0.0,
    "@L5RegViolation": 0.0,
    "@L5Target": 0.0,
@@ -8501,7 +8551,7 @@
    "@CaseID": "20251130226",
    "@EnergyTarget": 0.0,
    "@Intervention": "0",
-   "@L1Target": 1.0,
+   "@L1Target": 0.0,
    "@L5RegTarget": 0.0,
    "@L5RegViolation": 0.0,
    "@L5Target": 1.0,
@@ -8702,7 +8752,7 @@
    "@L5Violation": 0.0,
    "@L60Target": 15.0,
    "@L60Violation": 0.0,
-   "@L6Target": 15.0,
+   "@L6Target": 0.0,
    "@L6Violation": 0.0,
    "@R1Target": 0.0,
    "@R5RegTarget": 0.0,
@@ -12564,7 +12614,7 @@
   },
   {
    "@CaseID": "20251130226",
-   "@EnergyTarget": 94.865867,
+   "@EnergyTarget": 104.62645,
    "@Intervention": "0",
    "@L1Target": 0.0,
    "@L5RegTarget": 0.0,
@@ -12590,7 +12640,7 @@
   },
   {
    "@CaseID": "20251130226",
-   "@EnergyTarget": 25.975178,
+   "@EnergyTarget": 28.64772,
    "@Intervention": "0",
    "@L1Target": 0.0,
    "@L5RegTarget": 0.0,
@@ -12616,7 +12666,7 @@
   },
   {
    "@CaseID": "20251130226",
-   "@EnergyTarget": 68.890689,
+   "@EnergyTarget": 75.978734,
    "@Intervention": "0",
    "@L1Target": 0.0,
    "@L5RegTarget": 0.0,
@@ -13015,7 +13065,7 @@
    "@L5Violation": 0.0,
    "@L60Target": 10.0,
    "@L60Violation": 0.0,
-   "@L6Target": 10.0,
+   "@L6Target": 0.0,
    "@L6Violation": 0.0,
    "@R1Target": 0.0,
    "@R5RegTarget": 0.0,
@@ -13898,7 +13948,7 @@
    "@L5RegViolation": 0.0,
    "@L5Target": 0.0,
    "@L5Violation": 0.0,
-   "@L60Target": 4.356373,
+   "@L60Target": 4.3563722,
    "@L60Violation": 0.0,
    "@L6Target": 0.0,
    "@L6Violation": 0.0,
@@ -13917,7 +13967,7 @@
   },
   {
    "@CaseID": "20251130226",
-   "@EnergyTarget": 50.256322,
+   "@EnergyTarget": 55.42711,
    "@Intervention": "0",
    "@L1Target": 0.0,
    "@L5RegTarget": 0.0,
@@ -15125,7 +15175,7 @@
    "@CaseID": "20251130226",
    "@EnergyTarget": 0.0,
    "@Intervention": "0",
-   "@L1Target": 13.0,
+   "@L1Target": 7.1668763,
    "@L5RegTarget": 0.0,
    "@L5RegViolation": 0.0,
    "@L5Target": 0.0,
@@ -15654,7 +15704,7 @@
    "@L5Violation": 0.0,
    "@L60Target": 52.0,
    "@L60Violation": 0.0,
-   "@L6Target": 23.213782,
+   "@L6Target": 52.0,
    "@L6Violation": 0.0,
    "@R1Target": 52.0,
    "@R5RegTarget": 0.0,
@@ -17395,14 +17445,14 @@
    "@CaseID": "20251130226",
    "@EnergyTarget": 0.0,
    "@Intervention": "0",
-   "@L1Target": 2.0,
+   "@L1Target": 0.0,
    "@L5RegTarget": 0.0,
    "@L5RegViolation": 0.0,
    "@L5Target": 2.0,
    "@L5Violation": 0.0,
    "@L60Target": 2.0,
    "@L60Violation": 0.0,
-   "@L6Target": 2.0,
+   "@L6Target": 0.0,
    "@L6Violation": 0.0,
    "@R1Target": 2.0,
    "@R5RegTarget": 0.0,
@@ -17898,7 +17948,7 @@
    "@CaseID": "20251130226",
    "@EnergyTarget": 0.0,
    "@Intervention": "0",
-   "@L1Target": 0.0,
+   "@L1Target": 25.0,
    "@L5RegTarget": 0.0,
    "@L5RegViolation": 0.0,
    "@L5Target": 0.0,
@@ -18704,7 +18754,7 @@
   },
   {
    "@CaseID": "20251130226",
-   "@EnergyTarget": 115.75894,
+   "@EnergyTarget": 127.66918,
    "@Intervention": "0",
    "@L1Target": 0.0,
    "@L5RegTarget": 0.0,
@@ -19330,7 +19380,7 @@
   },
   {
    "@CaseID": "20251130226",
-   "@EnergyTarget": 354.841,
+   "@EnergyTarget": 318.2388,
    "@Intervention": "0",
    "@L1Target": 0.0,
    "@L5RegTarget": 0.0,
@@ -19775,7 +19825,7 @@
    "@CaseID": "20251130226",
    "@EnergyTarget": 0.0,
    "@Intervention": "0",
-   "@L1Target": 4.166876,
+   "@L1Target": 16.0,
    "@L5RegTarget": 0.0,
    "@L5RegViolation": 0.0,
    "@L5Target": 19.0,
@@ -20201,7 +20251,7 @@
    "@L60Violation": 0.0,
    "@L6Target": 0.0,
    "@L6Violation": 0.0,
-   "@R1Target": 8.448355,
+   "@R1Target": 8.4483551,
    "@R5RegTarget": 0.0,
    "@R5RegViolation": 0.0,
    "@R5Target": 88.0,
@@ -20840,7 +20890,7 @@
    "@CaseID": "20251130226",
    "@EnergyTarget": 0.0,
    "@Intervention": "0",
-   "@L1Target": 27.0,
+   "@L1Target": 0.0,
    "@L5RegTarget": 0.0,
    "@L5RegViolation": 0.0,
    "@L5Target": 0.0,
@@ -20899,7 +20949,7 @@
    "@L5Violation": 0.0,
    "@L60Target": 46.0,
    "@L60Violation": 0.0,
-   "@L6Target": 46.0,
+   "@L6Target": 44.213782,
    "@L6Violation": 0.0,
    "@R1Target": 46.0,
    "@R5RegTarget": 0.0,

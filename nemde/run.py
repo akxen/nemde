@@ -49,15 +49,19 @@ def make_solver(time_limit: int = SolveOptions.solver_time_limit):
     options = {
         "sec": time_limit,
         "loglevel": 2,
-        # Tight MIP gap: on a ~$10-20M objective, ratio=1e-4 allows ~$1,000-2,000
-        # of suboptimality, which lets CBC stop on an adjacent SOS2 interconnector
-        # loss segment (causing 8-17 MW flow and ~$3.85/MWh price errors on
-        # 20251130226 and 20251130288). 1e-6 eliminates those premature stops
-        # with negligible runtime overhead.
-        "ratio": 1e-6,
+        # Tight relative + absolute MIP gap: on ~$10-300M objectives (especially
+        # intervals with CV penalties), ratio=1e-6 still leaves $10-$300 of slack,
+        # letting CBC stop on an adjacent SOS2 interconnector loss breakpoint.
+        "ratio": 1e-8,
+        "allow": 0.05,
         "integerT": 1e-5,
         "primalT": 1e-6,
         "dualT": 1e-6,
+        # Avoid spending >90% of B&B simplex iterations strong-branching across
+        # 500+ SOS2 columns during negative-price non-physical-loss intervals,
+        # and branch the MNSP flow-direction binary before spatial SOS2 bisection.
+        "strong": 0,
+        "costStrategy": "01first",
     }
     return opt, options
 

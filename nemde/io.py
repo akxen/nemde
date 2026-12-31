@@ -691,55 +691,105 @@ def reorder_tuple(input_tuple) -> tuple:
         return tuple((input_tuple[0], input_tuple[1]))
 
 
+def _get_active_offer_bands(data, trade_type: str) -> set[tuple[str, str, str | None, int]]:
+    """Return offer bands with positive quantity below the trader's effective max availability.
+
+    Bands sitting entirely at or above ``min(MaxAvail, UIGF)`` (for semi-scheduled
+    ``ENOF``) or ``MaxAvail`` (for all other offers) have zero reachable dispatch
+    capacity unless a capacity/UIGF violation penalty is paid, so including them in
+    price-tie cliques both bloats the LP with dead constraints (e.g. solar farms
+    at ``UIGF=0`` overnight or unoffered capacity parked in Band 10) and skews the
+    tie-group ratio distribution.
+    """
+    traders_meta = (
+        data.get("NEMSPDCaseFile")
+        .get("NemSpdInputs")
+        .get("TraderCollection")
+        .get("Trader")
+    )
+    semi_dispatch = {
+        t["@TraderID"]
+        for t in convert_to_list(traders_meta)
+        if str(t.get("@SemiDispatch", "0")) == "1"
+    }
+
+    trader_periods = convert_to_list(
+        data.get("NEMSPDCaseFile")
+        .get("NemSpdInputs")
+        .get("PeriodCollection")
+        .get("Period")
+        .get("TraderPeriodCollection")
+        .get("TraderPeriod")
+    )
+
+    # Pre-IESS casefiles (e.g. 2021) populate @MaxAvail=0 across every semi-scheduled
+    # ENOF offer and cap semi-scheduled output solely by @UIGF. Once semi-scheduled
+    # @MaxAvail enforcement is active (2024/2025+), semi-scheduled offers populate
+    # @MaxAvail > 0 and NEMDE enforces min(@MaxAvail, @UIGF).
+    enforce_sd_max_avail = any(
+        float(trade["@MaxAvail"]) > 0.0
+        for tp in trader_periods
+        if tp["@TraderID"] in semi_dispatch
+        for trade in convert_to_list(tp.get("TradeCollection").get("Trade"))
+        if trade["@TradeType"] == "ENOF"
+    )
+
+    active: set[tuple[str, str, str | None, int]] = set()
+    for tp in trader_periods:
+        tid = tp["@TraderID"]
+        uigf = float(tp["@UIGF"]) if tp.get("@UIGF") is not None else None
+        for trade in convert_to_list(tp.get("TradeCollection").get("Trade")):
+            tt = trade["@TradeType"]
+            if tt != trade_type:
+                continue
+            direction = trade.get("@Direction")
+            max_avail = float(trade["@MaxAvail"])
+            if tt == "ENOF" and tid in semi_dispatch and uigf is not None:
+                eff_cap = min(max_avail, uigf) if enforce_sd_max_avail else uigf
+            else:
+                eff_cap = max_avail
+            cum = 0.0
+            for b in range(1, 11):
+                qb = float(trade[f"@BandAvail{b}"])
+                if qb > 0.0 and cum < eff_cap - 1e-6:
+                    active.add((tid, tt, direction, b))
+                cum += qb
+    return active
+
+
 def get_price_tied_bands(data, trade_type):
     """
     Get price-tied generators and loads. 'trade_type'=ENOF for generators,
     'trade_type'=LDOF for loads.
     """
+    from collections import defaultdict
 
-    # Price and quantity bands
     price_bands = get_trader_price_bands(data)
-    quantity_bands = get_trader_quantity_bands(data)
-
-    # Generator energy offer price bands
-    filtered_price_bands = {k: v for k, v in price_bands.items() if k[1] == trade_type}
-
-    # Trader region
+    active_bands = _get_active_offer_bands(data, trade_type)
     trader_region = get_trader_period_attribute(data, "@RegionID", str)
 
-    # Container for price tied bands
-    price_tied = []
+    by_region: dict[str, list[tuple[float, tuple[str, str, str | None, int]]]] = defaultdict(list)
+    for key, price in price_bands.items():
+        if key[1] == trade_type and key in active_bands and key[0] in trader_region:
+            by_region[trader_region[key[0]]].append((price, key))
 
-    # For each price band
-    for i, j in filtered_price_bands.items():
-        # Compare it to every other price band
-        for m, n in filtered_price_bands.items():
-            # Price bands must be in same region (also ignore the input trader,
-            # which will of course match)
-            if (m == i) or (trader_region[i[0]] != trader_region[m[0]]):
-                continue
+    price_tied_unique: set[tuple] = set()
+    for entries in by_region.values():
+        entries.sort(key=lambda x: (x[0], x[1][0], str(x[1][2]), x[1][3]))
+        n = len(entries)
+        for idx in range(n):
+            p_i, key_i = entries[idx]
+            jdx = idx + 1
+            while jdx < n and entries[jdx][0] - p_i < 1e-6:
+                key_m = entries[jdx][1]
+                if key_i[0] != key_m[0]:
+                    price_tied_unique.add(reorder_tuple((key_i, key_m)))
+                jdx += 1
 
-            # Price-tied if the prices match to within a threshold and both offers
-            # actually have quantity to reallocate between them.
-            if (
-                abs(j - n) < 1e-6
-                and quantity_bands[m[0], m[1], m[2], m[3]] != 0
-                and quantity_bands[i[0], i[1], i[2], i[3]] != 0
-            ):
-                price_tied.append((i, m))
-
-    # Re-order tuples, get unique price-tied combinations, and sort alphabetically
-    price_tied_reordered = [reorder_tuple(i) for i in price_tied]
-    price_tied_unique = list(set(price_tied_reordered))
-    price_tied_unique.sort()
-
-    # Flatten to produce one tuple for a given pair of price-tied generators
-    price_tied_flattened = [
-        (i[0][0], i[0][1], i[0][2], i[0][3], i[1][0], i[1][1], i[1][2], i[1][3])
-        for i in price_tied_unique
+    return [
+        (a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3])
+        for a, b in sorted(price_tied_unique)
     ]
-
-    return price_tied_flattened
 
 
 def parse_rhs_terms(rhs_term_collection: dict | None) -> tuple[RHSTerm, ...]:

@@ -249,9 +249,7 @@ def test_semi_dispatch_enforces_both_max_avail_and_uigf_when_max_avail_populated
     fixture_2024 = Path("input/NemSpdOutputs_20240701_loaded/NEMSPDOutputs_2024070100100.loaded")
     case_2024 = construct_case(data=fs.load_artefact(fixture_2024))
     sd_unit = next(
-        i
-        for i in case_2024.S_TRADERS_SEMI_DISPATCH
-        if (i, "ENOF", None) in case_2024.S_TRADER_OFFERS
+        i for i in case_2024.S_TRADERS_SEMI_DISPATCH if (i, "ENOF", None) in case_2024.S_TRADER_OFFERS
     )
     case_2024.P_TRADER_MAX_AVAIL[(sd_unit, "ENOF", None)] = 20.0
     case_2024.P_TRADER_UIGF[sd_unit] = 58.0
@@ -341,6 +339,33 @@ def test_bdu_gen_regulation_lower_energy_bound_respects_load_side_availability()
     assert _bdu_gen_regulation_lower_energy_bound(t_gen_only, gen_reg) == pytest.approx(-80.0)
 
 
+def test_tie_breaking_omits_slacks_when_disabled_and_weights_by_group_quantity():
+    """Disabling tie_breaking omits slack variables; enabled tie_breaking weights pairs
+    by Q_a * Q_b / Q_G and SOS2 loss constraints carry physical MW breakpoint weights."""
+    from nemde.model_options import SolveOptions
+
+    fs = LocalFileService(params={"output_dir": str(DATA_DIR)})
+    fixture_2024 = Path("input/NemSpdOutputs_20240701_loaded/NEMSPDOutputs_2024070100100.loaded")
+    case = construct_case(data=fs.load_artefact(fixture_2024))
+
+    m_no_tb = construct_model(data=case, options=SolveOptions(tie_breaking=False))
+    assert not hasattr(m_no_tb, "V_TRADER_SLACK_1_GENERATOR")
+    assert float(pyo.value(m_no_tb.E_TRADER_TIE_BREAK_COST_GENERATORS)) == 0.0
+
+    m_tb = construct_model(data=case, options=SolveOptions(tie_breaking=True))
+    assert hasattr(m_tb, "V_TRADER_SLACK_1_GENERATOR")
+
+    ic_id = case.S_INTERCONNECTORS[0]
+    sos_items = list(m_tb.C_LOSS_LAMBDA_SOS2[ic_id].get_items())
+    sos_weights = [w for _v, w in sos_items]
+    assert len(sos_items) > 2
+    assert all(w2 > w1 for w1, w2 in zip(sos_weights, sos_weights[1:], strict=False))
+    bps = sorted(k for j, k in case.S_INTERCONNECTOR_LOSS_MODEL_BREAKPOINTS if j == ic_id)
+    expected_span = (
+        case.P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_X[(ic_id, bps[-1])]
+        - case.P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_X[(ic_id, bps[0])]
+    )
+    assert (sos_weights[-1] - sos_weights[0]) == pytest.approx(expected_span)
 
 
 

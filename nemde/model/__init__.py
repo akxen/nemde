@@ -36,8 +36,8 @@ def construct_model(data: CaseData, options: SolveOptions | None = None):
 
     m = define_sets(m, data)
     m = define_parameters(m, data)
-    m = define_variables(m)
-    m = define_expressions(m, data)
+    m = define_variables(m, options)
+    m = define_expressions(m, data, options)
     m = define_constraints(m, options)
     m = define_objective(m)
 

@@ -325,7 +325,13 @@ def define_loss_model_constraints(m):
         """
 
         breakpoints = sorted(k for j, k in m.S_INTERCONNECTOR_LOSS_MODEL_BREAKPOINTS if j == i)
-        return [m.V_LOSS_LAMBDA[i, k] for k in breakpoints]
+        vars_ = [m.V_LOSS_LAMBDA[i, k] for k in breakpoints]
+        min_x = min(float(m.P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_X[i, k]) for k in breakpoints)
+        weights_ = [
+            float(m.P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_X[i, k]) - min_x + 1.0
+            for k in breakpoints
+        ]
+        return vars_, weights_
 
     m.C_LOSS_LAMBDA_SOS2 = pyo.SOSConstraint(m.S_INTERCONNECTORS, rule=loss_lambda_sos2_rule, sos=2)
 
