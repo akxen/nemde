@@ -1,6 +1,7 @@
 """Assemble typed CaseData from a normalised NEMDE casefile dict."""
 
 import logging
+from dataclasses import replace
 
 from nemde.fcas import (
     fcas_is_available_and_has_energy_offer,
@@ -897,6 +898,8 @@ def _build_generic_constraint_data(
     generic_constraints: list[GenericConstraint],
     rpn_context_scada: RpnContext,
     rpn_context_whatif: RpnContext | None = None,
+    rpn_context_scada_switch_off: RpnContext | None = None,
+    rpn_context_whatif_switch_off: RpnContext | None = None,
 ) -> dict:
     """Build generic constraint sets, RHS/type/category/CVF params, and LHS tables.
 
@@ -904,6 +907,21 @@ def _build_generic_constraint_data(
     scenario (``intervention == "0"`` for pricing runs, ``"0"`` and ``"1"`` for
     physical intervention runs).
     """
+    primary_rhs = _resolve_generic_constraint_rhs(
+        generic_constraints,
+        rpn_context_scada,
+        rpn_context_whatif=rpn_context_whatif,
+    )
+    switch_off_rhs: dict[str, float] | None = None
+    if rpn_context_scada_switch_off is not None:
+        candidate_rhs = _resolve_generic_constraint_rhs(
+            generic_constraints,
+            rpn_context_scada_switch_off,
+            rpn_context_whatif=rpn_context_whatif_switch_off,
+        )
+        if any(abs(candidate_rhs[cid] - primary_rhs[cid]) > 1e-9 for cid in primary_rhs):
+            switch_off_rhs = candidate_rhs
+
     return {
         "S_GENERIC_CONSTRAINTS": [gc.constraint_id for gc in generic_constraints],
         "S_GC_TRADER_VARS": list(
@@ -927,11 +945,8 @@ def _build_generic_constraint_data(
                 for region in gc.lhs_factor_collection.region_factors
             )
         ),
-        "P_GC_RHS": _resolve_generic_constraint_rhs(
-            generic_constraints,
-            rpn_context_scada,
-            rpn_context_whatif=rpn_context_whatif,
-        ),
+        "P_GC_RHS": primary_rhs,
+        "P_GC_RHS_SWITCH_OFF": switch_off_rhs,
         "P_GC_TYPE": {i.constraint_id: i.constraint_type for i in generic_constraints},
         "P_GC_CATEGORY": {i.constraint_id: i.category for i in generic_constraints},
         "P_CVF_GC": {i.constraint_id: i.violation_price for i in generic_constraints},
@@ -963,6 +978,7 @@ def _build_penalty_and_case_params(
     return {
         "P_CASE_ID": case_parameters.case_id,
         "P_INTERVENTION_STATUS": run_intervention,
+        "P_SWITCH_RUN_INITIAL_STATUS": case_parameters.switch_run_initial_status,
         "P_CVF_VOLL": case_parameters.voll,
         "P_CVF_MPF": case_parameters.mpf,
         "P_CVF_ENERGY_DEFICIT_PRICE": case_parameters.energy_deficit_price,
@@ -996,6 +1012,8 @@ def _build_single_case(
     rpn_context_whatif: RpnContext | None,
     run_intervention: str,
     use_what_if: bool,
+    rpn_context_scada_switch_off: RpnContext | None = None,
+    rpn_context_whatif_switch_off: RpnContext | None = None,
 ) -> CaseData:
     effective_traders = _effective_traders(traders, use_what_if=use_what_if)
     effective_interconnectors = _effective_interconnectors(
@@ -1024,6 +1042,8 @@ def _build_single_case(
             active_constraints,
             rpn_context_scada,
             rpn_context_whatif=rpn_context_whatif if use_what_if else None,
+            rpn_context_scada_switch_off=rpn_context_scada_switch_off,
+            rpn_context_whatif_switch_off=(rpn_context_whatif_switch_off if use_what_if else None),
         ),
         **_build_penalty_and_case_params(case_parameters, run_intervention=run_intervention),
     )
@@ -1062,6 +1082,11 @@ def construct_cases(data) -> list[CaseData]:
         case_parameters=case_parameters,
         use_what_if=False,
     )
+    rpn_context_scada_switch_off = (
+        replace(rpn_context_scada, switch_run_override=0.0)
+        if case_parameters.switch_run_initial_status == 1
+        else None
+    )
     if not has_intervention:
         return [
             _build_single_case(
@@ -1073,6 +1098,7 @@ def construct_cases(data) -> list[CaseData]:
                 generic_constraints=generic_constraints,
                 rpn_context_scada=rpn_context_scada,
                 rpn_context_whatif=None,
+                rpn_context_scada_switch_off=rpn_context_scada_switch_off,
                 run_intervention="0",
                 use_what_if=False,
             )
@@ -1087,6 +1113,11 @@ def construct_cases(data) -> list[CaseData]:
         region_rhs_demand=rpn_context_scada.region_fixed_demand,
         use_what_if=True,
     )
+    rpn_context_whatif_switch_off = (
+        replace(rpn_context_whatif, switch_run_override=0.0)
+        if case_parameters.switch_run_initial_status == 1
+        else None
+    )
     case_0 = _build_single_case(
         data=data,
         case_parameters=case_parameters,
@@ -1096,6 +1127,8 @@ def construct_cases(data) -> list[CaseData]:
         generic_constraints=generic_constraints,
         rpn_context_scada=rpn_context_scada,
         rpn_context_whatif=rpn_context_whatif,
+        rpn_context_scada_switch_off=rpn_context_scada_switch_off,
+        rpn_context_whatif_switch_off=rpn_context_whatif_switch_off,
         run_intervention="0",
         use_what_if=True,
     )
@@ -1108,6 +1141,7 @@ def construct_cases(data) -> list[CaseData]:
         generic_constraints=generic_constraints,
         rpn_context_scada=rpn_context_scada,
         rpn_context_whatif=None,
+        rpn_context_scada_switch_off=rpn_context_scada_switch_off,
         run_intervention="1",
         use_what_if=False,
     )
