@@ -339,10 +339,114 @@ def test_bdu_gen_regulation_lower_energy_bound_respects_load_side_availability()
     assert _bdu_gen_regulation_lower_energy_bound(t_gen_only, gen_reg) == pytest.approx(-80.0)
 
 
-def test_tie_breaking_omits_slacks_when_disabled_and_weights_by_group_quantity():
-    """Disabling tie_breaking omits slack variables; enabled tie_breaking weights pairs
-    by Q_a * Q_b / Q_G and SOS2 loss constraints carry physical MW breakpoint weights."""
+def test_tie_breaking_omits_slacks_when_disabled_and_pairs_bdof_with_enof_and_ldof():
+    """Disabling tie_breaking omits slack variables; enabled tie_breaking pairs BDOF GEN
+    with ENOF/DROF and BDOF LOAD with LDOF (pruning load bands in descending order 10..1),
+    applies unweighted P_TIE_BREAK_PRICE * VOLL ratio penalties, and sets SOS2 MW weights."""
+    from nemde.io import get_price_tied_bands
     from nemde.model_options import SolveOptions
+
+    def _bands(**overrides):
+        base = {f"@BandAvail{b}": "0" for b in range(1, 11)}
+        base.update({f"@PriceBand{b}": str(b * 10) for b in range(1, 11)})
+        base.update(overrides)
+        return base
+
+    synthetic_cf = {
+        "NEMSPDCaseFile": {
+            "NemSpdInputs": {
+                "TraderCollection": {
+                    "Trader": [
+                        {
+                            "@TraderID": "GEN1",
+                            "@SemiDispatch": "0",
+                            "TradePriceStructureCollection": {
+                                "TradePriceStructure": {
+                                    "TradeTypePriceStructureCollection": {
+                                        "TradeTypePriceStructure": [
+                                            {"@TradeType": "ENOF", **{f"@PriceBand{b}": "0" if b == 1 else str(b) for b in range(1, 11)}},
+                                        ]
+                                    }
+                                }
+                            },
+                        },
+                        {
+                            "@TraderID": "BDU1",
+                            "@SemiDispatch": "0",
+                            "TradePriceStructureCollection": {
+                                "TradePriceStructure": {
+                                    "TradeTypePriceStructureCollection": {
+                                        "TradeTypePriceStructure": [
+                                            {"@TradeType": "BDOF", "@Direction": "GEN", **{f"@PriceBand{b}": "0" if b == 2 else str(b) for b in range(1, 11)}},
+                                            {"@TradeType": "BDOF", "@Direction": "LOAD", **{f"@PriceBand{b}": "-1000" if b == 1 else ("0" if b == 5 else str(b)) for b in range(1, 11)}},
+                                        ]
+                                    }
+                                }
+                            },
+                        },
+                        {
+                            "@TraderID": "LOAD1",
+                            "@SemiDispatch": "0",
+                            "TradePriceStructureCollection": {
+                                "TradePriceStructure": {
+                                    "TradeTypePriceStructureCollection": {
+                                        "TradeTypePriceStructure": [
+                                            {"@TradeType": "LDOF", **{f"@PriceBand{b}": "0" if b == 4 else str(b) for b in range(1, 11)}},
+                                        ]
+                                    }
+                                }
+                            },
+                        },
+                    ]
+                },
+                "PeriodCollection": {
+                    "Period": {
+                        "TraderPeriodCollection": {
+                            "TraderPeriod": [
+                                {
+                                    "@TraderID": "GEN1",
+                                    "@RegionID": "VIC1",
+                                    "@TradePriceStructureID": "TPS_G",
+                                    "TradeCollection": {
+                                        "Trade": [{"@TradeType": "ENOF", "@MaxAvail": "50", **_bands(**{"@BandAvail1": "50"})}]
+                                    },
+                                },
+                                {
+                                    "@TraderID": "BDU1",
+                                    "@RegionID": "VIC1",
+                                    "@TradePriceStructureID": "TPS_B",
+                                    "TradeCollection": {
+                                        "Trade": [
+                                            {"@TradeType": "BDOF", "@Direction": "GEN", "@MaxAvail": "20", **_bands(**{"@BandAvail2": "20"})},
+                                            # MaxAvail=20 with 50 MW parked in Band 1 (-1000) and 20 MW in Band 5 (0.0):
+                                            # descending load-band pruning keeps Band 5 active and prunes Band 1.
+                                            {"@TradeType": "BDOF", "@Direction": "LOAD", "@MaxAvail": "20", **_bands(**{"@BandAvail1": "50", "@BandAvail5": "20"})},
+                                        ]
+                                    },
+                                },
+                                {
+                                    "@TraderID": "LOAD1",
+                                    "@RegionID": "VIC1",
+                                    "@TradePriceStructureID": "TPS_L",
+                                    "TradeCollection": {
+                                        "Trade": [{"@TradeType": "LDOF", "@MaxAvail": "30", **_bands(**{"@BandAvail4": "30"})}]
+                                    },
+                                },
+                            ]
+                        }
+                    }
+                },
+            }
+        }
+    }
+    gen_ties = get_price_tied_bands(
+        synthetic_cf, trade_type=(("ENOF", None), ("BDOF", "GEN"), ("DROF", None))
+    )
+    load_ties = get_price_tied_bands(
+        synthetic_cf, trade_type=(("LDOF", None), ("BDOF", "LOAD"))
+    )
+    assert gen_ties == [("BDU1", "BDOF", "GEN", 2, "GEN1", "ENOF", None, 1)]
+    assert load_ties == [("BDU1", "BDOF", "LOAD", 5, "LOAD1", "LDOF", None, 4)]
 
     fs = LocalFileService(params={"output_dir": str(DATA_DIR)})
     fixture_2024 = Path("input/NemSpdOutputs_20240701_loaded/NEMSPDOutputs_2024070100100.loaded")
@@ -355,6 +459,16 @@ def test_tie_breaking_omits_slacks_when_disabled_and_weights_by_group_quantity()
     m_tb = construct_model(data=case, options=SolveOptions(tie_breaking=True))
     assert hasattr(m_tb, "V_TRADER_SLACK_1_GENERATOR")
 
+    for v in m_tb.V_TRADER_SLACK_1_GENERATOR.values():
+        v.set_value(0.0)
+    for v in m_tb.V_TRADER_SLACK_2_GENERATOR.values():
+        v.set_value(0.0)
+    first_tie = next(iter(m_tb.S_TRADER_PRICE_TIED_GENERATORS))
+    m_tb.V_TRADER_SLACK_1_GENERATOR[first_tie].set_value(1.0)
+    assert float(pyo.value(m_tb.E_TRADER_TIE_BREAK_COST_GENERATORS)) == pytest.approx(
+        case.P_TIE_BREAK_PRICE * case.P_CVF_VOLL
+    )
+
     ic_id = case.S_INTERCONNECTORS[0]
     sos_items = list(m_tb.C_LOSS_LAMBDA_SOS2[ic_id].get_items())
     sos_weights = [w for _v, w in sos_items]
@@ -366,6 +480,7 @@ def test_tie_breaking_omits_slacks_when_disabled_and_weights_by_group_quantity()
         - case.P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_X[(ic_id, bps[0])]
     )
     assert (sos_weights[-1] - sos_weights[0]) == pytest.approx(expected_span)
+
 
 
 
