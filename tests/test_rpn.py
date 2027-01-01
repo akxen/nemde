@@ -22,6 +22,14 @@ FIXTURE_2025 = Path("data/input/NemSpdOutputs_20251130_loaded/NEMSPDOutputs_2025
 FIXTURE_2025_011 = Path(
     "data/input/NemSpdOutputs_20251130_loaded/NEMSPDOutputs_2025113001100.loaded"
 )
+FIXTURE_2026_027 = Path(
+    "data/input/NEMDE_2026_11/NEMDE_Market_Data/NEMDE_Files/"
+    "NemSpdOutputs_20261104_loaded/NEMSPDOutputs_2026110402700.loaded"
+)
+FIXTURE_2026_028 = Path(
+    "data/input/NEMDE_2026_11/NEMDE_Market_Data/NEMDE_Files/"
+    "NemSpdOutputs_20261104_loaded/NEMSPDOutputs_2026110402800.loaded"
+)
 
 
 def _t(
@@ -58,6 +66,49 @@ def test_arithmetic_and_unary_operators():
         _t(9, "U", "abs", 1.0, operation="ABS"),
     )
     assert evaluate_rhs_terms(terms, ctx) == pytest.approx(5.0)
+
+
+def test_div_by_zero_pops_numerator_from_stack():
+    """Stack DIV by zero must still pop the numerator so outer terms stay aligned.
+
+    Regression test for 2-interval auto-ramp soft constraints (e.g.
+    ``#R037511_001_RAMP_V`` in 20261104023-20261104031) where
+    ``DI_TOTAL + DI_SOFT_ADJ = 2 + (-2) = 0`` triggers ``0 / 0`` before
+    adding ``XE`` (350) back from the stack.
+    """
+    ctx = RpnContext()
+
+    # Pattern from #R037511_001_RAMP_V: XE + max(0, (0 / 0)) == 350
+    ramp_v_terms = (
+        _t(1, "C", "xe", 350.0, operation="PUSH"),
+        _t(2, "C", "num", 0.0, operation="PUSH"),
+        _t(3, "C", "denom", 0.0, operation="PUSH"),
+        _t(4, "U", "div", 1.0, operation="DIV"),
+        _t(5, "C", "zero", 0.0, operation="PUSH"),
+        _t(6, "U", "max", 1.0, operation="MAX"),
+        _t(7, "U", "add", 1.0, operation="ADD"),
+    )
+    assert evaluate_rhs_terms(ramp_v_terms, ctx) == pytest.approx(350.0)
+
+    # Non-zero numerator must also be popped cleanly on division by zero
+    nonzero_num_terms = (
+        _t(1, "C", "base", 100.0, operation="PUSH"),
+        _t(2, "C", "num", 42.0, operation="PUSH"),
+        _t(3, "C", "denom", 0.0, operation="PUSH"),
+        _t(4, "U", "div", 1.0, operation="DIV"),
+        _t(5, "U", "add", 1.0, operation="ADD"),
+    )
+    assert evaluate_rhs_terms(nonzero_num_terms, ctx) == pytest.approx(100.0)
+
+    # Non-zero divisor divides popped numerator by acc
+    normal_div_terms = (
+        _t(1, "C", "base", 100.0, operation="PUSH"),
+        _t(2, "C", "num", 10.0, operation="PUSH"),
+        _t(3, "C", "denom", 2.0, operation="PUSH"),
+        _t(4, "U", "div", 1.0, operation="DIV"),
+        _t(5, "U", "add", 1.0, operation="ADD"),
+    )
+    assert evaluate_rhs_terms(normal_div_terms, ctx) == pytest.approx(105.0)
 
 
 def test_min_max_first_term_and_result_multiplier():
@@ -197,7 +248,14 @@ def test_absent_trader_term_evaluates_to_zero():
 
 @pytest.mark.parametrize(
     "fixture_path",
-    [FIXTURE_2021, FIXTURE_2024, FIXTURE_2025, FIXTURE_2025_011],
+    [
+        FIXTURE_2021,
+        FIXTURE_2024,
+        FIXTURE_2025,
+        FIXTURE_2025_011,
+        FIXTURE_2026_027,
+        FIXTURE_2026_028,
+    ],
 )
 def test_real_fixtures_match_published_rhs_exactly(fixture_path: Path):
     if not fixture_path.exists():
