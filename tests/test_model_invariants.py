@@ -339,10 +339,11 @@ def test_bdu_gen_regulation_lower_energy_bound_respects_load_side_availability()
     assert _bdu_gen_regulation_lower_energy_bound(t_gen_only, gen_reg) == pytest.approx(-80.0)
 
 
-def test_tie_breaking_omits_slacks_when_disabled_and_pairs_bdof_with_enof_and_ldof():
-    """Disabling tie_breaking omits slack variables; enabled tie_breaking pairs BDOF GEN
-    with ENOF/DROF and BDOF LOAD with LDOF (pruning load bands in descending order 10..1),
-    applies unweighted P_TIE_BREAK_PRICE * VOLL ratio penalties, and sets SOS2 MW weights."""
+def test_tie_breaking_omits_slacks_when_disabled_and_matches_nemde_formulation():
+    """Disabling tie_breaking omits slack variables; enabled tie_breaking pairs all
+    positive-BandAvail offers across ENOF/BDOF GEN/DROF and LDOF/BDOF LOAD, enforces
+    Q_q * V_i - Q_i * V_q == TBSlack1 - TBSlack2 with objective weight P_TIE_BREAK_PRICE
+    (without VoLL), and sets SOS2 MW weights."""
     from nemde.io import get_price_tied_bands
     from nemde.model_options import SolveOptions
 
@@ -359,6 +360,19 @@ def test_tie_breaking_omits_slacks_when_disabled_and_pairs_bdof_with_enof_and_ld
                     "Trader": [
                         {
                             "@TraderID": "GEN1",
+                            "@SemiDispatch": "0",
+                            "TradePriceStructureCollection": {
+                                "TradePriceStructure": {
+                                    "TradeTypePriceStructureCollection": {
+                                        "TradeTypePriceStructure": [
+                                            {"@TradeType": "ENOF", **{f"@PriceBand{b}": "0" if b == 1 else str(b) for b in range(1, 11)}},
+                                        ]
+                                    }
+                                }
+                            },
+                        },
+                        {
+                            "@TraderID": "GEN_OFFLINE",
                             "@SemiDispatch": "0",
                             "TradePriceStructureCollection": {
                                 "TradePriceStructure": {
@@ -412,14 +426,22 @@ def test_tie_breaking_omits_slacks_when_disabled_and_pairs_bdof_with_enof_and_ld
                                     },
                                 },
                                 {
+                                    # MaxAvail=0 but positive BandAvail1: NEMDE still includes it
+                                    # in tie-break pairs (matching @TotalObjective).
+                                    "@TraderID": "GEN_OFFLINE",
+                                    "@RegionID": "VIC1",
+                                    "@TradePriceStructureID": "TPS_GO",
+                                    "TradeCollection": {
+                                        "Trade": [{"@TradeType": "ENOF", "@MaxAvail": "0", **_bands(**{"@BandAvail1": "40"})}]
+                                    },
+                                },
+                                {
                                     "@TraderID": "BDU1",
                                     "@RegionID": "VIC1",
                                     "@TradePriceStructureID": "TPS_B",
                                     "TradeCollection": {
                                         "Trade": [
                                             {"@TradeType": "BDOF", "@Direction": "GEN", "@MaxAvail": "20", **_bands(**{"@BandAvail2": "20"})},
-                                            # MaxAvail=20 with 50 MW parked in Band 1 (-1000) and 20 MW in Band 5 (0.0):
-                                            # descending load-band pruning keeps Band 5 active and prunes Band 1.
                                             {"@TradeType": "BDOF", "@Direction": "LOAD", "@MaxAvail": "20", **_bands(**{"@BandAvail1": "50", "@BandAvail5": "20"})},
                                         ]
                                     },
@@ -445,7 +467,11 @@ def test_tie_breaking_omits_slacks_when_disabled_and_pairs_bdof_with_enof_and_ld
     load_ties = get_price_tied_bands(
         synthetic_cf, trade_type=(("LDOF", None), ("BDOF", "LOAD"))
     )
-    assert gen_ties == [("BDU1", "BDOF", "GEN", 2, "GEN1", "ENOF", None, 1)]
+    assert gen_ties == [
+        ("BDU1", "BDOF", "GEN", 2, "GEN1", "ENOF", None, 1),
+        ("BDU1", "BDOF", "GEN", 2, "GEN_OFFLINE", "ENOF", None, 1),
+        ("GEN1", "ENOF", None, 1, "GEN_OFFLINE", "ENOF", None, 1),
+    ]
     assert load_ties == [("BDU1", "BDOF", "LOAD", 5, "LOAD1", "LDOF", None, 4)]
 
     fs = LocalFileService(params={"output_dir": str(DATA_DIR)})
@@ -466,7 +492,24 @@ def test_tie_breaking_omits_slacks_when_disabled_and_pairs_bdof_with_enof_and_ld
     first_tie = next(iter(m_tb.S_TRADER_PRICE_TIED_GENERATORS))
     m_tb.V_TRADER_SLACK_1_GENERATOR[first_tie].set_value(1.0)
     assert float(pyo.value(m_tb.E_TRADER_TIE_BREAK_COST_GENERATORS)) == pytest.approx(
-        case.P_TIE_BREAK_PRICE * case.P_CVF_VOLL
+        case.P_TIE_BREAK_PRICE
+    )
+
+    # Verify cross-multiplied MW form: Q_q * V_i - Q_i * V_q == TBSlack1 - TBSlack2
+    i, j, k, b, q, r, s, t = first_tie
+    qi = float(case.P_TRADER_QUANTITY_BAND[(i, j, k, b)])
+    qq = float(case.P_TRADER_QUANTITY_BAND[(q, r, s, t)])
+    m_tb.V_TRADER_OFFER[i, j, k, b].set_value(1.0)
+    m_tb.V_TRADER_OFFER[q, r, s, t].set_value(0.0)
+    m_tb.V_TRADER_SLACK_1_GENERATOR[first_tie].set_value(0.0)
+    m_tb.V_TRADER_SLACK_2_GENERATOR[first_tie].set_value(0.0)
+    assert float(pyo.value(m_tb.C_TRADER_TIE_BREAK_GENERATORS[first_tie].body)) == pytest.approx(
+        qq
+    )
+    m_tb.V_TRADER_OFFER[i, j, k, b].set_value(0.0)
+    m_tb.V_TRADER_OFFER[q, r, s, t].set_value(1.0)
+    assert float(pyo.value(m_tb.C_TRADER_TIE_BREAK_GENERATORS[first_tie].body)) == pytest.approx(
+        -qi
     )
 
     ic_id = case.S_INTERCONNECTORS[0]
@@ -480,6 +523,109 @@ def test_tie_breaking_omits_slacks_when_disabled_and_pairs_bdof_with_enof_and_ld
         - case.P_INTERCONNECTOR_LOSS_MODEL_BREAKPOINT_X[(ic_id, bps[0])]
     )
     assert (sos_weights[-1] - sos_weights[0]) == pytest.approx(expected_span)
+
+
+def test_exact_tie_breaking_enforces_pro_rata_regardless_of_band_size():
+    """Constrained small-Q and large-Q units sharing a tie group with many full-output
+    units must still clear strictly pro-rata (reproducing the 20261101128 failure mode
+    where unweighted ratio slacks biased dispatch toward small-Q bands)."""
+    from nemde.model.core import define_tie_breaking_constraints, define_tie_breaking_expressions
+    from nemde.run import make_solver, solve_pass
+
+    m = pyo.ConcreteModel()
+    # Two constrained units (Q=20 and Q=150, total cap=85 MW -> exact pro-rata r=0.5)
+    # plus 5 unconstrained units fixed at r=1.0 (pulling unweighted median above 0.5).
+    units = [
+        ("SMALL", 20.0),
+        ("LARGE", 150.0),
+        ("FULL1", 100.0),
+        ("FULL2", 100.0),
+        ("FULL3", 100.0),
+        ("FULL4", 100.0),
+        ("FULL5", 100.0),
+    ]
+    offers = [(u, "ENOF", None, 1) for u, _ in units]
+    pairs = [
+        (*offers[a], *offers[b])
+        for a in range(len(offers))
+        for b in range(a + 1, len(offers))
+    ]
+
+    m.S_TRADER_PRICE_TIED_GENERATORS = pyo.Set(initialize=pairs, dimen=8)
+    m.S_TRADER_PRICE_TIED_LOADS = pyo.Set(initialize=[], dimen=8)
+    m.P_TIE_BREAK_PRICE = pyo.Param(initialize=1e-6)
+    m.P_TRADER_QUANTITY_BAND = pyo.Param(
+        offers, initialize={(u, "ENOF", None, 1): q for u, q in units}
+    )
+    m.V_TRADER_OFFER = pyo.Var(offers, within=pyo.NonNegativeReals)
+    for u, q in units:
+        m.V_TRADER_OFFER[u, "ENOF", None, 1].setub(q)
+        if u.startswith("FULL"):
+            m.V_TRADER_OFFER[u, "ENOF", None, 1].fix(q)
+
+    m.V_TRADER_SLACK_1_GENERATOR = pyo.Var(
+        m.S_TRADER_PRICE_TIED_GENERATORS, within=pyo.NonNegativeReals
+    )
+    m.V_TRADER_SLACK_2_GENERATOR = pyo.Var(
+        m.S_TRADER_PRICE_TIED_GENERATORS, within=pyo.NonNegativeReals
+    )
+    m.V_TRADER_SLACK_1_LOAD = pyo.Var(m.S_TRADER_PRICE_TIED_LOADS, within=pyo.NonNegativeReals)
+    m.V_TRADER_SLACK_2_LOAD = pyo.Var(m.S_TRADER_PRICE_TIED_LOADS, within=pyo.NonNegativeReals)
+
+    # Binding network constraint caps SMALL + LARGE at 85 MW (= 0.5 * (20 + 150))
+    m.C_LIMIT = pyo.Constraint(
+        expr=m.V_TRADER_OFFER["SMALL", "ENOF", None, 1]
+        + m.V_TRADER_OFFER["LARGE", "ENOF", None, 1]
+        == 85.0
+    )
+
+    define_tie_breaking_expressions(m)
+    define_tie_breaking_constraints(m)
+    m.OBJ = pyo.Objective(expr=m.E_TRADER_TIE_BREAK_COST_GENERATORS, sense=pyo.minimize)
+
+    opt, solver_opts = make_solver()
+    solve_pass(m, opt, solver_opts, label="pro_rata_check")
+
+    small_mw = float(pyo.value(m.V_TRADER_OFFER["SMALL", "ENOF", None, 1]))
+    large_mw = float(pyo.value(m.V_TRADER_OFFER["LARGE", "ENOF", None, 1]))
+    assert small_mw == pytest.approx(10.0, abs=1e-5)
+    assert large_mw == pytest.approx(75.0, abs=1e-5)
+
+
+def test_20261101128_exact_pro_rata_and_total_objective():
+    """Interval 20261101128 must match NEMDE's pro-rata energy targets and @TotalObjective."""
+    from nemde.io import convert_to_list, normalize_casefile
+    from nemde.run import run_model
+
+    casefile_path = (
+        DATA_DIR
+        / "input/NEMDE_2026_11/NEMDE_Market_Data/NEMDE_Files"
+        / "NemSpdOutputs_20261101_loaded/NEMSPDOutputs_2026110112800.loaded"
+    )
+    if not casefile_path.exists():
+        pytest.skip("20261101128 casefile not present")
+
+    cf = normalize_casefile(casefile_path.read_bytes())
+    sol = run_model(cf)
+
+    ref_out = cf["NEMSPDCaseFile"]["NemSpdOutputs"]
+    ref_obj = float(convert_to_list(ref_out["PeriodSolution"])[0]["@TotalObjective"])
+    our_obj = float(sol["PeriodSolution"]["@TotalObjective"])
+    assert our_obj == pytest.approx(ref_obj, abs=0.05)
+
+    ref_tr = {
+        t["@TraderID"]: float(t["@EnergyTarget"])
+        for t in convert_to_list(ref_out["TraderSolution"])
+        if t.get("@Intervention", "0") == "0"
+    }
+    our_tr = {
+        t["@TraderID"]: float(t["@EnergyTarget"])
+        for t in sol["TraderSolution"]
+        if t.get("@Intervention", "0") == "0"
+    }
+    max_err = max(abs(our_tr[tid] - ref_tr[tid]) for tid in ref_tr)
+    assert max_err < 1e-3
+
 
 
 

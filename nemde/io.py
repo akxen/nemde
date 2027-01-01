@@ -709,34 +709,18 @@ def _matches_offer_filter(
     return (tt, direction) in offer_filter
 
 
-def _get_active_offer_bands(
+def _get_positive_offer_bands(
     data,
     trade_type: str | tuple[tuple[str, str | None], ...],
 ) -> set[tuple[str, str, str | None, int]]:
-    """Return offer bands with positive quantity below the trader's effective max availability.
+    """Return all offer bands with positive ``@BandAvail`` matching ``trade_type``.
 
-    Bands sitting entirely at or above ``min(MaxAvail, UIGF)`` (for semi-scheduled
-    ``ENOF``) or ``MaxAvail`` (for all other offers) have zero reachable dispatch
-    capacity unless a capacity/UIGF violation penalty is paid, so including them in
-    price-tie cliques both bloats the LP with dead constraints (e.g. solar farms
-    at ``UIGF=0`` overnight or unoffered capacity parked in Band 10) and skews the
-    tie-group ratio distribution. Load bids (``LDOF`` and ``BDOF LOAD``) dispatch
-    from Band 10 (highest willingness-to-pay) down to Band 1, so reachable capacity
-    accumulates in descending band order for loads and ascending order otherwise.
+    NEMDE builds tie-break pairs over every positive-quantity offer band in a
+    region/price group (including bands above ``MaxAvail`` or ``UIGF``), which
+    leaves the pro-rata dispatch split among active units unchanged while
+    matching NEMDE's published ``@TotalObjective``.
     """
     offer_filter = _normalize_offer_filter(trade_type)
-    traders_meta = (
-        data.get("NEMSPDCaseFile")
-        .get("NemSpdInputs")
-        .get("TraderCollection")
-        .get("Trader")
-    )
-    semi_dispatch = {
-        t["@TraderID"]
-        for t in convert_to_list(traders_meta)
-        if str(t.get("@SemiDispatch", "0")) == "1"
-    }
-
     trader_periods = convert_to_list(
         data.get("NEMSPDCaseFile")
         .get("NemSpdInputs")
@@ -746,48 +730,25 @@ def _get_active_offer_bands(
         .get("TraderPeriod")
     )
 
-    # Pre-IESS casefiles (e.g. 2021) populate @MaxAvail=0 across every semi-scheduled
-    # ENOF offer and cap semi-scheduled output solely by @UIGF. Once semi-scheduled
-    # @MaxAvail enforcement is active (2024/2025+), semi-scheduled offers populate
-    # @MaxAvail > 0 and NEMDE enforces min(@MaxAvail, @UIGF).
-    enforce_sd_max_avail = any(
-        float(trade["@MaxAvail"]) > 0.0
-        for tp in trader_periods
-        if tp["@TraderID"] in semi_dispatch
-        for trade in convert_to_list(tp.get("TradeCollection").get("Trade"))
-        if trade["@TradeType"] == "ENOF"
-    )
-
-    active: set[tuple[str, str, str | None, int]] = set()
+    positive: set[tuple[str, str, str | None, int]] = set()
     for tp in trader_periods:
         tid = tp["@TraderID"]
-        uigf = float(tp["@UIGF"]) if tp.get("@UIGF") is not None else None
         for trade in convert_to_list(tp.get("TradeCollection").get("Trade")):
             tt = trade["@TradeType"]
             direction = trade.get("@Direction")
             if not _matches_offer_filter(tt, direction, offer_filter):
                 continue
-            max_avail = float(trade["@MaxAvail"])
-            if tt == "ENOF" and tid in semi_dispatch and uigf is not None:
-                eff_cap = min(max_avail, uigf) if enforce_sd_max_avail else uigf
-            else:
-                eff_cap = max_avail
-            is_load = (tt == "LDOF") or (tt == "BDOF" and direction == "LOAD")
-            band_order = range(10, 0, -1) if is_load else range(1, 11)
-            cum = 0.0
-            for b in band_order:
-                qb = float(trade[f"@BandAvail{b}"])
-                if qb > 0.0 and cum < eff_cap - 1e-6:
-                    active.add((tid, tt, direction, b))
-                cum += qb
-    return active
+            for b in range(1, 11):
+                if float(trade[f"@BandAvail{b}"]) > 0.0:
+                    positive.add((tid, tt, direction, b))
+    return positive
 
 
 def get_price_tied_bands(
     data,
     trade_type: str | tuple[tuple[str, str | None], ...],
 ):
-    """Return regionally price-tied active offer band pairs matching ``trade_type``.
+    """Return regionally price-tied positive-quantity offer band pairs matching ``trade_type``.
 
     ``trade_type`` may be either a single trade-type string (e.g. ``"ENOF"``,
     ``"LDOF"``, ``"R6SE"``) or a tuple of ``(trade_type, direction)`` pairs so
@@ -799,14 +760,14 @@ def get_price_tied_bands(
 
     offer_filter = _normalize_offer_filter(trade_type)
     price_bands = get_trader_price_bands(data)
-    active_bands = _get_active_offer_bands(data, trade_type)
+    positive_bands = _get_positive_offer_bands(data, trade_type)
     trader_region = get_trader_period_attribute(data, "@RegionID", str)
 
     by_region: dict[str, list[tuple[float, tuple[str, str, str | None, int]]]] = defaultdict(list)
     for key, price in price_bands.items():
         if (
             _matches_offer_filter(key[1], key[2], offer_filter)
-            and key in active_bands
+            and key in positive_bands
             and key[0] in trader_region
         ):
             by_region[trader_region[key[0]]].append((price, key))
