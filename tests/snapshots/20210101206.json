@@ -5774,7 +5774,7 @@
   "@TotalMNSPCapacityViolation": 0.0,
   "@TotalMNSPOfferViolation": 0.0,
   "@TotalMNSPRampRateViolation": 0.0,
-  "@TotalObjective": 11929790.838886768,
+  "@TotalObjective": 11929775.100176228,
   "@TotalRampRateViolation": 0.0,
   "@TotalUIGFViolation": 0.0,
   "@TotalUnitMWCapacityViolation": 4.89999385

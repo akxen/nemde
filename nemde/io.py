@@ -691,7 +691,28 @@ def reorder_tuple(input_tuple) -> tuple:
         return tuple((input_tuple[0], input_tuple[1]))
 
 
-def _get_active_offer_bands(data, trade_type: str) -> set[tuple[str, str, str | None, int]]:
+def _normalize_offer_filter(
+    trade_type: str | tuple[tuple[str, str | None], ...],
+) -> set[tuple[str, str | None]] | str:
+    if isinstance(trade_type, str):
+        return trade_type
+    return set(trade_type)
+
+
+def _matches_offer_filter(
+    tt: str,
+    direction: str | None,
+    offer_filter: set[tuple[str, str | None]] | str,
+) -> bool:
+    if isinstance(offer_filter, str):
+        return tt == offer_filter
+    return (tt, direction) in offer_filter
+
+
+def _get_active_offer_bands(
+    data,
+    trade_type: str | tuple[tuple[str, str | None], ...],
+) -> set[tuple[str, str, str | None, int]]:
     """Return offer bands with positive quantity below the trader's effective max availability.
 
     Bands sitting entirely at or above ``min(MaxAvail, UIGF)`` (for semi-scheduled
@@ -699,8 +720,11 @@ def _get_active_offer_bands(data, trade_type: str) -> set[tuple[str, str, str | 
     capacity unless a capacity/UIGF violation penalty is paid, so including them in
     price-tie cliques both bloats the LP with dead constraints (e.g. solar farms
     at ``UIGF=0`` overnight or unoffered capacity parked in Band 10) and skews the
-    tie-group ratio distribution.
+    tie-group ratio distribution. Load bids (``LDOF`` and ``BDOF LOAD``) dispatch
+    from Band 10 (highest willingness-to-pay) down to Band 1, so reachable capacity
+    accumulates in descending band order for loads and ascending order otherwise.
     """
+    offer_filter = _normalize_offer_filter(trade_type)
     traders_meta = (
         data.get("NEMSPDCaseFile")
         .get("NemSpdInputs")
@@ -740,16 +764,18 @@ def _get_active_offer_bands(data, trade_type: str) -> set[tuple[str, str, str | 
         uigf = float(tp["@UIGF"]) if tp.get("@UIGF") is not None else None
         for trade in convert_to_list(tp.get("TradeCollection").get("Trade")):
             tt = trade["@TradeType"]
-            if tt != trade_type:
-                continue
             direction = trade.get("@Direction")
+            if not _matches_offer_filter(tt, direction, offer_filter):
+                continue
             max_avail = float(trade["@MaxAvail"])
             if tt == "ENOF" and tid in semi_dispatch and uigf is not None:
                 eff_cap = min(max_avail, uigf) if enforce_sd_max_avail else uigf
             else:
                 eff_cap = max_avail
+            is_load = (tt == "LDOF") or (tt == "BDOF" and direction == "LOAD")
+            band_order = range(10, 0, -1) if is_load else range(1, 11)
             cum = 0.0
-            for b in range(1, 11):
+            for b in band_order:
                 qb = float(trade[f"@BandAvail{b}"])
                 if qb > 0.0 and cum < eff_cap - 1e-6:
                     active.add((tid, tt, direction, b))
@@ -757,38 +783,65 @@ def _get_active_offer_bands(data, trade_type: str) -> set[tuple[str, str, str | 
     return active
 
 
-def get_price_tied_bands(data, trade_type):
-    """
-    Get price-tied generators and loads. 'trade_type'=ENOF for generators,
-    'trade_type'=LDOF for loads.
+def get_price_tied_bands(
+    data,
+    trade_type: str | tuple[tuple[str, str | None], ...],
+):
+    """Return regionally price-tied active offer band pairs matching ``trade_type``.
+
+    ``trade_type`` may be either a single trade-type string (e.g. ``"ENOF"``,
+    ``"LDOF"``, ``"R6SE"``) or a tuple of ``(trade_type, direction)`` pairs so
+    supply-side energy offers (``ENOF``, ``BDOF GEN``, ``DROF``) and demand-side
+    energy bids (``LDOF``, ``BDOF LOAD``) tie across trader types within a region.
+    When ``trade_type == "BDOF"``, ``GEN`` and ``LOAD`` directions are not cross-tied.
     """
     from collections import defaultdict
 
+    offer_filter = _normalize_offer_filter(trade_type)
     price_bands = get_trader_price_bands(data)
     active_bands = _get_active_offer_bands(data, trade_type)
     trader_region = get_trader_period_attribute(data, "@RegionID", str)
 
     by_region: dict[str, list[tuple[float, tuple[str, str, str | None, int]]]] = defaultdict(list)
     for key, price in price_bands.items():
-        if key[1] == trade_type and key in active_bands and key[0] in trader_region:
+        if (
+            _matches_offer_filter(key[1], key[2], offer_filter)
+            and key in active_bands
+            and key[0] in trader_region
+        ):
             by_region[trader_region[key[0]]].append((price, key))
 
     price_tied_unique: set[tuple] = set()
     for entries in by_region.values():
-        entries.sort(key=lambda x: (x[0], x[1][0], str(x[1][2]), x[1][3]))
+        entries.sort(key=lambda x: (x[0], x[1][0], x[1][1], str(x[1][2]), x[1][3]))
         n = len(entries)
         for idx in range(n):
             p_i, key_i = entries[idx]
             jdx = idx + 1
             while jdx < n and entries[jdx][0] - p_i < 1e-6:
                 key_m = entries[jdx][1]
-                if key_i[0] != key_m[0]:
+                if key_i[0] != key_m[0] and (
+                    not (offer_filter == "BDOF" and key_i[2] != key_m[2])
+                ):
                     price_tied_unique.add(reorder_tuple((key_i, key_m)))
                 jdx += 1
 
+    sorted_pairs = sorted(
+        price_tied_unique,
+        key=lambda pair: (
+            pair[0][0],
+            pair[0][1],
+            str(pair[0][2]),
+            pair[0][3],
+            pair[1][0],
+            pair[1][1],
+            str(pair[1][2]),
+            pair[1][3],
+        ),
+    )
     return [
         (a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3])
-        for a, b in sorted(price_tied_unique)
+        for a, b in sorted_pairs
     ]
 
 

@@ -1056,44 +1056,6 @@ def define_aggregate_power_expressions(m):
     return m
 
 
-def _tie_component_quantities(tie_set, quantity_param) -> dict[tuple, float]:
-    """Map each tied band ``(trader, trade_type, direction, band)`` to the total
-    offered quantity ``Q_G`` across its connected price-tie group.
-
-    Weighting each pair ``(a, b)`` by ``Q_a * Q_b / Q_G`` makes the marginal
-    tie-break derivative with respect to ``V_TRADER_OFFER[a]`` depend solely on
-    the proportional dispatch ratio ``r_a = V_a / Q_a`` (independent of ``Q_a``)
-    and bounds the maximum regional price shift to ``P_TIE_BREAK_PRICE * VOLL``.
-    """
-    from collections import defaultdict
-
-    adj: dict[tuple, set[tuple]] = defaultdict(set)
-    for t in tie_set:
-        a, b = t[:4], t[4:]
-        adj[a].add(b)
-        adj[b].add(a)
-
-    comp_q: dict[tuple, float] = {}
-    seen: set[tuple] = set()
-    for node in adj:
-        if node in seen:
-            continue
-        stack = [node]
-        comp = []
-        seen.add(node)
-        while stack:
-            u = stack.pop()
-            comp.append(u)
-            for v in adj[u]:
-                if v not in seen:
-                    seen.add(v)
-                    stack.append(v)
-        q_tot = sum(float(quantity_param[u]) for u in comp)
-        for u in comp:
-            comp_q[u] = q_tot
-    return comp_q
-
-
 def define_tie_breaking_expressions(m, options: SolveOptions | None = None):
     """Tie-breaking expressions"""
     options = options or SolveOptions()
@@ -1102,25 +1064,12 @@ def define_tie_breaking_expressions(m, options: SolveOptions | None = None):
         m.E_TRADER_TIE_BREAK_COST_LOADS = pyo.Expression(expr=0.0)
         return m
 
-    gen_group_q = _tie_component_quantities(
-        m.S_TRADER_PRICE_TIED_GENERATORS, m.P_TRADER_QUANTITY_BAND
-    )
-    load_group_q = _tie_component_quantities(
-        m.S_TRADER_PRICE_TIED_LOADS, m.P_TRADER_QUANTITY_BAND
-    )
-
     m.E_TRADER_TIE_BREAK_COST_GENERATORS = pyo.Expression(
         expr=sum(
             m.P_TIE_BREAK_PRICE
             * m.P_CVF_VOLL
-            * (
-                m.P_TRADER_QUANTITY_BAND[t[:4]]
-                * m.P_TRADER_QUANTITY_BAND[t[4:]]
-                / gen_group_q[t[:4]]
-            )
             * (m.V_TRADER_SLACK_1_GENERATOR[t] + m.V_TRADER_SLACK_2_GENERATOR[t])
             for t in m.S_TRADER_PRICE_TIED_GENERATORS
-            if gen_group_q.get(t[:4], 0.0) > 0.0
         )
     )
 
@@ -1128,14 +1077,8 @@ def define_tie_breaking_expressions(m, options: SolveOptions | None = None):
         expr=sum(
             m.P_TIE_BREAK_PRICE
             * m.P_CVF_VOLL
-            * (
-                m.P_TRADER_QUANTITY_BAND[t[:4]]
-                * m.P_TRADER_QUANTITY_BAND[t[4:]]
-                / load_group_q[t[:4]]
-            )
             * (m.V_TRADER_SLACK_1_LOAD[t] + m.V_TRADER_SLACK_2_LOAD[t])
             for t in m.S_TRADER_PRICE_TIED_LOADS
-            if load_group_q.get(t[:4], 0.0) > 0.0
         )
     )
 

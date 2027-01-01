@@ -569,8 +569,14 @@ def _build_trader_data(
         "S_TRADER_FAST_START": [
             trader.trader_id for trader in traders if trader.fast_start is not None
         ],
-        "S_TRADER_PRICE_TIED_GENERATORS": get_price_tied_bands(raw_casefile, trade_type="ENOF"),
-        "S_TRADER_PRICE_TIED_LOADS": get_price_tied_bands(raw_casefile, trade_type="LDOF"),
+        "S_TRADER_PRICE_TIED_GENERATORS": get_price_tied_bands(
+            raw_casefile,
+            trade_type=(("ENOF", None), ("BDOF", "GEN"), ("DROF", None)),
+        ),
+        "S_TRADER_PRICE_TIED_LOADS": get_price_tied_bands(
+            raw_casefile,
+            trade_type=(("LDOF", None), ("BDOF", "LOAD")),
+        ),
         "P_TRADER_PRICE_BAND": {
             (trader.trader_id, bid.trade_type, bid.direction, band.index): band.price
             for trader in traders
