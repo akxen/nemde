@@ -499,11 +499,13 @@ def _bdu_gen_regulation_lower_energy_bound(trader: Trader, gen_bid: Bid) -> floa
       the GEN and LOAD bids form a combined regulation trapezium from
       ``load_bid.scaled_fcas_trapezium.enablement_min`` up to
       ``gen_bid.scaled_fcas_trapezium.enablement_max`` — including cases where AGC
-      ``LMW=0`` clips the LOAD side to ``0.0``, trapping net energy at ``>= 0.0``.
-    - When the LOAD-side regulation bid is absent or disabled (``max_avail == 0``) and
-      ``gen_bid.scaled_fcas_trapezium.enablement_min <= 0``, the unit is not offering
-      LOAD-side regulation and may still charge on the LOAD energy side down to its AGC
-      ``LMW`` limit (or its ``BDOF LOAD`` max availability if ``LMW`` is absent).
+      ``LMW`` clips the LOAD side (e.g. ``LMW=0`` trapping net energy at ``>= 0.0``, or
+      ``LMW=-20`` trapping net energy at ``>= -20.0``).
+    - When the LOAD-side regulation bid is absent or disabled (``max_avail == 0``),
+      AGC ``LMW < 0`` only clips LOAD-side regulation and does not constrain pure
+      LOAD-side energy charging. If the GEN-side effective ``EnablementMin`` is
+      positive (either from the bid or a positive ``LMW``), net energy must stay at
+      ``>= gen_emin``; otherwise the unit may charge down to ``-load_energy_bid.max_avail``.
     """
     load_bid = next(
         (
@@ -519,9 +521,6 @@ def _bdu_gen_regulation_lower_energy_bound(trader: Trader, gen_bid: Bid) -> floa
     gen_emin = gen_bid.scaled_fcas_trapezium.enablement_min
     if gen_emin > 0:
         return gen_emin
-
-    if trader.lmw is not None:
-        return min(gen_emin, trader.lmw)
 
     load_energy_bid = next(
         (
