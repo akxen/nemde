@@ -37,6 +37,12 @@ class SolveOptions:
     # objective, which is occasionally useful when auditing objective terms.
     tie_breaking: bool = True
 
+    # Basslink switch run: when Case/@SwitchRunInitialStatus == 1 and setting
+    # SpdType="W" to 0.0 changes at least one active generic constraint RHS,
+    # evaluate both the initial (W=1) and switched-off (W=0) dispatches and
+    # keep the lower-objective solution.
+    switch_run: bool = True
+
     # CBC time limit in seconds, per solve pass. A hit limit is now an error
     # (see run.SolveFailure), not a silently stale solution.
     solver_time_limit: int = 300

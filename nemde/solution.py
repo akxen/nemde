@@ -402,7 +402,6 @@ def get_period_solution(model):
         # "@PeriodID": "2020-11-01T04:05:00+10:00",
         "@CaseID": model.P_CASE_ID.value,  # Not in NEMDE solution
         "@Intervention": model.P_INTERVENTION_STATUS.value,
-        # "@SwitchRunBestStatus": "1",
         "@TotalObjective": objective,
         # "@SolverStatus": "0",
         # "@NPLStatus": "0",

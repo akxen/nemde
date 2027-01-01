@@ -153,8 +153,11 @@ def solve_with_inflexibility_profile(model, starting, options: SolveOptions) -> 
     )
 
 
-def _solve_case(serialized_case: CaseData, options: SolveOptions) -> dict:
-    """Solve a single pre-built NEMDE ``CaseData`` run (with fast-start and OCD passes)."""
+SWITCH_RUN_OBJECTIVE_TOL = 1e-6
+
+
+def _solve_dispatch(serialized_case: CaseData, options: SolveOptions) -> tuple:
+    """Run the two-pass fast-start dispatch solve for a single ``CaseData``."""
 
     # Two full construct+solve passes are required, not one reused model: the
     # first solve (with inflexibility constraints deactivated) only determines
@@ -195,29 +198,100 @@ def _solve_case(serialized_case: CaseData, options: SolveOptions) -> dict:
     solution["ObjectiveBreakdown"] = get_objective_breakdown(model_2)
     solution["ConstraintViolations"] = get_nonzero_constraint_violations(model_2)
 
-    solver_info = {
+    dispatch_info = {
         "first_pass": info_1,
         "second_pass": info_2,
         "fast_start_units_starting": sorted(units_starting),
         "solve_seconds": round(info_1["solve_seconds"] + info_2["solve_seconds"], 3),
         "termination_condition": info_2["termination_condition"],
     }
+    return solution, model_2, second_pass_case, units_starting, dispatch_info
+
+
+def _solve_case(serialized_case: CaseData, options: SolveOptions) -> dict:
+    """Solve a single pre-built NEMDE ``CaseData`` run (with fast-start,
+    Basslink switch run, and OCD passes).
+    """
+
+    solution, model_2, second_pass_case, units_starting, dispatch_info = _solve_dispatch(
+        serialized_case=serialized_case, options=options
+    )
+
+    initial_status = serialized_case.P_SWITCH_RUN_INITIAL_STATUS
+    best_status = str(initial_status)
+    solver_info = {
+        **dispatch_info,
+        "switch_run_initial_status": str(initial_status),
+        "switch_run_best_status": best_status,
+    }
+
+    # Basslink Switch Run: when the frequency controller starts ON (status 1)
+    # and switching SpdType="W" to 0 alters at least one generic constraint RHS,
+    # NEMDE solves the switched-off dispatch as well and picks whichever run
+    # achieves the strictly lower total objective.
+    if (
+        options.switch_run
+        and initial_status == 1
+        and serialized_case.P_GC_RHS_SWITCH_OFF is not None
+    ):
+        switch_off_case = replace(
+            serialized_case,
+            P_GC_RHS=serialized_case.P_GC_RHS_SWITCH_OFF,
+            P_GC_RHS_SWITCH_OFF=None,
+        )
+        (
+            alt_solution,
+            alt_model_2,
+            alt_second_pass_case,
+            alt_units_starting,
+            alt_info,
+        ) = _solve_dispatch(serialized_case=switch_off_case, options=options)
+
+        init_obj = float(solution["PeriodSolution"]["@TotalObjective"])
+        alt_obj = float(alt_solution["PeriodSolution"]["@TotalObjective"])
+        total_seconds = round(dispatch_info["solve_seconds"] + alt_info["solve_seconds"], 3)
+        switch_run_info = {
+            "initial_objective": init_obj,
+            "switch_off_objective": alt_obj,
+            "initial_pass": dispatch_info,
+            "switch_off_pass": alt_info,
+        }
+
+        if alt_obj < init_obj - SWITCH_RUN_OBJECTIVE_TOL:
+            solution = alt_solution
+            model_2 = alt_model_2
+            second_pass_case = alt_second_pass_case
+            units_starting = alt_units_starting
+            best_status = "0"
+            winning_info = alt_info
+        else:
+            winning_info = dispatch_info
+
+        solver_info = {
+            **winning_info,
+            "switch_run_initial_status": str(initial_status),
+            "switch_run_best_status": best_status,
+            "switch_run": switch_run_info,
+            "solve_seconds": total_seconds,
+        }
+
+    solution["PeriodSolution"]["@SwitchRunBestStatus"] = best_status
 
     relaxable_ids = {
         cid
-        for cid, category in serialized_case.P_GC_CATEGORY.items()
+        for cid, category in second_pass_case.P_GC_CATEGORY.items()
         if category == RELAXABLE_CONSTRAINT_CATEGORY
     }
     if not (options.pin_trader_targets or options.pin_fcas_targets) and is_ocd_condition(
         solution,
-        mpc=serialized_case.P_CVF_VOLL,
-        mfp=serialized_case.P_CVF_MPF,
+        mpc=second_pass_case.P_CVF_VOLL,
+        mfp=second_pass_case.P_CVF_MPF,
         relaxable_ids=relaxable_ids,
     ):
         relaxed = compute_relaxed_rhs(
             model=model_2,
-            original_rhs=serialized_case.P_GC_RHS,
-            categories=serialized_case.P_GC_CATEGORY,
+            original_rhs=second_pass_case.P_GC_RHS,
+            categories=second_pass_case.P_GC_CATEGORY,
         )
         if relaxed:
             ocd_case = replace(

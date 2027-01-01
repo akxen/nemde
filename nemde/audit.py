@@ -205,12 +205,37 @@ def check_rpn_rhs(
 
     case_params = get_case_parameters(casefile)
     use_what_if = case_params.intervention == "1" and intervention == "0"
-    scada_context = build_rpn_context(casefile, use_what_if=False)
+
+    # NEMDE publishes ConstraintSolution/@RHS for the winning SwitchRunBestStatus
+    # run. When a Basslink switch run selected status 0 (from initial status 1),
+    # evaluate SpdType="W" at that published switch status when auditing RHS values.
+    raw_period_out = casefile["NEMSPDCaseFile"].get("NemSpdOutputs", {}).get("PeriodSolution")
+    period_rows = (
+        raw_period_out
+        if isinstance(raw_period_out, list)
+        else ([raw_period_out] if raw_period_out else [])
+    )
+    period_out = next(
+        (p for p in period_rows if str(p.get("@Intervention", "0")) == intervention),
+        period_rows[0] if period_rows else None,
+    )
+    best_status_raw = period_out.get("@SwitchRunBestStatus") if period_out else None
+    switch_run_override = (
+        float(best_status_raw)
+        if best_status_raw is not None
+        and int(best_status_raw) != case_params.switch_run_initial_status
+        else None
+    )
+
+    scada_context = build_rpn_context(
+        casefile, use_what_if=False, switch_run_override=switch_run_override
+    )
     whatif_context = (
         build_rpn_context(
             casefile,
             use_what_if=True,
             region_rhs_demand=scada_context.region_fixed_demand,
+            switch_run_override=switch_run_override,
         )
         if use_what_if
         else None

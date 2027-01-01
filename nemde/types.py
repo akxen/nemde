@@ -589,3 +589,9 @@ class CaseData:
 
     # Optional NEMDE solution targets (populated only when NemSpdOutputs is present)
     P_TRADER_TARGET: dict[tuple[str, str], float]
+
+    # Basslink Switch Run initial status (Case/@SwitchRunInitialStatus) and
+    # alternative generic constraint RHS table evaluated with SpdType="W"
+    # overridden to 0.0 when initial status is 1 and at least one RHS changes.
+    P_SWITCH_RUN_INITIAL_STATUS: int = 0
+    P_GC_RHS_SWITCH_OFF: dict[str, float] | None = None
