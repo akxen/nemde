@@ -11,7 +11,8 @@ NEMDE's own published solution for the same interval.
 > code or exact formulation. It is a best-effort reconstruction built by
 > reading publicly available NEMDE documentation and reverse-engineering
 > behaviour from published casefiles. It will not match NEMDE exactly (see the
-> backtest gap below), and there is **no warranty of any kind**.
+> backtest gap below and [known discrepancies](docs/known_discrepancies.md)),
+> and there is **no warranty of any kind**.
 
 ## Quickstart: Docker + browser
 
