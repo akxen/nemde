@@ -49,10 +49,13 @@ def make_solver(time_limit: int = SolveOptions.solver_time_limit):
     options = {
         "sec": time_limit,
         "loglevel": 2,
-        # Tight relative + absolute MIP gap: on ~$10-300M objectives (especially
-        # intervals with CV penalties), ratio=1e-6 still leaves $10-$300 of slack,
-        # letting CBC stop on an adjacent SOS2 interconnector loss breakpoint.
-        "ratio": 1e-8,
+        # Absolute-only MIP gap (ratio=0.0): CBC terminates when
+        # incumbent - bound <= max(allow, ratio * |incumbent|). On intervals
+        # with large CV penalties ($500M-$1.1B+ objectives, e.g. 20261107038
+        # and 20261107153), even ratio=1e-8 leaves $5-$11 of slack, letting CBC
+        # stop on an adjacent suboptimal SOS2 interconnector loss segment.
+        # Driving termination purely by allow=0.05 keeps the gap CV-scale invariant.
+        "ratio": 0.0,
         "allow": 0.05,
         "integerT": 1e-5,
         "primalT": 1e-6,

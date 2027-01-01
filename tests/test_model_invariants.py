@@ -271,7 +271,7 @@ def test_semi_dispatch_enforces_both_max_avail_and_uigf_when_max_avail_populated
 
 def test_bdu_gen_regulation_lower_energy_bound_respects_load_side_availability():
     """Combined BDU regulation (LOAD MaxAvail > 0) uses scaled LOAD EnablementMin, while
-    GEN-only regulation (LOAD MaxAvail == 0) allows charging down to AGC LMW."""
+    GEN-only regulation (LOAD MaxAvail == 0) does not clip LOAD energy charging at AGC LMW."""
     from nemde.case_builder import _bdu_gen_regulation_lower_energy_bound
     from nemde.types import BidDirection, TraderType, TradeType
     from tests.factories import make_bid, make_trader, make_trapezium
@@ -313,7 +313,7 @@ def test_bdu_gen_regulation_lower_energy_bound_respects_load_side_availability()
     )
     assert _bdu_gen_regulation_lower_energy_bound(t_combined, gen_reg) == pytest.approx(0.0)
 
-    # Case 2 (HPR1): LOAD regulation disabled (max_avail=0), LMW=-80 -> -80.0
+    # Case 2 (HPR1): LOAD regulation disabled (max_avail=0), LMW=-80, BDOF LOAD=17 -> -17.0
     load_reg_disabled = make_bid(
         trade_type=TradeType.R5RE,
         direction=BidDirection.Load,
@@ -336,7 +336,58 @@ def test_bdu_gen_regulation_lower_energy_bound_respects_load_side_availability()
             load_reg_disabled,
         ],
     )
-    assert _bdu_gen_regulation_lower_energy_bound(t_gen_only, gen_reg) == pytest.approx(-80.0)
+    assert _bdu_gen_regulation_lower_energy_bound(t_gen_only, gen_reg) == pytest.approx(-17.0)
+
+    # Case 3 (TB2B1 in 20261106136): LOAD regulation disabled (max_avail=0),
+    # AGC LMW=-9.39 > -BDOF LOAD max_avail (-10.0) must NOT clip charging at -9.39 -> -10.0
+    t_lmw_tighter_than_load = make_trader(
+        trader_type=TraderType.Bidirectional,
+        lmw=-9.39,
+        bids=[
+            make_bid(trade_type=TradeType.BDOF, direction=BidDirection.Gen, max_avail=41.0),
+            make_bid(trade_type=TradeType.BDOF, direction=BidDirection.Load, max_avail=10.0),
+            gen_reg,
+            load_reg_disabled,
+        ],
+    )
+    assert _bdu_gen_regulation_lower_energy_bound(
+        t_lmw_tighter_than_load, gen_reg
+    ) == pytest.approx(-10.0)
+
+    # Case 4: Positive GEN effective enablement_min (e.g. from positive LMW=+5) still holds -> +5.0
+    gen_reg_pos_emin = make_bid(
+        trade_type=TradeType.R5RE,
+        direction=BidDirection.Gen,
+        max_avail=41.0,
+        scaled_fcas_trapezium=make_trapezium(
+            trade_type=TradeType.R5RE,
+            direction=BidDirection.Gen,
+            enablement_min=5.0,
+            enablement_max=41.0,
+            max_avail=36.0,
+        ),
+    )
+    t_pos_emin = make_trader(
+        trader_type=TraderType.Bidirectional,
+        lmw=5.0,
+        bids=[
+            make_bid(trade_type=TradeType.BDOF, direction=BidDirection.Gen, max_avail=41.0),
+            make_bid(trade_type=TradeType.BDOF, direction=BidDirection.Load, max_avail=10.0),
+            gen_reg_pos_emin,
+            load_reg_disabled,
+        ],
+    )
+    assert _bdu_gen_regulation_lower_energy_bound(t_pos_emin, gen_reg_pos_emin) == pytest.approx(5.0)
+
+
+def test_make_solver_uses_absolute_only_mip_gap():
+    """CBC MIP termination should rely on absolute allow rather than relative ratio,
+    so large CV-penalty objectives ($500M-$1.1B+) do not inflate the permitted gap."""
+    from nemde.run import make_solver
+
+    _, options = make_solver()
+    assert options["ratio"] == 0.0
+    assert options["allow"] <= 0.05
 
 
 def test_tie_breaking_omits_slacks_when_disabled_and_matches_nemde_formulation():
