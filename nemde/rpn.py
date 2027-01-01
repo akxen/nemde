@@ -427,7 +427,8 @@ def evaluate_rhs_terms(
                 acc = (pop_stack() * acc) * m if is_u else acc * (resolve_raw(term) * m)
             elif op == "DIV":
                 if is_u:
-                    acc = ((pop_stack() / acc) if acc != 0.0 else 0.0) * m
+                    numerator = pop_stack()
+                    acc = ((numerator / acc) if acc != 0.0 else 0.0) * m
                 else:
                     denom = resolve_raw(term) * m
                     acc = (acc / denom) if denom != 0.0 else 0.0
