@@ -1067,7 +1067,6 @@ def define_tie_breaking_expressions(m, options: SolveOptions | None = None):
     m.E_TRADER_TIE_BREAK_COST_GENERATORS = pyo.Expression(
         expr=sum(
             m.P_TIE_BREAK_PRICE
-            * m.P_CVF_VOLL
             * (m.V_TRADER_SLACK_1_GENERATOR[t] + m.V_TRADER_SLACK_2_GENERATOR[t])
             for t in m.S_TRADER_PRICE_TIED_GENERATORS
         )
@@ -1075,9 +1074,7 @@ def define_tie_breaking_expressions(m, options: SolveOptions | None = None):
 
     m.E_TRADER_TIE_BREAK_COST_LOADS = pyo.Expression(
         expr=sum(
-            m.P_TIE_BREAK_PRICE
-            * m.P_CVF_VOLL
-            * (m.V_TRADER_SLACK_1_LOAD[t] + m.V_TRADER_SLACK_2_LOAD[t])
+            m.P_TIE_BREAK_PRICE * (m.V_TRADER_SLACK_1_LOAD[t] + m.V_TRADER_SLACK_2_LOAD[t])
             for t in m.S_TRADER_PRICE_TIED_LOADS
         )
     )
@@ -1426,11 +1423,12 @@ def define_tie_breaking_constraints(m):
         ):
             return pyo.Constraint.Skip
 
-        return (m.V_TRADER_OFFER[i, j, k, b] / m.P_TRADER_QUANTITY_BAND[i, j, k, b]) - (
-            m.V_TRADER_OFFER[q, r, s, t] / m.P_TRADER_QUANTITY_BAND[q, r, s, t]
-        ) == m.V_TRADER_SLACK_1_GENERATOR[i, j, k, b, q, r, s, t] - m.V_TRADER_SLACK_2_GENERATOR[
-            i, j, k, b, q, r, s, t
-        ]
+        return (
+            m.P_TRADER_QUANTITY_BAND[q, r, s, t] * m.V_TRADER_OFFER[i, j, k, b]
+            - m.P_TRADER_QUANTITY_BAND[i, j, k, b] * m.V_TRADER_OFFER[q, r, s, t]
+            == m.V_TRADER_SLACK_1_GENERATOR[i, j, k, b, q, r, s, t]
+            - m.V_TRADER_SLACK_2_GENERATOR[i, j, k, b, q, r, s, t]
+        )
 
     # Generator tie-breaking rule
     m.C_TRADER_TIE_BREAK_GENERATORS = pyo.Constraint(
@@ -1445,11 +1443,12 @@ def define_tie_breaking_constraints(m):
         ):
             return pyo.Constraint.Skip
 
-        return (m.V_TRADER_OFFER[i, j, k, b] / m.P_TRADER_QUANTITY_BAND[i, j, k, b]) - (
-            m.V_TRADER_OFFER[q, r, s, t] / m.P_TRADER_QUANTITY_BAND[q, r, s, t]
-        ) == m.V_TRADER_SLACK_1_LOAD[i, j, k, b, q, r, s, t] - m.V_TRADER_SLACK_2_LOAD[
-            i, j, k, b, q, r, s, t
-        ]
+        return (
+            m.P_TRADER_QUANTITY_BAND[q, r, s, t] * m.V_TRADER_OFFER[i, j, k, b]
+            - m.P_TRADER_QUANTITY_BAND[i, j, k, b] * m.V_TRADER_OFFER[q, r, s, t]
+            == m.V_TRADER_SLACK_1_LOAD[i, j, k, b, q, r, s, t]
+            - m.V_TRADER_SLACK_2_LOAD[i, j, k, b, q, r, s, t]
+        )
 
     # Load tie-breaking rule
     m.C_TRADER_TIE_BREAK_LOADS = pyo.Constraint(
