@@ -88,6 +88,18 @@ class TestConstructCase:
         assert not energy & fcas
         assert energy | fcas == set(case.S_TRADER_OFFERS)
 
+    def test_missing_uigf_atime_defaults_to_empty_string(self, case_file):
+        import copy
+
+        from nemde.io import get_case_parameters
+
+        stripped = copy.deepcopy(case_file)
+        stripped["NEMSPDCaseFile"]["NemSpdInputs"]["Case"].pop("@UIGF_ATime", None)
+
+        params = get_case_parameters(stripped)
+        assert params.uigf_atime == ""
+        assert construct_case(data=stripped).P_GC_RHS == construct_case(data=case_file).P_GC_RHS
+
 
 class TestAuditParserAgreesWithInputs:
     """audit_objective.py parses casefiles independently of inputs.py.
