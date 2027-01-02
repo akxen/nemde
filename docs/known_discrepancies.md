@@ -35,6 +35,10 @@ It serves two purposes:
 | `20261105144` | `primal-degeneracy` | `region`, `trader`, `interconnect` | `0.0000` | `80.0000` | `-$0.0622` (`-1.28e-8`)\* | `a9a0e24` | Non-bug (alternate optimum) |
 | `20261105145` | `primal-degeneracy` | `region`, `trader`, `interconnect` | `0.0000` | `6.1016` | `+$0.0021` (`+1.10e-10`) | `a9a0e24` | Non-bug (alternate optimum) |
 | `20261106087` | `nemde-mip-gap` | `region`, `trader`, `interconnect` | `0.0099` | `16.9936` | `-$4.9471` (`-3.17e-7`) | `a9a0e24` | Non-bug (model strictly better) |
+| `20261108024` | `primal-degeneracy` | `region`, `trader`, `interconnect` | `0.0000` | `165.3279` | `+$0.0005` (`+2.51e-11`) | `4a505c8` | Non-bug (alternate optimum) |
+| `20261108135` | `nemde-mip-gap` | `energy_price` | `9.8892` | `0.0024` | `-$0.0172` (`-9.59e-10`) | `4a505c8` | Non-bug (model strictly better) |
+| `20261108148` | `primal-degeneracy` | `region`, `trader`, `interconnect` | `0.0000` | `17.6719` | `+$0.0113` (`+6.20e-10`) | `4a505c8` | Non-bug (alternate optimum) |
+| `20261109138` | `nemde-mip-gap` | `region`, `interconnect` | `0.9331` | `1.0509` | `-$1.0076` (`-5.60e-8`) | `4a505c8` | Non-bug (model strictly better) |
 
 \* On `20261105141` and `20261105144`, sweeping the parallel NSW1–QLD1 interconnectors yields an identical model objective to 6 decimal places (`4,808,561.338242` and `-4,877,494.180146`, respectively); the `$0.03`–`$0.06` difference vs published `@TotalObjective` comes solely from XML input rounding on the binding `$STAN-3` CV (`-2.48207 MW` and `1.66175 MW`).
 
@@ -145,8 +149,11 @@ steps:
    - Find the interconnector `ic` where NEMDE's `@Flow` equals an exact loss
      breakpoint `bp` while our model crosses `bp`.
    - Verify that NEMDE's published `@InterRegionalLossFactor` equals
-     `(1 + LossShare * f) / (1 - (1 - LossShare) * f)` for the **adjacent
-     segment on NEMDE's side** of `bp` (confirming NEMDE's active branch).
+     `(1 + LossShare * f) / (1 - (1 - LossShare) * f)` for the adjacent
+     segment at `bp`. *(Note: NEMDE's output reporter selects the segment using
+     `Limit[k] <= Flow < Limit[k+1]`, so at an exact breakpoint `Flow == bp` it
+     publishes the upper adjacent segment's IRLF even when CPLEX stopped on the
+     lower SOS2 branch `flow <= bp`, as seen in `20261108135` and `20261109138`.)*
 4. **Run the single-branch reproduction test (the smoking gun):**
    - Add **only** the single inequality `m.V_GC_INTERCONNECTOR[ic] >= bp` (or
      `<= bp` if NEMDE stopped on a lower branch) to our unmodified model and
@@ -279,6 +286,102 @@ steps:
 - **Single-branch reproduction:** Adding only `T-V-MNSP1 >= -422.0` reproduces
   NEMDE verbatim (`max_ic_err = 0.000005 MW`, `max_price_err = 0.000001 $/MWh`,
   `ΔObj = +$0.0027`).
+
+#### `20261108135`
+- **Verified at:** `4a505c8`
+- **Backtest symptom:** `failed=['energy_price']`, `price_err=9.8892 $/MWh`,
+  `trader_err=0.0024 MW`, `interconnect_err=0.0024 MW`, `obj_rel=9.59e-10`.
+- **Market context:** Deeply negative `SA1` (`-$324.19/MWh`), `VIC1`
+  (`-$46.73/MWh`), `QLD1` (`-$6.00/MWh`), and `TAS1` prices; positive `NSW1`
+  (`+$9.01/MWh`).
+- **Objective comparison:**
+  - Root LP relaxation (no SOS2): `-17,980,035.4466` (NPL across 5
+    interconnectors including `T-V-MNSP1` at `-439.00 MW` / `27.00 MW` loss via
+    endpoints `-575` and `+756`).
+  - **Our global SOS2 optimum:** `-17,928,407.8741` (`-$0.0172` lower than
+    NEMDE, rel `-9.59e-10`, and `-$0.0233` lower than the `T-V-MNSP1 <= -439.0`
+    branch optimum `-17,928,407.8509`).
+  - **Real NEMDE published:** `-17,928,407.8569` (gap to LP bound `$51,627.59`,
+    rel `2.88e-3`).
+- **Dispatch & price differences:**
+  | Quantity | Real NEMDE | Our model | Diff |
+  |---|---|---|---|
+  | `T-V-MNSP1` flow | `-439.0000 MW` (bp #8) | `-438.9977 MW` | `+0.0023 MW` |
+  | `TAS1` energy price | `-53.99000 $/MWh` | `-44.10076 $/MWh` | `+9.88924 $/MWh` |
+  | `POAT110` (TAS1, Band 2 `-$53.99/MWh` regional, cap `45.0 MW`) | `44.99765 MW` | `45.00000 MW` | `+0.00235 MW` |
+  | `GUSF1` (QLD1, Band 5 `-$6.00`) | `53.83115 MW` | `53.82877 MW` | `-0.00238 MW` |
+  - All other 4 regional energy prices (`NSW1`, `QLD1`, `SA1`, `VIC1`) and all
+    FCAS prices match NEMDE to `0.00000 $/MWh`.
+- **Constraint violations & GC RHS audit:** `0` GC RHS diffs `> 1e-4`;
+  identical CVs (`BRDDSF01` `0.02268 MW` UIGF surplus CV, where `InitialMW =
+  246.89868`, `RampDnRate = 180 MW/hr` forces `231.89868 MW` vs `UIGF =
+  231.876 MW`, matching XML `@EnergyTarget = 231.89868` and `@RampPrice =
+  8931006`).
+- **Root cause & proof:**
+  - Real NEMDE stopped on the **lower** SOS2 branch `T-V-MNSP1 <= -439.0`
+    (exact breakpoint #8; XML reports upper segment `[-439, -422]`
+    `@InterRegionalLossFactor = 0.937672`), only `0.00235 MW` short of
+    exhausting `POAT110`'s `45.0 MW` Band 2 (`-$53.99/MWh` regional). Because
+    `POAT110` stayed strictly inside Band 2 at `44.99765 MW`, it pinned `TAS1`
+    at `-$53.99000/MWh`.
+  - Sweeping `T-V-MNSP1` across `-439.0` proves `-439.0` is not even a local
+    minimum:
+    - `-439.00500 MW`: `obj = -17,928,407.802462`, `POAT110 = 44.992648 MW`
+    - `-439.00000 MW` (NEMDE): `obj = -17,928,407.850866`, `POAT110 = 44.997648 MW`
+    - `-438.99765 MW` (global min): `obj = -17,928,407.874546`, `POAT110 = 45.000000 MW`
+    - `-438.99000 MW`: `obj = -17,928,407.574937` (`POAT220` Band 3 `-$4.92` enters)
+  - Crossing `-439.0` by `+0.00235 MW` saves `0.00235 MW × $9.89/MWh = $0.0233`
+    (negligible relative to NEMDE's `$51.6k` LP gap) and exhausts `POAT110`
+    Band 2, shifting `TAS1` price to the unconstrained `T-V-MNSP1` marginal
+    transfer price (`-$44.10076/MWh`).
+  - **Single-branch reproduction:** Adding only `T-V-MNSP1 <= -439.0`
+    reproduces NEMDE verbatim (`max_ic_err = 0.000000 MW`, `max_price_err =
+    0.000005 $/MWh`, `max_trader_err = 0.000005 MW`, `ΔObj = +$0.0061`).
+
+#### `20261109138`
+- **Verified at:** `4a505c8`
+- **Backtest symptom:** `failed=['region', 'interconnect']`,
+  `price_err=0.9331 $/MWh`, `trader_err=5e-6 MW` (after backtest outlier
+  trimming; raw `GULLRSF1` `+1.088 MW`, `GUSF1` `-1.004 MW`),
+  `interconnect_err=1.0509 MW`, `obj_rel=5.60e-8`.
+- **Market context:** Negative `NSW1`, `QLD1` (`-$7.50/MWh`), and `SA1`
+  (`-$3.25/MWh`) prices; positive `VIC1` (`+$46.50/MWh`) and `TAS1`
+  (`+$47.87/MWh`).
+- **Objective comparison:**
+  - Root LP relaxation (no SOS2): `-18,005,479.1536` (NPL on `N-Q-MNSP1`,
+    `NSW1-QLD1` with `477.35 MW` loss, and `NSW1-SA1`).
+  - **Our global SOS2 optimum:** `-18,001,945.6481` (`-$1.0076` lower than
+    NEMDE, rel `-5.60e-8`).
+  - **Real NEMDE published:** `-18,001,944.6405` (gap to LP bound `$3,534.51`,
+    rel `1.96e-4`).
+- **Dispatch & price differences:**
+  | Quantity | Real NEMDE | Our model | Diff |
+  |---|---|---|---|
+  | `NSW1-QLD1` flow | `+323.0000 MW` (bp #63) | `+324.0509 MW` | `+1.0509 MW` |
+  | `NSW1` energy price | `-7.85000 $/MWh` | `-6.91687 $/MWh` | `+0.93313 $/MWh` |
+  | `NSW1` net export | `133.760 MW` | `134.846 MW` | `+1.086 MW` |
+  | `QLD1` net export | `-401.350 MW` | `-402.355 MW` | `-1.005 MW` |
+  | `GULLRSF1` (NSW1 solar, `-$7.85`, `UIGF=7.489 MW`) | `6.401 MW` | `7.489 MW` | `+1.088 MW` |
+  | `GUSF1` (QLD1 solar, `-$7.50`) | `42.738 MW` | `41.734 MW` | `-1.004 MW` |
+  - All other 6 interconnectors, all other 4 regional prices, and all FCAS
+    prices match NEMDE to `0.00001`.
+- **Constraint violations & GC RHS audit:** `0` GC RHS diffs `> 1e-4`;
+  identical CVs (`TARRALEA` `0.1 MW` capacity deficit, XML `@RampPrice =
+  8607152.14`).
+- **Root cause & proof:**
+  - Real NEMDE stopped on the **lower** SOS2 branch `NSW1-QLD1 <= 323.0`
+    (exact breakpoint #63; XML reports upper segment `[323, 357]`
+    `@InterRegionalLossFactor = 1.084305`), leaving `GULLRSF1` (`-$7.85/MWh`)
+    marginal at `6.401 MW < 7.489 MW` UIGF and pinning `NSW1` at `-$7.85000/MWh`.
+  - Sweeping `NSW1-QLD1` across `323.0` confirms objective decreases
+    monotonically into `[323, 357]` until `GULLRSF1` hits its `7.489 MW` UIGF
+    cap at `324.05094 MW` (`322.0`: `-18,001,943.7157`, `323.0`:
+    `-18,001,944.6327`, `324.05094`: `-18,001,945.6481`, `325.0`:
+    `-18,001,944.7471`), where `NSW1` price becomes `QLD1 / IRLF =
+    -7.50 / 1.084305 = -$6.91687/MWh`.
+  - **Single-branch reproduction:** Adding only `NSW1-QLD1 <= 323.0`
+    reproduces NEMDE verbatim (`max_ic_err = 0.000004 MW`, `max_price_err =
+    0.000005 $/MWh`, `max_trader_err = 0.000005 MW`, `ΔObj = +$0.0078`).
 
 ---
 
@@ -467,6 +570,62 @@ Suspect `$0.00/MWh` loop-flow `primal-degeneracy` when:
   yields the identical objective (`-18,862,552.519283`, vs NEMDE
   `-18,862,552.521350`, diff `+$0.0021`) and identical CVs (`NRM_TAS1_VIC1`
   `9.7012 MW`, `TARRALEA` `0.1 MW`).
+
+#### `20261108024`
+- **Verified at:** `4a505c8`
+- **Backtest symptom:** `failed=['region', 'trader', 'interconnect']`,
+  `price_err=0.0000 $/MWh`, `trader_err=16.4451 MW`,
+  `interconnect_err=165.3279 MW`, `obj_rel=2.51e-11`.
+- **Prices:** `NSW1 = $0.00000`, `QLD1 = $0.00000`, `SA1 = $138.00000`,
+  `TAS1 = $25.85748`, `VIC1 = $22.52015` (all 5 regions exact to `0.00000`).
+- **Flow & net-export differences (2-dimensional degeneracy):**
+  - `N-Q-MNSP1`: NEMDE `-97.0000 MW` (loss `18.4596 MW`) vs model `+53.5528 MW`
+    (loss `6.4902 MW`, flow diff `+150.5528 MW`; CBC can also return other
+    vertices such as `+25.0000 MW` at the exact same objective).
+  - `NSW1-QLD1`: NEMDE `-395.6721 MW` (loss `11.7539 MW`) vs model `-561.0000 MW`
+    (loss `25.4230 MW`, flow diff `-165.3279 MW`).
+  - All other 5 interconnectors match NEMDE to `0.0000 MW`.
+  - Both regions have unconstrained `$0.00/MWh` marginal bands: `GREENB1`
+    (QLD1 BDU, Band 4 `$0.00/MWh`, `-53.254` vs `-69.699 MW`) and `MANSLR1` /
+    `NESBESS1` / `NESBESS2` / `QPSFB2` in `NSW1` (all `$0.00/MWh` bands), so
+    both loop flow and net `NSW1`–`QLD1` transfer vary at zero objective cost.
+- **Constraint violations & GC RHS audit:** `0` GC RHS diffs `> 1e-4`; zero
+  CVs (`[]`) in both NEMDE and our model.
+- **Proof of exact degeneracy:** Sweeping `N-Q-MNSP1` across `-97.0000`,
+  `-21.7236`, and `+53.5528 MW` produces the **exact same objective and trader
+  cost to 6 decimal places** (`-19,951,176.836860` vs NEMDE
+  `-19,951,176.837360`, diff `+$0.0005`; trader cost `-19,951,215.223403`).
+  Fixing **both** `N-Q-MNSP1 == -97.0000` and `NSW1-QLD1 == -395.67207` yields
+  the identical objective (`-19,951,176.836860`) and reproduces NEMDE verbatim
+  (`max_ic = 0.000000 MW`, `max_p = 0.000004 $/MWh`, `max_tr = 0.000005 MW`).
+
+#### `20261108148`
+- **Verified at:** `4a505c8`
+- **Backtest symptom:** `failed=['region', 'trader', 'interconnect']`,
+  `price_err=0.0000 $/MWh`, `trader_err=5.6057 MW`,
+  `interconnect_err=17.6719 MW`, `obj_rel=6.20e-10`.
+- **Prices:** `NSW1 = $0.00000`, `QLD1 = $0.00000`, `SA1 = -$5.99997`,
+  `TAS1 = -$4.92000`, `VIC1 = -$8.00987` (all 5 regions and all FCAS prices
+  exact to `0.00000`).
+- **Flow & net-export differences (1-dimensional degeneracy):**
+  - `N-Q-MNSP1`: NEMDE `-121.0000 MW` (loss `29.0237 MW`) vs model `-138.6719 MW`
+    (loss `38.3448 MW`, flow diff `-17.6719 MW`, loss diff `+9.3212 MW`).
+  - `NSW1-QLD1`: NEMDE `-97.9419 MW` (loss `-2.1760 MW`) vs model `-85.0000 MW`
+    (loss `-2.0184 MW`, flow diff `+12.9419 MW`, loss diff `+0.1576 MW`).
+  - All other 5 interconnectors match NEMDE to `0.0000 MW`.
+  - `NSW1` net export matches (`-387.688` vs `-387.690 MW`); `QLD1` net export
+    is `241.714` vs `232.240 MW` (`+9.474 MW` = exact sum of extra loop losses,
+    supplied proportionally by `$0.00/MWh` tied QLD1 units `COOPGWF1`,
+    `WANDSF2`, `WARWSF1/2`).
+- **Constraint violations & GC RHS audit:** `0` GC RHS diffs `> 1e-4`;
+  identical CVs (`TARRALEA` `0.1 MW` capacity deficit, XML `@RampPrice =
+  8607204.92`).
+- **Proof of exact degeneracy:** Sweeping `N-Q-MNSP1` across `-121.0000`,
+  `-129.8359`, and `-138.6719 MW` produces the **exact same objective and
+  trader cost to 6 decimal places** (`-18,258,835.246825` vs NEMDE
+  `-18,258,835.258140`, diff `+$0.0113`; trader cost `-19,117,272.758392`).
+  Fixing `N-Q-MNSP1 == -121.0000` reproduces NEMDE verbatim (`max_ic =
+  0.000004 MW`, `max_p = 0.000003 $/MWh`, `max_tr = 0.000004 MW`).
 
 ---
 
