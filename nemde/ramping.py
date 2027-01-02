@@ -18,24 +18,25 @@ def get_composite_up_ramp_rate(
 
     Args:
         initial_mw: Initial MW output (positive for generation, negative for consumption)
-        gen_bid_ramp_up_rate: Generation side ramp up rate (MW/min)
-        load_bid_ramp_down_rate: Load side ramp down rate (MW/min)
-        dispatch_period: Dispatch period in hours (default: 5 min)
+        gen_bid_ramp_up_rate: Generation side ramp up rate (MW/h)
+        load_bid_ramp_down_rate: Load side ramp down rate (MW/h)
+        dispatch_period: Dispatch period in minutes (default: 5.0)
 
     Returns:
-        Composite up ramp rate (MW/min)
+        Composite up ramp rate (MW/h)
     """
+    period_hours = dispatch_period / 60.0
     if initial_mw >= 0:
         return gen_bid_ramp_up_rate
     elif load_bid_ramp_down_rate == 0:
         return 0
-    elif abs(initial_mw / load_bid_ramp_down_rate) >= dispatch_period:
+    elif abs(initial_mw / load_bid_ramp_down_rate) >= period_hours:
         return load_bid_ramp_down_rate
     else:
         return (
-            (dispatch_period - abs(initial_mw / load_bid_ramp_down_rate)) * gen_bid_ramp_up_rate
+            (period_hours - abs(initial_mw / load_bid_ramp_down_rate)) * gen_bid_ramp_up_rate
             - initial_mw
-        ) / dispatch_period
+        ) / period_hours
 
 
 def get_composite_down_ramp_rate(
@@ -52,27 +53,28 @@ def get_composite_down_ramp_rate(
 
     Args:
         initial_mw: Initial MW output (positive for generation, negative for consumption)
-        gen_bid_ramp_down_rate: Generation side ramp down rate (MW/min)
-        load_bid_ramp_up_rate: Load side ramp up rate (MW/min)
+        gen_bid_ramp_down_rate: Generation side ramp down rate (MW/h)
+        load_bid_ramp_up_rate: Load side ramp up rate (MW/h)
         dispatch_period: Dispatch period in minutes (default: 5.0)
 
     Returns:
-        Composite down ramp rate (MW/min)
+        Composite down ramp rate (MW/h)
     """
+    period_hours = dispatch_period / 60.0
     if initial_mw <= 0:
         return load_bid_ramp_up_rate
     elif gen_bid_ramp_down_rate == 0:
         return 0
-    elif abs(initial_mw / gen_bid_ramp_down_rate) >= dispatch_period:
+    elif abs(initial_mw / gen_bid_ramp_down_rate) >= period_hours:
         return gen_bid_ramp_down_rate
     else:
         return (
-            (dispatch_period - abs(initial_mw / gen_bid_ramp_down_rate)) * load_bid_ramp_up_rate
+            (period_hours - abs(initial_mw / gen_bid_ramp_down_rate)) * load_bid_ramp_up_rate
             + initial_mw
-        ) / dispatch_period
+        ) / period_hours
 
 
-def get_trader_effective_ramp_up_rate(trader: Trader) -> dict:
+def get_trader_effective_ramp_up_rate(trader: Trader) -> float | None:
     """
     Compute effective ramp-up rate. Min of energy offer ramp rate and SCADA
     ramp rate. Some traders do not have ramp rates specified and have None
@@ -119,7 +121,7 @@ def get_trader_effective_ramp_up_rate(trader: Trader) -> dict:
     raise Exception("Unhandled trader type")
 
 
-def get_trader_effective_ramp_dn_rate(trader: Trader) -> dict:
+def get_trader_effective_ramp_dn_rate(trader: Trader) -> float | None:
     """
     Compute effective ramp-down rate. Min of energy offer ramp rate and SCADA
     ramp rate. Some traders do not have ramp rates specified and have None
