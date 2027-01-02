@@ -101,10 +101,62 @@ def solve_pass(model, opt, options, label: str, tee: bool = False) -> dict:
     return info
 
 
+_FAST_START_PASS1_RAMP_MODES = (0, 1, 2)
+_FCAS_JOINT_RAMPING_CONSTRAINTS = (
+    "C_FCAS_JOINT_RAMPING_RAISE_GENERATOR",
+    "C_FCAS_JOINT_RAMPING_RAISE_LOAD",
+    "C_FCAS_JOINT_RAMPING_RAISE_BIDIRECTIONAL",
+    "C_FCAS_JOINT_RAMPING_LOWER_GENERATOR",
+    "C_FCAS_JOINT_RAMPING_LOWER_LOAD",
+    "C_FCAS_JOINT_RAMPING_LOWER_BIDIRECTIONAL",
+)
+
+
+def _deactivate_fast_start_pass1_constraints(model) -> None:
+    """Relax fast-start constraints for the Step-1 commitment solve.
+
+    Per AEMO's Fast Start Inflexibility Profile two-pass procedure:
+    - All dispatch inflexibility profile constraints are deactivated.
+    - Energy ramp-rate and FCAS joint-ramping constraints are ignored for
+      fast-start units starting the interval in Mode 0, 1, or 2 so that a
+      synchronising or ramping fast-start unit (e.g. Mode 0/1/2) is evaluated
+      at full offer availability and does not falsely trigger higher-priced
+      offline fast-start units to commit.
+    """
+    model.C_TRADER_INFLEXIBILITY_PROFILE.deactivate()
+
+    mode_012_units = {
+        i
+        for i in model.S_TRADER_FAST_START
+        if i in model.P_TRADER_CURRENT_MODE.sparse_keys()
+        and pyo.value(model.P_TRADER_CURRENT_MODE[i], exception=False)
+        in _FAST_START_PASS1_RAMP_MODES
+    }
+    if not mode_012_units:
+        return
+
+    for i, j, _k in model.S_TRADER_ENERGY_OFFERS:
+        if i not in mode_012_units:
+            continue
+        if (i, j) in model.C_TRADER_RAMP_UP_RATE:
+            model.C_TRADER_RAMP_UP_RATE[i, j].deactivate()
+        if (i, j) in model.C_TRADER_RAMP_DOWN_RATE:
+            model.C_TRADER_RAMP_DOWN_RATE[i, j].deactivate()
+
+    for cname in _FCAS_JOINT_RAMPING_CONSTRAINTS:
+        con = getattr(model, cname, None)
+        if con is None:
+            continue
+        for i in mode_012_units:
+            if i in con:
+                con[i].deactivate()
+
+
 def solve_without_inflexibility_profile(model, options: SolveOptions) -> tuple[list, dict]:
-    """First pass: solve with the fast-start inflexibility-profile constraints
-    deactivated, purely to discover which fast-start units come online. Those
-    units' CurrentMode is then updated for the second pass.
+    """First pass: solve with fast-start inflexibility-profile constraints and
+    Mode 0/1/2 fast-start ramp-rate constraints deactivated, purely to discover
+    which offline fast-start units come online. Those units' CurrentMode is then
+    updated for the second pass.
 
     Note: There is sometimes a problem with CBC that makes it difficult to
     deactivate a constraint block (e.g. model.C_TRADER_INFLEXIBILITY_PROFILE)
@@ -116,7 +168,7 @@ def solve_without_inflexibility_profile(model, options: SolveOptions) -> tuple[l
 
     opt, solver_options = make_solver(options.solver_time_limit)
 
-    model.C_TRADER_INFLEXIBILITY_PROFILE.deactivate()
+    _deactivate_fast_start_pass1_constraints(model)
     info = solve_pass(
         model,
         opt,

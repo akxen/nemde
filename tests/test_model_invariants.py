@@ -237,6 +237,45 @@ def test_solve_case_propagates_starting_fast_start_units_into_second_pass_model(
     assert abs(float(pyo.value(row.body))) == pytest.approx(12.0)
 
 
+def test_pass1_deactivates_ramp_constraints_only_for_mode_0_1_2_fast_start_units():
+    """Step-1 fast-start commitment solve must deactivate energy ramp-rate (and FCAS
+    joint-ramping) constraints for fast-start units in Modes 0, 1, and 2, while leaving
+    Mode 3/4 fast-start units and non-fast-start units ramp-constrained."""
+    from nemde.run import _deactivate_fast_start_pass1_constraints
+
+    cf = LocalFileService(params={"output_dir": str(DATA_DIR)}).load_artefact(FIXTURE_2021)
+    case = construct_case(data=cf)
+
+    fs_units = [
+        u
+        for u in case.S_TRADER_FAST_START
+        if (u, "ENOF", None) in case.S_TRADER_ENERGY_OFFERS and u in case.P_TRADER_CURRENT_MODE
+    ]
+    assert len(fs_units) >= 5
+    mode_map = dict(zip(fs_units[:5], [0, 1, 2, 3, 4], strict=True))
+    for u, mode in mode_map.items():
+        case.P_TRADER_CURRENT_MODE[u] = mode
+        case.P_TRADER_CURRENT_MODE_TIME[u] = 0.0
+
+    non_fs_unit = next(
+        i
+        for i, j, _k in case.S_TRADER_ENERGY_OFFERS
+        if j == "ENOF" and i not in case.S_TRADER_FAST_START
+    )
+
+    m = construct_model(data=case)
+    _deactivate_fast_start_pass1_constraints(m)
+
+    assert not m.C_TRADER_INFLEXIBILITY_PROFILE.active
+    for u, mode in mode_map.items():
+        expected_active = mode not in (0, 1, 2)
+        assert m.C_TRADER_RAMP_UP_RATE[u, "ENOF"].active is expected_active
+        assert m.C_TRADER_RAMP_DOWN_RATE[u, "ENOF"].active is expected_active
+
+    assert m.C_TRADER_RAMP_UP_RATE[non_fs_unit, "ENOF"].active
+    assert m.C_TRADER_RAMP_DOWN_RATE[non_fs_unit, "ENOF"].active
+
+
 def test_semi_dispatch_enforces_both_max_avail_and_uigf_when_max_avail_populated():
     """2024+ casefiles enforce both MaxAvail and UIGF on semi-scheduled ENOF offers,
     whereas 2021 casefiles (all semi-scheduled MaxAvail == 0) enforce UIGF only."""
