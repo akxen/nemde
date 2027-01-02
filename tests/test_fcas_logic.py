@@ -19,6 +19,8 @@ from nemde.fcas import (
     is_fcas_available,
 )
 from nemde.ramping import (
+    get_composite_down_ramp_rate,
+    get_composite_up_ramp_rate,
     get_trader_effective_ramp_dn_rate,
     get_trader_effective_ramp_up_rate,
 )
@@ -289,3 +291,80 @@ class TestEffectiveRampRates:
         trader = make_trader(trader_type="SOMETHING_ELSE")
         with pytest.raises(Exception, match="Unhandled trader type"):
             get_trader_effective_ramp_up_rate(trader)
+
+
+class TestBidirectionalCompositeRampRates:
+    """Unit tests for BDU composite up/down ramp rates (MW/h rates over a 5-min period)."""
+
+    def test_composite_down_does_not_cross_zero_when_initial_mw_exceeds_5min_gen_ramp(self):
+        # WILLBES1 on 20261113158: InitialMW=222.40 MW, GEN ramp_dn=180 MW/h (15 MW / 5 min),
+        # LOAD ramp_up=6000 MW/h. Cannot reach 0 MW in 5 min -> stays at GEN ramp_dn (180 MW/h).
+        rate = get_composite_down_ramp_rate(
+            initial_mw=222.40471,
+            gen_bid_ramp_down_rate=180.0,
+            load_bid_ramp_up_rate=6000.0,
+        )
+        assert rate == pytest.approx(180.0)
+
+    def test_composite_down_blends_gen_and_load_rates_when_crossing_zero(self):
+        # InitialMW=10 MW, GEN ramp_dn=240 MW/h (20 MW / 5 min -> reaches 0 MW in 2.5 min),
+        # then ramps down into load for 2.5 min at 600 MW/h (25 MW).
+        # Total MW moved in 5 min (1/12 h) = 10 + 25 = 35 MW -> composite rate = 35 * 12 = 420 MW/h.
+        rate = get_composite_down_ramp_rate(
+            initial_mw=10.0,
+            gen_bid_ramp_down_rate=240.0,
+            load_bid_ramp_up_rate=600.0,
+        )
+        assert rate == pytest.approx(420.0)
+
+    def test_composite_up_does_not_cross_zero_when_load_exceeds_5min_load_ramp_down(self):
+        # InitialMW=-50 MW, LOAD ramp_dn=180 MW/h (15 MW / 5 min), GEN ramp_up=6000 MW/h.
+        # Cannot reach 0 MW in 5 min -> stays at LOAD ramp_dn (180 MW/h).
+        rate = get_composite_up_ramp_rate(
+            initial_mw=-50.0,
+            gen_bid_ramp_up_rate=6000.0,
+            load_bid_ramp_down_rate=180.0,
+        )
+        assert rate == pytest.approx(180.0)
+
+    def test_composite_up_blends_load_and_gen_rates_when_crossing_zero(self):
+        # InitialMW=-10 MW, LOAD ramp_dn=240 MW/h (reaches 0 MW in 2.5 min),
+        # GEN ramp_up=600 MW/h (25 MW in remaining 2.5 min) -> 35 MW / (1/12 h) = 420 MW/h.
+        rate = get_composite_up_ramp_rate(
+            initial_mw=-10.0,
+            gen_bid_ramp_up_rate=600.0,
+            load_bid_ramp_down_rate=240.0,
+        )
+        assert rate == pytest.approx(420.0)
+
+    def test_composite_rates_handle_zero_and_same_side_initial_mw(self):
+        assert get_composite_up_ramp_rate(0.0, 600.0, 180.0) == pytest.approx(600.0)
+        assert get_composite_up_ramp_rate(25.0, 600.0, 180.0) == pytest.approx(600.0)
+        assert get_composite_up_ramp_rate(-5.0, 600.0, 0.0) == 0.0
+        assert get_composite_down_ramp_rate(0.0, 180.0, 600.0) == pytest.approx(600.0)
+        assert get_composite_down_ramp_rate(-25.0, 180.0, 600.0) == pytest.approx(600.0)
+        assert get_composite_down_ramp_rate(5.0, 0.0, 600.0) == 0.0
+
+    def test_bdu_effective_ramp_rates_take_min_of_composite_and_scada(self):
+        trader = make_trader(
+            trader_type=TraderType.Bidirectional,
+            initial_mw=100.0,
+            scada_ramp_up_rate=500.0,
+            scada_ramp_dn_rate=1000.0,
+            bids=[
+                make_bid(
+                    trade_type=TradeType.BDOF,
+                    direction=BidDirection.Gen,
+                    ramp_up_rate=6000.0,
+                    ramp_dn_rate=180.0,
+                ),
+                make_bid(
+                    trade_type=TradeType.BDOF,
+                    direction=BidDirection.Load,
+                    ramp_up_rate=6000.0,
+                    ramp_dn_rate=180.0,
+                ),
+            ],
+        )
+        assert get_trader_effective_ramp_up_rate(trader) == pytest.approx(500.0)
+        assert get_trader_effective_ramp_dn_rate(trader) == pytest.approx(180.0)
