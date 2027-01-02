@@ -989,7 +989,7 @@ def get_case_parameters(casefile: dict) -> CaseParameters:
         fast_start_threshold=parse_float(parameters["@FastStartThreshold"]),
         switch_run_initial_status=parse_int(parameters["@SwitchRunInitialStatus"]),
         uigf_surplus_price=parse_float(parameters["@UIGFSurplusPrice"]),
-        uigf_atime=str(parameters["@UIGF_ATime"]),
+        uigf_atime=str(parameters.get("@UIGF_ATime") or ""),
         use_sos2_loss_model=parse_bool(parameters["@UseSOS2LossModel"]),
         energy_limit_price=parse_float(parameters.get("@EnergyLimitPrice", 0)),
         as_profile_price=parse_float(parameters["@ASProfilePrice"]),
